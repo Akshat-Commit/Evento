@@ -51,5 +51,14 @@ describe('POST /api/auth/register', () => {
       expect(response.status).toBe(400);
       expect(response.body).toEqual({ error: 'name is required' });
     });
+
+    it('rejects a registration without an email with 400 and "email is required"', async () => {
+      const response = await request(app)
+        .post('/api/auth/register')
+        .send({ name: 'Asha Rao', password: 'secret123' });
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ error: 'email is required' });
+    });
   });
 });
