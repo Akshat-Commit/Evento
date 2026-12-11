@@ -1,6 +1,9 @@
 import { ValidationError } from '../errors/app.errors';
 import { RegisterInput } from './user.types';
 
+/** Simple shape check: something@something.something, with no spaces. */
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 /**
  * Checks a register request body and returns only the fields we accept.
  * Throws ValidationError with a clear message for the first problem found.
@@ -8,11 +11,15 @@ import { RegisterInput } from './user.types';
 export function validateRegisterInput(body: unknown): RegisterInput {
   const fields = (body ?? {}) as Record<string, unknown>;
 
-  return {
-    name: requireText(fields.name, 'name'),
-    email: requireText(fields.email, 'email'),
-    password: requireText(fields.password, 'password'),
-  };
+  const name = requireText(fields.name, 'name');
+  const email = requireText(fields.email, 'email');
+  const password = requireText(fields.password, 'password');
+
+  if (!EMAIL_PATTERN.test(email)) {
+    throw new ValidationError('Email is invalid');
+  }
+
+  return { name, email, password };
 }
 
 /** Returns the value if it is non-blank text, otherwise throws "<field> is required". */
