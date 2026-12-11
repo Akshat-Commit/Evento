@@ -1,4 +1,4 @@
-import { ValidationError } from '../errors/app.errors';
+import { NotFoundError, ValidationError } from '../errors/app.errors';
 
 /** Treats any request body as a bag of unknown fields (a missing body becomes empty). */
 export function asFields(body: unknown): Record<string, unknown> {
@@ -23,11 +23,14 @@ export function requireText(value: unknown, field: string): string {
   return value;
 }
 
-/** Reads a numeric id from a URL like /api/events/42. Returns null for anything else (e.g. "abc"). */
-export function parseIdParam(value: unknown): number | null {
-  if (typeof value !== 'string' || !/^\d+$/.test(value)) {
-    return null;
+/**
+ * Reads a numeric id from a URL like /api/events/42. Anything else (e.g. "abc")
+ * can never match a record, so it is reported as not found with the given message.
+ */
+export function requireIdParam(value: unknown, notFoundMessage: string): number {
+  const id = typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : NaN;
+  if (!Number.isSafeInteger(id)) {
+    throw new NotFoundError(notFoundMessage);
   }
-  const id = Number(value);
-  return Number.isSafeInteger(id) ? id : null;
+  return id;
 }

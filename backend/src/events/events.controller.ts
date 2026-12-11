@@ -1,6 +1,5 @@
 import { Request, Response } from 'express';
-import { NotFoundError } from '../errors/app.errors';
-import { parseIdParam } from '../shared/validation';
+import { requireIdParam } from '../shared/validation';
 import { EVENT_NOT_FOUND, EventsService } from './events.service';
 import { validateSearchQuery } from './events.search.validation';
 import { validateCreateEventInput, validateUpdateEventInput } from './events.validation';
@@ -27,23 +26,15 @@ export class EventsController {
   };
 
   update = async (req: Request, res: Response): Promise<void> => {
-    const id = eventIdFrom(req);
+    const id = requireIdParam(req.params.id, EVENT_NOT_FOUND);
     const input = validateUpdateEventInput(req.body);
     const event = await this.eventsService.update(id, input);
     res.status(200).json({ event });
   };
 
   remove = async (req: Request, res: Response): Promise<void> => {
-    await this.eventsService.remove(eventIdFrom(req));
+    await this.eventsService.remove(requireIdParam(req.params.id, EVENT_NOT_FOUND));
     res.status(204).end();
   };
 }
 
-/** The event id from the URL; a non-numeric id can never match an event, so it is a 404. */
-export function eventIdFrom(req: Request): number {
-  const id = parseIdParam(req.params.id);
-  if (id === null) {
-    throw new NotFoundError(EVENT_NOT_FOUND);
-  }
-  return id;
-}
