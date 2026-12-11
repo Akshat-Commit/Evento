@@ -41,4 +41,15 @@ describe('POST /api/auth/register', () => {
     expect(response.status).toBe(409);
     expect(response.body).toEqual({ error: 'Email is already registered' });
   });
+
+  describe('validation', () => {
+    it('rejects a registration without a name with 400 and "name is required"', async () => {
+      const response = await request(app)
+        .post('/api/auth/register')
+        .send({ email: 'asha@example.com', password: 'secret123' });
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ error: 'name is required' });
+    });
+  });
 });
