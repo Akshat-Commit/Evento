@@ -11,6 +11,16 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     return;
   }
 
+  if (isInvalidJsonBody(err)) {
+    res.status(400).json({ error: 'Request body is not valid JSON' });
+    return;
+  }
+
   console.error(err);
   res.status(500).json({ error: 'Something went wrong on our side' });
+}
+
+/** express.json() marks a body it cannot parse with type 'entity.parse.failed'. */
+function isInvalidJsonBody(err: unknown): boolean {
+  return (err as { type?: unknown } | null)?.type === 'entity.parse.failed';
 }

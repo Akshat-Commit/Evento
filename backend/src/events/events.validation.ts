@@ -12,6 +12,11 @@ const REQUIRED_FIELDS = [
   'seatsAvailable',
 ] as const;
 
+const TEXT_FIELDS = ['code', 'name', 'venue'] as const;
+
+/** A sensible ceiling that also keeps the number inside the database's whole-number range. */
+export const MAX_SEATS = 1_000_000;
+
 /**
  * Checks a create-event request body and returns a clean CreateEventInput.
  * Throws ValidationError with a clear message for the first problem found.
@@ -25,7 +30,14 @@ export function validateCreateEventInput(body: unknown): CreateEventInput {
     }
   }
 
-  const { code, name, venue, category, date, ticketPrice, seatsAvailable } = fields;
+  for (const field of TEXT_FIELDS) {
+    if (typeof fields[field] !== 'string') {
+      throw new ValidationError(`${field} must be text`);
+    }
+  }
+
+  const [code, name, venue] = TEXT_FIELDS.map((field) => (fields[field] as string).trim());
+  const { category, date, ticketPrice, seatsAvailable } = fields;
 
   if (!CATEGORIES.includes(category as Category)) {
     throw new ValidationError(`Category must be one of ${CATEGORIES.join(', ')}`);
@@ -44,10 +56,14 @@ export function validateCreateEventInput(body: unknown): CreateEventInput {
     throw new ValidationError('Seats available must be a whole number of 0 or more');
   }
 
+  if ((seatsAvailable as number) > MAX_SEATS) {
+    throw new ValidationError(`Seats available must be at most ${MAX_SEATS}`);
+  }
+
   return {
-    code: String(code).trim(),
-    name: String(name).trim(),
-    venue: String(venue).trim(),
+    code,
+    name,
+    venue,
     category: category as Category,
     date: parsedDate,
     ticketPrice,

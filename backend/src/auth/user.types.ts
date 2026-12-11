@@ -1,3 +1,6 @@
+/** The admin role. Admins are only created by the seed script (decision D1). */
+export const ADMIN_ROLE = 'ADMIN';
+
 /** A user as stored in the database (includes the password hash). */
 export interface UserRecord {
   id: number;

@@ -1,5 +1,6 @@
 import { NextFunction, Request, RequestHandler, Response } from 'express';
 import { TokenService } from '../auth/token.service';
+import { ADMIN_ROLE } from '../auth/user.types';
 import { ForbiddenError, UnauthorizedError } from '../errors/app.errors';
 
 /** The logged-in user, as read from their token. */
@@ -41,8 +42,6 @@ export function createRequireAuth(tokens: TokenService): RequestHandler {
     next();
   };
 }
-
-export const ADMIN_ROLE = 'ADMIN';
 
 /** Guard for admin-only routes. Must run after requireAuth, which sets req.user. */
 export const requireAdmin: RequestHandler = (req, _res, next) => {
