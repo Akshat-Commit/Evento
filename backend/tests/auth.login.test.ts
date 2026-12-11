@@ -59,6 +59,16 @@ describe('POST /api/auth/login', () => {
     expect(response.body).toEqual({ error: 'Invalid email or password' });
   });
 
+  it.each([
+    ['email', { password: 'secret123' }],
+    ['password', { email: 'asha@example.com' }],
+  ])('rejects a login without %s with 400 and "Email and password are required"', async (_missing, body) => {
+    const response = await request(app).post('/api/auth/login').send(body);
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ error: 'Email and password are required' });
+  });
+
   it('never includes the password or its hash in the response', async () => {
     const response = await request(app)
       .post('/api/auth/login')
