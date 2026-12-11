@@ -6,19 +6,19 @@ import { RegisterInput } from './user.types';
  * Throws ValidationError with a clear message for the first problem found.
  */
 export function validateRegisterInput(body: unknown): RegisterInput {
-  const { name, email, password } = (body ?? {}) as Record<string, unknown>;
+  const fields = (body ?? {}) as Record<string, unknown>;
 
-  if (typeof name !== 'string' || name.trim() === '') {
-    throw new ValidationError('name is required');
+  return {
+    name: requireText(fields.name, 'name'),
+    email: requireText(fields.email, 'email'),
+    password: requireText(fields.password, 'password'),
+  };
+}
+
+/** Returns the value if it is non-blank text, otherwise throws "<field> is required". */
+function requireText(value: unknown, field: string): string {
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new ValidationError(`${field} is required`);
   }
-
-  if (typeof email !== 'string' || email.trim() === '') {
-    throw new ValidationError('email is required');
-  }
-
-  if (typeof password !== 'string' || password.trim() === '') {
-    throw new ValidationError('password is required');
-  }
-
-  return { name, email, password };
+  return value;
 }
