@@ -1,4 +1,5 @@
 import { Prisma, PrismaClient } from '@prisma/client';
+import { BOOKING_CONFIRMED } from '../bookings/booking.types';
 import { isUniqueConstraintError } from '../db/prisma.errors';
 import { ConflictError } from '../errors/app.errors';
 import { CreateEventInput, EventRecord, EventSearchFilters, UpdateEventInput } from './event.types';
@@ -9,6 +10,10 @@ export interface EventRepository {
   create(data: CreateEventInput): Promise<EventRecord>;
   /** Saves changes to an existing event. Throws ConflictError if the new code is already taken. */
   update(id: number, data: UpdateEventInput): Promise<EventRecord>;
+  /**
+   * Deletes an event and its cancelled bookings, as one unit.
+   * Throws ConflictError if anyone still holds a confirmed booking for it.
+   */
   delete(id: number): Promise<void>;
   /** Adds seats in one database step, so it cannot clash with bookings happening at the same time. */
   addSeats(id: number, seats: number): Promise<EventRecord>;
@@ -33,6 +38,7 @@ const EVENT_FIELDS = {
 } as const;
 
 export const EVENT_CODE_TAKEN = 'Event code already exists';
+export const EVENT_HAS_BOOKINGS = 'Event has confirmed bookings';
 
 /** EventRepository backed by the Prisma database client. */
 export class PrismaEventRepository implements EventRepository {
@@ -47,7 +53,16 @@ export class PrismaEventRepository implements EventRepository {
   }
 
   async delete(id: number): Promise<void> {
-    await this.db.event.delete({ where: { id } });
+    await this.db.$transaction(async (tx) => {
+      // Checked inside the same transaction as the delete, so a booking made in
+      // between cannot slip through and be deleted with the event.
+      const confirmed = await tx.booking.count({ where: { eventId: id, status: BOOKING_CONFIRMED } });
+      if (confirmed > 0) {
+        throw new ConflictError(EVENT_HAS_BOOKINGS);
+      }
+      await tx.booking.deleteMany({ where: { eventId: id } });
+      await tx.event.delete({ where: { id } });
+    });
   }
 
   addSeats(id: number, seats: number): Promise<EventRecord> {

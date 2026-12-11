@@ -35,7 +35,7 @@ export class EventsService {
     return this.events.update(id, input);
   }
 
-  /** Deletes an event. (Refusing events with confirmed bookings comes in slice B14.) */
+  /** Deletes an event. Refused (409) while anyone holds a confirmed booking for it (decision D6). */
   async remove(id: number): Promise<void> {
     await this.findOrFail(id);
     await this.events.delete(id);
