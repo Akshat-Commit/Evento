@@ -12,5 +12,9 @@ export function validateRegisterInput(body: unknown): RegisterInput {
     throw new ValidationError('name is required');
   }
 
-  return { name, email: email as string, password: password as string };
+  if (typeof email !== 'string' || email.trim() === '') {
+    throw new ValidationError('email is required');
+  }
+
+  return { name, email, password: password as string };
 }
