@@ -4,6 +4,8 @@ import { RegisterInput } from './user.types';
 /** Simple shape check: something@something.something, with no spaces. */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const MIN_PASSWORD_LENGTH = 8;
+
 /**
  * Checks a register request body and returns only the fields we accept.
  * Throws ValidationError with a clear message for the first problem found.
@@ -17,6 +19,10 @@ export function validateRegisterInput(body: unknown): RegisterInput {
 
   if (!EMAIL_PATTERN.test(email)) {
     throw new ValidationError('Email is invalid');
+  }
+
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    throw new ValidationError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters`);
   }
 
   return { name, email, password };
