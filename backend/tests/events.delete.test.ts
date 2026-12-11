@@ -51,6 +51,40 @@ describe('DELETE /api/events/:id', () => {
     expect(await testDb.event.count()).toBe(1);
   });
 
+  describe('when the event has bookings', () => {
+    /** Puts a booking for the event straight into the database. */
+    const addBooking = async (status: 'CONFIRMED' | 'CANCELLED') => {
+      await registerAndLogin(app, `${status.toLowerCase()}-${Date.now()}@example.com`);
+      const user = await testDb.user.findFirstOrThrow({ orderBy: { id: 'desc' } });
+      return testDb.booking.create({
+        data: { userId: user.id, eventId, tickets: 2, totalPrice: 200, status },
+      });
+    };
+
+    it('refuses to delete an event with confirmed bookings, keeping the event and its bookings', async () => {
+      await addBooking('CONFIRMED');
+      await addBooking('CANCELLED');
+
+      const response = await deleteAsAdmin(eventId);
+
+      expect(response.status).toBe(409);
+      expect(response.body).toEqual({ error: 'Event has confirmed bookings' });
+      expect(await testDb.event.count()).toBe(1);
+      expect(await testDb.booking.count()).toBe(2);
+    });
+
+    it('deletes an event whose bookings are all cancelled, together with those bookings', async () => {
+      await addBooking('CANCELLED');
+      await addBooking('CANCELLED');
+
+      const response = await deleteAsAdmin(eventId);
+
+      expect(response.status).toBe(204);
+      expect(await testDb.event.count()).toBe(0);
+      expect(await testDb.booking.count()).toBe(0);
+    });
+  });
+
   it('rejects a request without a token with 401 and keeps the event', async () => {
     const response = await request(app).delete(`/api/events/${eventId}`);
 
