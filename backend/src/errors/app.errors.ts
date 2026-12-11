@@ -12,6 +12,13 @@ export class AppError extends Error {
   }
 }
 
+/** 400: the request's input is missing or invalid. */
+export class ValidationError extends AppError {
+  constructor(message: string) {
+    super(message, 400);
+  }
+}
+
 /** 409: the request clashes with existing data, e.g. a duplicate email. */
 export class ConflictError extends AppError {
   constructor(message: string) {
