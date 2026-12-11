@@ -1,7 +1,7 @@
-import { PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 import { isUniqueConstraintError } from '../db/prisma.errors';
 import { ConflictError } from '../errors/app.errors';
-import { CreateEventInput, EventRecord } from './event.types';
+import { CreateEventInput, EventRecord, EventSearchFilters } from './event.types';
 
 /** Storage operations for events. The service depends on this interface, not on Prisma. */
 export interface EventRepository {
@@ -10,6 +10,8 @@ export interface EventRepository {
   findByCode(code: string): Promise<EventRecord | null>;
   /** Events whose date is after `now`, soonest first. */
   findUpcoming(now: Date): Promise<EventRecord[]>;
+  /** Upcoming events matching every given filter, soonest first. */
+  search(filters: EventSearchFilters, now: Date): Promise<EventRecord[]>;
 }
 
 /** Only the public event fields (internal columns like createdAt stay inside the database). */
@@ -54,4 +56,31 @@ export class PrismaEventRepository implements EventRepository {
       select: EVENT_FIELDS,
     });
   }
+
+  search(filters: EventSearchFilters, now: Date): Promise<EventRecord[]> {
+    return this.db.event.findMany({
+      where: toSearchWhere(filters, now),
+      orderBy: { date: 'asc' },
+      select: EVENT_FIELDS,
+    });
+  }
+}
+
+/**
+ * Turns search filters into a database query. Upcoming-only is always applied.
+ * On SQLite, `contains` uses LIKE, which ignores case for plain letters.
+ */
+function toSearchWhere(filters: EventSearchFilters, now: Date): Prisma.EventWhereInput {
+  return {
+    AND: [
+      { date: { gt: now } },
+      filters.name ? { name: { contains: filters.name } } : {},
+      filters.venue ? { venue: { contains: filters.venue } } : {},
+      filters.category ? { category: filters.category } : {},
+      filters.dateFrom ? { date: { gte: filters.dateFrom } } : {},
+      filters.dateTo ? { date: { lte: filters.dateTo } } : {},
+      filters.minPrice !== undefined ? { ticketPrice: { gte: filters.minPrice } } : {},
+      filters.maxPrice !== undefined ? { ticketPrice: { lte: filters.maxPrice } } : {},
+    ],
+  };
 }

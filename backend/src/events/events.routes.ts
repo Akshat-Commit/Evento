@@ -6,6 +6,8 @@ import { EventsController } from './events.controller';
 export function createEventsRouter(controller: EventsController, requireAuth: RequestHandler): Router {
   const router = Router();
   router.get('/', requireAuth, controller.listUpcoming);
+  // Must stay above any '/:id' route, or "search" would be read as an event id.
+  router.get('/search', requireAuth, controller.search);
   router.post('/', requireAuth, requireAdmin, controller.create);
   return router;
 }

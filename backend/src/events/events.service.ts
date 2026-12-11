@@ -1,7 +1,7 @@
 import { ConflictError } from '../errors/app.errors';
 import { Clock } from '../shared/clock';
 import { EVENT_CODE_TAKEN, EventRepository } from './event.repository';
-import { CreateEventInput, EventRecord } from './event.types';
+import { CreateEventInput, EventRecord, EventSearchFilters } from './event.types';
 
 /** Business rules for events. Knows nothing about HTTP or Prisma. */
 export class EventsService {
@@ -21,5 +21,10 @@ export class EventsService {
   /** Events that have not started yet, soonest first (sold-out events included). */
   listUpcoming(): Promise<EventRecord[]> {
     return this.events.findUpcoming(this.clock.now());
+  }
+
+  /** Upcoming events matching every given filter, soonest first. */
+  search(filters: EventSearchFilters): Promise<EventRecord[]> {
+    return this.events.search(filters, this.clock.now());
   }
 }
