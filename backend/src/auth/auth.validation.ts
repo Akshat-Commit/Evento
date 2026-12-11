@@ -1,4 +1,5 @@
 import { ValidationError } from '../errors/app.errors';
+import { asFields, isNonBlankText, requireText } from '../shared/validation';
 import { LoginInput, RegisterInput } from './user.types';
 
 /** Simple shape check: something@something.something, with no spaces. */
@@ -49,20 +50,4 @@ export function validateLoginInput(body: unknown): LoginInput {
 /** Emails are case-insensitive, so we always store and compare them trimmed and lowercase. */
 function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
-}
-
-function asFields(body: unknown): Record<string, unknown> {
-  return (body ?? {}) as Record<string, unknown>;
-}
-
-function isNonBlankText(value: unknown): value is string {
-  return typeof value === 'string' && value.trim() !== '';
-}
-
-/** Returns the value if it is non-blank text, otherwise throws "<field> is required". */
-function requireText(value: unknown, field: string): string {
-  if (!isNonBlankText(value)) {
-    throw new ValidationError(`${field} is required`);
-  }
-  return value;
 }

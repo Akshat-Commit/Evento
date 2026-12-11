@@ -1,4 +1,5 @@
 import { ValidationError } from '../errors/app.errors';
+import { asFields, isMissing } from '../shared/validation';
 import { CATEGORIES, Category, CreateEventInput } from './event.types';
 
 const REQUIRED_FIELDS = [
@@ -16,7 +17,7 @@ const REQUIRED_FIELDS = [
  * Throws ValidationError with a clear message for the first problem found.
  */
 export function validateCreateEventInput(body: unknown): CreateEventInput {
-  const fields = (body ?? {}) as Record<string, unknown>;
+  const fields = asFields(body);
 
   for (const field of REQUIRED_FIELDS) {
     if (isMissing(fields[field])) {
@@ -52,9 +53,4 @@ export function validateCreateEventInput(body: unknown): CreateEventInput {
     ticketPrice,
     seatsAvailable: seatsAvailable as number,
   };
-}
-
-/** A field counts as missing when it is absent, null or blank text. */
-function isMissing(value: unknown): boolean {
-  return value === undefined || value === null || (typeof value === 'string' && value.trim() === '');
 }
