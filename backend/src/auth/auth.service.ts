@@ -1,3 +1,4 @@
+import { ConflictError } from '../errors/app.errors';
 import { PasswordHasher } from './password.hasher';
 import { UserRepository } from './user.repository';
 import { PublicUser, RegisterInput, toPublicUser } from './user.types';
@@ -13,6 +14,11 @@ export class AuthService {
   ) {}
 
   async register(input: RegisterInput): Promise<PublicUser> {
+    const existingUser = await this.users.findByEmail(input.email);
+    if (existingUser) {
+      throw new ConflictError('Email is already registered');
+    }
+
     const passwordHash = await this.passwordHasher.hash(input.password);
     const user = await this.users.create({ name: input.name, email: input.email, passwordHash });
     return toPublicUser(user);

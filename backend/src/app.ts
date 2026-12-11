@@ -5,6 +5,7 @@ import { createAuthRouter } from './auth/auth.routes';
 import { AuthService } from './auth/auth.service';
 import { BcryptPasswordHasher } from './auth/password.hasher';
 import { PrismaUserRepository } from './auth/user.repository';
+import { errorHandler } from './errors/error.handler';
 
 /**
  * Builds the Express application and wires each layer together:
@@ -21,6 +22,8 @@ export function createApp(): Express {
 
   const authService = new AuthService(new PrismaUserRepository(prisma), new BcryptPasswordHasher());
   app.use('/api/auth', createAuthRouter(new AuthController(authService)));
+
+  app.use(errorHandler);
 
   return app;
 }
