@@ -29,4 +29,16 @@ describe('POST /api/auth/register', () => {
     });
     expect(JSON.stringify(response.body)).not.toContain('secret123');
   });
+
+  it('rejects a second registration with the same email with 409 and a clear error', async () => {
+    const newUser = { name: 'Asha Rao', email: 'asha@example.com', password: 'secret123' };
+    await request(app).post('/api/auth/register').send(newUser);
+
+    const response = await request(app)
+      .post('/api/auth/register')
+      .send({ ...newUser, name: 'Someone Else' });
+
+    expect(response.status).toBe(409);
+    expect(response.body).toEqual({ error: 'Email is already registered' });
+  });
 });
