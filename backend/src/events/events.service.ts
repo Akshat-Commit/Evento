@@ -25,9 +25,7 @@ export class EventsService {
    * Rule from the brief: the new code must not belong to a different event.
    */
   async update(id: number, input: UpdateEventInput): Promise<EventRecord> {
-    if (!(await this.events.findById(id))) {
-      throw new NotFoundError(EVENT_NOT_FOUND);
-    }
+    await this.findOrFail(id);
     if (input.code !== undefined) {
       const owner = await this.events.findByCode(input.code);
       if (owner && owner.id !== id) {
@@ -35,6 +33,12 @@ export class EventsService {
       }
     }
     return this.events.update(id, input);
+  }
+
+  /** Deletes an event. (Refusing events with confirmed bookings comes in slice B14.) */
+  async remove(id: number): Promise<void> {
+    await this.findOrFail(id);
+    await this.events.delete(id);
   }
 
   /** Events that have not started yet, soonest first (sold-out events included). */
@@ -45,5 +49,13 @@ export class EventsService {
   /** Upcoming events matching every given filter, soonest first. */
   search(filters: EventSearchFilters): Promise<EventRecord[]> {
     return this.events.search(filters, this.clock.now());
+  }
+
+  private async findOrFail(id: number): Promise<EventRecord> {
+    const event = await this.events.findById(id);
+    if (!event) {
+      throw new NotFoundError(EVENT_NOT_FOUND);
+    }
+    return event;
   }
 }

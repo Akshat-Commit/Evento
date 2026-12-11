@@ -32,6 +32,11 @@ export class EventsController {
     const event = await this.eventsService.update(id, input);
     res.status(200).json({ event });
   };
+
+  remove = async (req: Request, res: Response): Promise<void> => {
+    await this.eventsService.remove(eventIdFrom(req));
+    res.status(204).end();
+  };
 }
 
 /** The event id from the URL; a non-numeric id can never match an event, so it is a 404. */
