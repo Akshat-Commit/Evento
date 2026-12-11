@@ -26,6 +26,13 @@ export class UnauthorizedError extends AppError {
   }
 }
 
+/** 403: the caller is known but not allowed to do this (e.g. a non-admin on an admin route). */
+export class ForbiddenError extends AppError {
+  constructor(message: string) {
+    super(message, 403);
+  }
+}
+
 /** 409: the request clashes with existing data, e.g. a duplicate email. */
 export class ConflictError extends AppError {
   constructor(message: string) {

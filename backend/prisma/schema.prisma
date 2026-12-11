@@ -18,3 +18,16 @@ model User {
   role         String   @default("USER")
   createdAt    DateTime @default(now())
 }
+
+/// Something people can book tickets for. category is one of concert, conference, sports, theatre.
+model Event {
+  id             Int      @id @default(autoincrement())
+  code           String   @unique
+  name           String
+  venue          String
+  category       String
+  date           DateTime
+  ticketPrice    Float
+  seatsAvailable Int
+  createdAt      DateTime @default(now())
+}

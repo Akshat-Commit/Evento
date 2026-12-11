@@ -7,7 +7,10 @@ import { BcryptPasswordHasher } from './auth/password.hasher';
 import { JwtTokenService } from './auth/token.service';
 import { PrismaUserRepository } from './auth/user.repository';
 import { errorHandler } from './errors/error.handler';
+import { PrismaEventRepository } from './events/event.repository';
+import { EventsController } from './events/events.controller';
 import { createEventsRouter } from './events/events.routes';
+import { EventsService } from './events/events.service';
 import { createRequireAuth } from './middleware/auth.middleware';
 
 /**
@@ -32,7 +35,8 @@ export function createApp(): Express {
   app.use('/api/auth', createAuthRouter(new AuthController(authService)));
 
   const requireAuth = createRequireAuth(tokenService);
-  app.use('/api/events', createEventsRouter(requireAuth));
+  const eventsService = new EventsService(new PrismaEventRepository(prisma));
+  app.use('/api/events', createEventsRouter(new EventsController(eventsService), requireAuth));
 
   app.use(errorHandler);
 
