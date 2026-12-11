@@ -5,6 +5,7 @@ import { EventsController } from './events.controller';
 /** URL map for /api/events/*. Every events route requires a logged-in user; changes require an admin. */
 export function createEventsRouter(controller: EventsController, requireAuth: RequestHandler): Router {
   const router = Router();
+  router.get('/', requireAuth, controller.listUpcoming);
   router.post('/', requireAuth, requireAdmin, controller.create);
   return router;
 }

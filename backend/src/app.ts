@@ -12,6 +12,7 @@ import { EventsController } from './events/events.controller';
 import { createEventsRouter } from './events/events.routes';
 import { EventsService } from './events/events.service';
 import { createRequireAuth } from './middleware/auth.middleware';
+import { systemClock } from './shared/clock';
 
 /**
  * Builds the Express application and wires each layer together:
@@ -35,7 +36,7 @@ export function createApp(): Express {
   app.use('/api/auth', createAuthRouter(new AuthController(authService)));
 
   const requireAuth = createRequireAuth(tokenService);
-  const eventsService = new EventsService(new PrismaEventRepository(prisma));
+  const eventsService = new EventsService(new PrismaEventRepository(prisma), systemClock);
   app.use('/api/events', createEventsRouter(new EventsController(eventsService), requireAuth));
 
   app.use(errorHandler);

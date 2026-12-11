@@ -8,6 +8,8 @@ export interface EventRepository {
   /** Saves a new event. Throws ConflictError if the event code is already taken. */
   create(data: CreateEventInput): Promise<EventRecord>;
   findByCode(code: string): Promise<EventRecord | null>;
+  /** Events whose date is after `now`, soonest first. */
+  findUpcoming(now: Date): Promise<EventRecord[]>;
 }
 
 /** Only the public event fields (internal columns like createdAt stay inside the database). */
@@ -43,5 +45,13 @@ export class PrismaEventRepository implements EventRepository {
 
   findByCode(code: string): Promise<EventRecord | null> {
     return this.db.event.findUnique({ where: { code }, select: EVENT_FIELDS });
+  }
+
+  findUpcoming(now: Date): Promise<EventRecord[]> {
+    return this.db.event.findMany({
+      where: { date: { gt: now } },
+      orderBy: { date: 'asc' },
+      select: EVENT_FIELDS,
+    });
   }
 }

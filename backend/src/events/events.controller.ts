@@ -11,4 +11,9 @@ export class EventsController {
     const event = await this.eventsService.create(input);
     res.status(201).json({ event });
   };
+
+  listUpcoming = async (_req: Request, res: Response): Promise<void> => {
+    const events = await this.eventsService.listUpcoming();
+    res.status(200).json({ events });
+  };
 }
