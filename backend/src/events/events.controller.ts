@@ -2,7 +2,11 @@ import { Request, Response } from 'express';
 import { requireIdParam } from '../shared/validation';
 import { EVENT_NOT_FOUND, EventsService } from './events.service';
 import { validateSearchQuery } from './events.search.validation';
-import { validateCreateEventInput, validateUpdateEventInput } from './events.validation';
+import {
+  validateCreateEventInput,
+  validateSeatsToAdd,
+  validateUpdateEventInput,
+} from './events.validation';
 
 /** Translates HTTP requests into EventsService calls and results into HTTP responses. */
 export class EventsController {
@@ -36,5 +40,11 @@ export class EventsController {
     await this.eventsService.remove(requireIdParam(req.params.id, EVENT_NOT_FOUND));
     res.status(204).end();
   };
-}
 
+  addSeats = async (req: Request, res: Response): Promise<void> => {
+    const id = requireIdParam(req.params.id, EVENT_NOT_FOUND);
+    const seats = validateSeatsToAdd(req.body);
+    const event = await this.eventsService.addSeats(id, seats);
+    res.status(200).json({ event });
+  };
+}

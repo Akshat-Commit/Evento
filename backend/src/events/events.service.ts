@@ -41,6 +41,12 @@ export class EventsService {
     await this.events.delete(id);
   }
 
+  /** Adds seats to an event, e.g. so a sold-out event can be booked again. */
+  async addSeats(id: number, seats: number): Promise<EventRecord> {
+    await this.findOrFail(id);
+    return this.events.addSeats(id, seats);
+  }
+
   /** Events that have not started yet, soonest first (sold-out events included). */
   listUpcoming(): Promise<EventRecord[]> {
     return this.events.findUpcoming(this.clock.now());

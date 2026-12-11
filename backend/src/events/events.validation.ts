@@ -105,3 +105,16 @@ function requireTextField(value: unknown, field: string): string {
   }
   return value.trim();
 }
+
+/** Reads the number of seats to add: a whole number from 1 up to MAX_SEATS. */
+export function validateSeatsToAdd(body: unknown): number {
+  const { seats } = asFields(body);
+
+  if (typeof seats !== 'number' || !Number.isInteger(seats) || seats < 1) {
+    throw new ValidationError('Seats must be a whole number of at least 1');
+  }
+  if (seats > MAX_SEATS) {
+    throw new ValidationError(`Seats must be at most ${MAX_SEATS}`);
+  }
+  return seats;
+}

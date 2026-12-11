@@ -10,6 +10,8 @@ export interface EventRepository {
   /** Saves changes to an existing event. Throws ConflictError if the new code is already taken. */
   update(id: number, data: UpdateEventInput): Promise<EventRecord>;
   delete(id: number): Promise<void>;
+  /** Adds seats in one database step, so it cannot clash with bookings happening at the same time. */
+  addSeats(id: number, seats: number): Promise<EventRecord>;
   findById(id: number): Promise<EventRecord | null>;
   findByCode(code: string): Promise<EventRecord | null>;
   /** Events whose date is after `now`, soonest first. */
@@ -46,6 +48,14 @@ export class PrismaEventRepository implements EventRepository {
 
   async delete(id: number): Promise<void> {
     await this.db.event.delete({ where: { id } });
+  }
+
+  addSeats(id: number, seats: number): Promise<EventRecord> {
+    return this.db.event.update({
+      where: { id },
+      data: { seatsAvailable: { increment: seats } },
+      select: EVENT_FIELDS,
+    });
   }
 
   findById(id: number): Promise<EventRecord | null> {
