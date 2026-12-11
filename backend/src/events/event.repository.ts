@@ -1,12 +1,15 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { isUniqueConstraintError } from '../db/prisma.errors';
 import { ConflictError } from '../errors/app.errors';
-import { CreateEventInput, EventRecord, EventSearchFilters } from './event.types';
+import { CreateEventInput, EventRecord, EventSearchFilters, UpdateEventInput } from './event.types';
 
 /** Storage operations for events. The service depends on this interface, not on Prisma. */
 export interface EventRepository {
   /** Saves a new event. Throws ConflictError if the event code is already taken. */
   create(data: CreateEventInput): Promise<EventRecord>;
+  /** Saves changes to an existing event. Throws ConflictError if the new code is already taken. */
+  update(id: number, data: UpdateEventInput): Promise<EventRecord>;
+  findById(id: number): Promise<EventRecord | null>;
   findByCode(code: string): Promise<EventRecord | null>;
   /** Events whose date is after `now`, soonest first. */
   findUpcoming(now: Date): Promise<EventRecord[]>;
@@ -43,6 +46,21 @@ export class PrismaEventRepository implements EventRepository {
       }
       throw error;
     }
+  }
+
+  async update(id: number, data: UpdateEventInput): Promise<EventRecord> {
+    try {
+      return await this.db.event.update({ where: { id }, data, select: EVENT_FIELDS });
+    } catch (error) {
+      if (isUniqueConstraintError(error)) {
+        throw new ConflictError(EVENT_CODE_TAKEN);
+      }
+      throw error;
+    }
+  }
+
+  findById(id: number): Promise<EventRecord | null> {
+    return this.db.event.findUnique({ where: { id }, select: EVENT_FIELDS });
   }
 
   findByCode(code: string): Promise<EventRecord | null> {

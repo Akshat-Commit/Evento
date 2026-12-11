@@ -22,3 +22,12 @@ export function requireText(value: unknown, field: string): string {
   }
   return value;
 }
+
+/** Reads a numeric id from a URL like /api/events/42. Returns null for anything else (e.g. "abc"). */
+export function parseIdParam(value: unknown): number | null {
+  if (typeof value !== 'string' || !/^\d+$/.test(value)) {
+    return null;
+  }
+  const id = Number(value);
+  return Number.isSafeInteger(id) ? id : null;
+}

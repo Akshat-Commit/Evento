@@ -1,7 +1,9 @@
-import { ConflictError } from '../errors/app.errors';
+import { ConflictError, NotFoundError } from '../errors/app.errors';
 import { Clock } from '../shared/clock';
 import { EVENT_CODE_TAKEN, EventRepository } from './event.repository';
-import { CreateEventInput, EventRecord, EventSearchFilters } from './event.types';
+import { CreateEventInput, EventRecord, EventSearchFilters, UpdateEventInput } from './event.types';
+
+export const EVENT_NOT_FOUND = 'Event not found';
 
 /** Business rules for events. Knows nothing about HTTP or Prisma. */
 export class EventsService {
@@ -16,6 +18,23 @@ export class EventsService {
       throw new ConflictError(EVENT_CODE_TAKEN);
     }
     return this.events.create(input);
+  }
+
+  /**
+   * Changes some fields of an existing event.
+   * Rule from the brief: the new code must not belong to a different event.
+   */
+  async update(id: number, input: UpdateEventInput): Promise<EventRecord> {
+    if (!(await this.events.findById(id))) {
+      throw new NotFoundError(EVENT_NOT_FOUND);
+    }
+    if (input.code !== undefined) {
+      const owner = await this.events.findByCode(input.code);
+      if (owner && owner.id !== id) {
+        throw new ConflictError(EVENT_CODE_TAKEN);
+      }
+    }
+    return this.events.update(id, input);
   }
 
   /** Events that have not started yet, soonest first (sold-out events included). */

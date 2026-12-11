@@ -1,74 +1,107 @@
 import { ValidationError } from '../errors/app.errors';
 import { asFields, isMissing } from '../shared/validation';
-import { CATEGORIES, Category, CreateEventInput } from './event.types';
-
-const REQUIRED_FIELDS = [
-  'code',
-  'name',
-  'venue',
-  'category',
-  'date',
-  'ticketPrice',
-  'seatsAvailable',
-] as const;
-
-const TEXT_FIELDS = ['code', 'name', 'venue'] as const;
+import { CATEGORIES, Category, CreateEventInput, UpdateEventInput } from './event.types';
 
 export const CATEGORY_ERROR = `Category must be one of ${CATEGORIES.join(', ')}`;
 
 /** A sensible ceiling that also keeps the number inside the database's whole-number range. */
 export const MAX_SEATS = 1_000_000;
 
+type EventField = keyof CreateEventInput;
+
 /**
- * Checks a create-event request body and returns a clean CreateEventInput.
+ * One rule per event field: takes the raw value from the request and returns the
+ * clean value, or throws ValidationError. Create and update both use these rules,
+ * so an event field is always checked the same way.
+ */
+const FIELD_RULES: { [K in EventField]: (value: unknown) => CreateEventInput[K] } = {
+  code: (value) => requireTextField(value, 'code'),
+  name: (value) => requireTextField(value, 'name'),
+  venue: (value) => requireTextField(value, 'venue'),
+
+  category: (value) => {
+    if (!CATEGORIES.includes(value as Category)) {
+      throw new ValidationError(CATEGORY_ERROR);
+    }
+    return value as Category;
+  },
+
+  date: (value) => {
+    const date = new Date(value as string);
+    if (typeof value !== 'string' || Number.isNaN(date.getTime())) {
+      throw new ValidationError('Date is invalid');
+    }
+    return date;
+  },
+
+  ticketPrice: (value) => {
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+      throw new ValidationError('Ticket price must be 0 or more');
+    }
+    return value;
+  },
+
+  seatsAvailable: (value) => {
+    if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) {
+      throw new ValidationError('Seats available must be a whole number of 0 or more');
+    }
+    if (value > MAX_SEATS) {
+      throw new ValidationError(`Seats available must be at most ${MAX_SEATS}`);
+    }
+    return value;
+  },
+};
+
+/** Every event field, in the order they are checked. */
+const EVENT_FIELDS = Object.keys(FIELD_RULES) as EventField[];
+
+/**
+ * Checks a create-event request body: every field is required.
  * Throws ValidationError with a clear message for the first problem found.
  */
 export function validateCreateEventInput(body: unknown): CreateEventInput {
   const fields = asFields(body);
 
-  for (const field of REQUIRED_FIELDS) {
+  for (const field of EVENT_FIELDS) {
     if (isMissing(fields[field])) {
       throw new ValidationError(`${field} is required`);
     }
   }
 
-  for (const field of TEXT_FIELDS) {
-    if (typeof fields[field] !== 'string') {
-      throw new ValidationError(`${field} must be text`);
-    }
+  return applyRules(fields, EVENT_FIELDS) as CreateEventInput;
+}
+
+/**
+ * Checks an update-event request body: only the fields that were sent are checked
+ * (decision D5: partial update). Unknown fields such as id are ignored.
+ */
+export function validateUpdateEventInput(body: unknown): UpdateEventInput {
+  const fields = asFields(body);
+  const sentFields = EVENT_FIELDS.filter((field) => fields[field] !== undefined);
+
+  if (sentFields.length === 0) {
+    throw new ValidationError('Nothing to update');
   }
 
-  const [code, name, venue] = TEXT_FIELDS.map((field) => (fields[field] as string).trim());
-  const { category, date, ticketPrice, seatsAvailable } = fields;
+  return applyRules(fields, sentFields);
+}
 
-  if (!CATEGORIES.includes(category as Category)) {
-    throw new ValidationError(CATEGORY_ERROR);
+/** Runs each listed field through its rule and collects the clean values. */
+function applyRules(fields: Record<string, unknown>, toCheck: EventField[]): UpdateEventInput {
+  const clean: Record<string, unknown> = {};
+  for (const field of toCheck) {
+    clean[field] = FIELD_RULES[field](fields[field]);
   }
+  return clean as UpdateEventInput;
+}
 
-  const parsedDate = new Date(date as string);
-  if (typeof date !== 'string' || Number.isNaN(parsedDate.getTime())) {
-    throw new ValidationError('Date is invalid');
+/** Text fields must be non-blank text; returns it trimmed. */
+function requireTextField(value: unknown, field: string): string {
+  if (isMissing(value)) {
+    throw new ValidationError(`${field} is required`);
   }
-
-  if (typeof ticketPrice !== 'number' || !Number.isFinite(ticketPrice) || ticketPrice < 0) {
-    throw new ValidationError('Ticket price must be 0 or more');
+  if (typeof value !== 'string') {
+    throw new ValidationError(`${field} must be text`);
   }
-
-  if (!Number.isInteger(seatsAvailable) || (seatsAvailable as number) < 0) {
-    throw new ValidationError('Seats available must be a whole number of 0 or more');
-  }
-
-  if ((seatsAvailable as number) > MAX_SEATS) {
-    throw new ValidationError(`Seats available must be at most ${MAX_SEATS}`);
-  }
-
-  return {
-    code,
-    name,
-    venue,
-    category: category as Category,
-    date: parsedDate,
-    ticketPrice,
-    seatsAvailable: seatsAvailable as number,
-  };
+  return value.trim();
 }

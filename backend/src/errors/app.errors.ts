@@ -39,3 +39,10 @@ export class ConflictError extends AppError {
     super(message, 409);
   }
 }
+
+/** 404: the thing the request points at does not exist. */
+export class NotFoundError extends AppError {
+  constructor(message: string) {
+    super(message, 404);
+  }
+}

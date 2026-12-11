@@ -9,5 +9,6 @@ export function createEventsRouter(controller: EventsController, requireAuth: Re
   // Must stay above any '/:id' route, or "search" would be read as an event id.
   router.get('/search', requireAuth, controller.search);
   router.post('/', requireAuth, requireAdmin, controller.create);
+  router.put('/:id', requireAuth, requireAdmin, controller.update);
   return router;
 }
