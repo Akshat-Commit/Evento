@@ -12,7 +12,7 @@ describe('AuthService.login', () => {
     create: jest.fn(),
     findByEmail: jest.fn().mockResolvedValue(null),
   };
-  const tokens: TokenService = { sign: jest.fn().mockReturnValue('token') };
+  const tokens: TokenService = { sign: jest.fn().mockReturnValue('token'), verify: jest.fn() };
 
   it('still runs a password check when the email is unknown, so response time does not reveal who has an account', async () => {
     const hasher: PasswordHasher = {

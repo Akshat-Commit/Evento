@@ -7,6 +7,8 @@ import { BcryptPasswordHasher } from './auth/password.hasher';
 import { JwtTokenService } from './auth/token.service';
 import { PrismaUserRepository } from './auth/user.repository';
 import { errorHandler } from './errors/error.handler';
+import { createEventsRouter } from './events/events.routes';
+import { createRequireAuth } from './middleware/auth.middleware';
 
 /**
  * Builds the Express application and wires each layer together:
@@ -28,6 +30,9 @@ export function createApp(): Express {
     tokenService,
   );
   app.use('/api/auth', createAuthRouter(new AuthController(authService)));
+
+  const requireAuth = createRequireAuth(tokenService);
+  app.use('/api/events', createEventsRouter(requireAuth));
 
   app.use(errorHandler);
 
