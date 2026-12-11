@@ -39,4 +39,17 @@ describe('seedAdmin', () => {
 
     expect(await testDb.user.count({ where: { email: settings.email } })).toBe(1);
   });
+
+  it('refuses (and does not promote) when a normal user already owns the admin email', async () => {
+    await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Someone', email: settings.email, password: 'their-password' });
+
+    await expect(seedAdmin(testDb, settings)).rejects.toThrow(
+      'admin@evento.test is already registered as a normal user',
+    );
+
+    const saved = await testDb.user.findUnique({ where: { email: settings.email } });
+    expect(saved?.role).toBe('USER');
+  });
 });

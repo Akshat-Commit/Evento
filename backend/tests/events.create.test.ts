@@ -50,6 +50,19 @@ describe('POST /api/events', () => {
       expect(response.body).toEqual({ error: 'Authentication required' });
     });
 
+    it.each(['abc', 'not.a.jwt', 'Bearer'])(
+      'rejects a garbage token %p with 401',
+      async (garbage) => {
+        const response = await request(app)
+          .post('/api/events')
+          .set('Authorization', `Bearer ${garbage}`)
+          .send(validEvent);
+
+        expect(response.status).toBe(401);
+        expect(response.body).toEqual({ error: 'Authentication required' });
+      },
+    );
+
     it('rejects an expired token with 401', async () => {
       const oneMinuteAgo = Math.floor(Date.now() / 1000) - 60;
       const expiredToken = jwt.sign({ sub: 1, role: 'ADMIN', exp: oneMinuteAgo }, 'test-secret');
@@ -73,6 +86,7 @@ describe('POST /api/events', () => {
 
       expect(response.status).toBe(403);
       expect(response.body).toEqual({ error: 'Admin access required' });
+      expect(await testDb.event.count()).toBe(0);
     });
   });
 
@@ -112,6 +126,27 @@ describe('POST /api/events', () => {
         expect(response.body).toEqual({ error: `${field} is required` });
       },
     );
+
+    it.each(['code', 'name', 'venue'])('rejects a %s that is not text with 400', async (field) => {
+      const response = await createAsAdmin({ ...validEvent, [field]: { not: 'text' } });
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ error: `${field} must be text` });
+    });
+
+    it('accepts a free event (price 0) and a sold-out event (0 seats)', async () => {
+      const response = await createAsAdmin({ ...validEvent, ticketPrice: 0, seatsAvailable: 0 });
+
+      expect(response.status).toBe(201);
+      expect(response.body.event).toMatchObject({ ticketPrice: 0, seatsAvailable: 0 });
+    });
+
+    it('rejects more than 1,000,000 seats with 400 instead of crashing', async () => {
+      const response = await createAsAdmin({ ...validEvent, seatsAvailable: 10_000_000_000 });
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ error: 'Seats available must be at most 1000000' });
+    });
 
     it('rejects a category that is not concert, conference, sports or theatre', async () => {
       const response = await createAsAdmin({ ...validEvent, category: 'party' });
