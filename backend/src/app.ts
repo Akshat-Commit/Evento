@@ -4,6 +4,7 @@ import { AuthController } from './auth/auth.controller';
 import { createAuthRouter } from './auth/auth.routes';
 import { AuthService } from './auth/auth.service';
 import { BcryptPasswordHasher } from './auth/password.hasher';
+import { JwtTokenService } from './auth/token.service';
 import { PrismaUserRepository } from './auth/user.repository';
 import { errorHandler } from './errors/error.handler';
 
@@ -20,10 +21,24 @@ export function createApp(): Express {
     res.status(200).json({ status: 'ok' });
   });
 
-  const authService = new AuthService(new PrismaUserRepository(prisma), new BcryptPasswordHasher());
+  const tokenService = new JwtTokenService(requireEnv('JWT_SECRET'));
+  const authService = new AuthService(
+    new PrismaUserRepository(prisma),
+    new BcryptPasswordHasher(),
+    tokenService,
+  );
   app.use('/api/auth', createAuthRouter(new AuthController(authService)));
 
   app.use(errorHandler);
 
   return app;
+}
+
+/** Reads a required setting from the environment and fails fast at startup if it is missing. */
+function requireEnv(name: string): string {
+  const value = process.env[name];
+  if (!value) {
+    throw new Error(`Environment variable ${name} is not set`);
+  }
+  return value;
 }

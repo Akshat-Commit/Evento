@@ -1,16 +1,18 @@
-import { ConflictError } from '../errors/app.errors';
+import { ConflictError, UnauthorizedError } from '../errors/app.errors';
 import { PasswordHasher } from './password.hasher';
+import { TokenService } from './token.service';
 import { UserRepository } from './user.repository';
-import { PublicUser, RegisterInput, toPublicUser } from './user.types';
+import { LoginInput, LoginResult, PublicUser, RegisterInput, toPublicUser } from './user.types';
 
 /**
- * Business rules for accounts: registering (and later, logging in).
- * Knows nothing about HTTP or Prisma, so it can be unit-tested with fakes.
+ * Business rules for accounts: registering and logging in.
+ * Knows nothing about HTTP, Prisma or JWT libraries, so it can be unit-tested with fakes.
  */
 export class AuthService {
   constructor(
     private readonly users: UserRepository,
     private readonly passwordHasher: PasswordHasher,
+    private readonly tokens: TokenService,
   ) {}
 
   async register(input: RegisterInput): Promise<PublicUser> {
@@ -22,5 +24,18 @@ export class AuthService {
     const passwordHash = await this.passwordHasher.hash(input.password);
     const user = await this.users.create({ name: input.name, email: input.email, passwordHash });
     return toPublicUser(user);
+  }
+
+  async login(input: LoginInput): Promise<LoginResult> {
+    const user = await this.users.findByEmail(input.email);
+    const passwordMatches =
+      user !== null && (await this.passwordHasher.compare(input.password, user.passwordHash));
+
+    if (!user || !passwordMatches) {
+      throw new UnauthorizedError('Invalid email or password');
+    }
+
+    const token = this.tokens.sign({ sub: user.id, role: user.role });
+    return { token, user: toPublicUser(user) };
   }
 }

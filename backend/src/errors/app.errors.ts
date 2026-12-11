@@ -19,6 +19,13 @@ export class ValidationError extends AppError {
   }
 }
 
+/** 401: the caller could not be identified (bad credentials or missing/invalid token). */
+export class UnauthorizedError extends AppError {
+  constructor(message: string) {
+    super(message, 401);
+  }
+}
+
 /** 409: the request clashes with existing data, e.g. a duplicate email. */
 export class ConflictError extends AppError {
   constructor(message: string) {

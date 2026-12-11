@@ -11,4 +11,10 @@ export class AuthController {
     const user = await this.authService.register(input);
     res.status(201).json({ user });
   };
+
+  login = async (req: Request, res: Response): Promise<void> => {
+    const { email, password } = req.body;
+    const result = await this.authService.login({ email, password });
+    res.status(200).json(result);
+  };
 }

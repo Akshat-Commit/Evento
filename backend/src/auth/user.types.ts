@@ -16,6 +16,17 @@ export interface RegisterInput {
   password: string;
 }
 
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+/** What a successful login returns: a signed token plus the safe user details. */
+export interface LoginResult {
+  token: string;
+  user: PublicUser;
+}
+
 /** Strips private fields so the password hash can never leak in a response. */
 export function toPublicUser(user: UserRecord): PublicUser {
   return { id: user.id, name: user.name, email: user.email, role: user.role };
