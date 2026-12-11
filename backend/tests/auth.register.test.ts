@@ -78,5 +78,14 @@ describe('POST /api/auth/register', () => {
       expect(response.status).toBe(400);
       expect(response.body).toEqual({ error: 'Email is invalid' });
     });
+
+    it('rejects a password shorter than 8 characters with 400 and a clear error', async () => {
+      const response = await request(app)
+        .post('/api/auth/register')
+        .send({ name: 'Asha Rao', email: 'asha@example.com', password: 'short12' });
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ error: 'Password must be at least 8 characters' });
+    });
   });
 });
