@@ -87,5 +87,29 @@ describe('POST /api/auth/register', () => {
       expect(response.status).toBe(400);
       expect(response.body).toEqual({ error: 'Password must be at least 8 characters' });
     });
+
+    it('does not save any user when the registration is rejected', async () => {
+      await request(app)
+        .post('/api/auth/register')
+        .send({ name: 'Asha Rao', email: 'not-an-email', password: 'secret123' });
+
+      expect(await testDb.user.count()).toBe(0);
+    });
+  });
+
+  describe('roles', () => {
+    it('always creates a USER, even if the request asks to be an ADMIN', async () => {
+      const response = await request(app).post('/api/auth/register').send({
+        name: 'Sneaky Sam',
+        email: 'sam@example.com',
+        password: 'secret123',
+        role: 'ADMIN',
+      });
+
+      expect(response.status).toBe(201);
+      expect(response.body.user.role).toBe('USER');
+      const saved = await testDb.user.findUnique({ where: { email: 'sam@example.com' } });
+      expect(saved?.role).toBe('USER');
+    });
   });
 });
