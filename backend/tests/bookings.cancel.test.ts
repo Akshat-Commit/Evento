@@ -1,5 +1,6 @@
 import request from 'supertest';
 import { createApp } from '../src/app';
+import { PrismaBookingRepository } from '../src/bookings/booking.repository';
 import { createAdminAndLogin, registerAndLogin } from './helpers/auth';
 import { resetDatabase, testDb } from './helpers/db';
 import { createEvent, daysFromNow, hoursAgo } from './helpers/events';
@@ -117,6 +118,18 @@ describe('POST /api/bookings/:id/cancel', () => {
     const [first, second] = await Promise.all([cancel(bookingId), cancel(bookingId)]);
 
     expect([first.status, second.status].sort()).toEqual([200, 409]);
+    expect(await seatsLeft()).toBe(100);
+  });
+
+  it('returns the seats exactly once when several cancels hit the database at the same moment', async () => {
+    const repository = new PrismaBookingRepository(testDb);
+    const booking = (await repository.findById(bookingId))!;
+
+    const results = await Promise.allSettled(
+      Array.from({ length: 5 }, () => repository.cancelAndReturnSeats(booking)),
+    );
+
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
     expect(await seatsLeft()).toBe(100);
   });
 });
