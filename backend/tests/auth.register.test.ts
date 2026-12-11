@@ -1,0 +1,32 @@
+import request from 'supertest';
+import { createApp } from '../src/app';
+import { resetDatabase, testDb } from './helpers/db';
+
+describe('POST /api/auth/register', () => {
+  const app = createApp();
+
+  beforeEach(async () => {
+    await resetDatabase();
+  });
+
+  afterAll(async () => {
+    await testDb.$disconnect();
+  });
+
+  it('creates a new user and returns 201 with the user details but never the password', async () => {
+    const response = await request(app).post('/api/auth/register').send({
+      name: 'Asha Rao',
+      email: 'asha@example.com',
+      password: 'secret123',
+    });
+
+    expect(response.status).toBe(201);
+    expect(response.body.user).toEqual({
+      id: expect.any(Number),
+      name: 'Asha Rao',
+      email: 'asha@example.com',
+      role: 'USER',
+    });
+    expect(JSON.stringify(response.body)).not.toContain('secret123');
+  });
+});
