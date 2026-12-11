@@ -6,6 +6,10 @@ import { AuthService } from './auth/auth.service';
 import { BcryptPasswordHasher } from './auth/password.hasher';
 import { JwtTokenService } from './auth/token.service';
 import { PrismaUserRepository } from './auth/user.repository';
+import { PrismaBookingRepository } from './bookings/booking.repository';
+import { BookingsController } from './bookings/bookings.controller';
+import { createEventBookingRouter } from './bookings/bookings.routes';
+import { BookingsService } from './bookings/bookings.service';
 import { errorHandler } from './errors/error.handler';
 import { PrismaEventRepository } from './events/event.repository';
 import { EventsController } from './events/events.controller';
@@ -36,8 +40,16 @@ export function createApp(): Express {
   app.use('/api/auth', createAuthRouter(new AuthController(authService)));
 
   const requireAuth = createRequireAuth(tokenService);
-  const eventsService = new EventsService(new PrismaEventRepository(prisma), systemClock);
+  const eventRepository = new PrismaEventRepository(prisma);
+  const eventsService = new EventsService(eventRepository, systemClock);
   app.use('/api/events', createEventsRouter(new EventsController(eventsService), requireAuth));
+
+  const bookingsService = new BookingsService(
+    eventRepository,
+    new PrismaBookingRepository(prisma),
+    systemClock,
+  );
+  app.use('/api/events', createEventBookingRouter(new BookingsController(bookingsService), requireAuth));
 
   app.use(errorHandler);
 

@@ -40,7 +40,7 @@ export class EventsController {
 }
 
 /** The event id from the URL; a non-numeric id can never match an event, so it is a 404. */
-function eventIdFrom(req: Request): number {
+export function eventIdFrom(req: Request): number {
   const id = parseIdParam(req.params.id);
   if (id === null) {
     throw new NotFoundError(EVENT_NOT_FOUND);

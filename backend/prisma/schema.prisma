@@ -11,23 +11,42 @@ datasource db {
 
 /// A person who can log in. role is "USER" or "ADMIN".
 model User {
-  id           Int      @id @default(autoincrement())
+  id           Int       @id @default(autoincrement())
   name         String
-  email        String   @unique
+  email        String    @unique
   passwordHash String
-  role         String   @default("USER")
-  createdAt    DateTime @default(now())
+  role         String    @default("USER")
+  createdAt    DateTime  @default(now())
+  bookings     Booking[]
 }
 
 /// Something people can book tickets for. category is one of concert, conference, sports, theatre.
 model Event {
-  id             Int      @id @default(autoincrement())
-  code           String   @unique
+  id             Int       @id @default(autoincrement())
+  code           String    @unique
   name           String
   venue          String
   category       String
   date           DateTime
   ticketPrice    Float
   seatsAvailable Int
-  createdAt      DateTime @default(now())
+  createdAt      DateTime  @default(now())
+  bookings       Booking[]
+}
+
+/// Tickets a user booked for an event. totalPrice is fixed at booking time.
+/// status is "CONFIRMED" or "CANCELLED".
+model Booking {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id])
+  eventId    Int
+  event      Event    @relation(fields: [eventId], references: [id])
+  tickets    Int
+  totalPrice Float
+  bookedAt   DateTime @default(now())
+  status     String   @default("CONFIRMED")
+
+  @@index([userId])
+  @@index([eventId])
 }
