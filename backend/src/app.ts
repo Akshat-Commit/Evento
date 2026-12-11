@@ -1,9 +1,14 @@
 import express, { Express } from 'express';
-import bcrypt from 'bcryptjs';
 import { prisma } from './db/prisma';
+import { AuthController } from './auth/auth.controller';
+import { createAuthRouter } from './auth/auth.routes';
+import { AuthService } from './auth/auth.service';
+import { BcryptPasswordHasher } from './auth/password.hasher';
+import { PrismaUserRepository } from './auth/user.repository';
 
 /**
- * Builds the Express application.
+ * Builds the Express application and wires each layer together:
+ * routes → controller → service → repository.
  * Kept separate from server.ts so tests can use the app without opening a real port.
  */
 export function createApp(): Express {
@@ -14,18 +19,8 @@ export function createApp(): Express {
     res.status(200).json({ status: 'ok' });
   });
 
-  app.post('/api/auth/register', async (req, res) => {
-    const { name, email, password } = req.body;
-    const passwordHash = await bcrypt.hash(password, 10);
-
-    const user = await prisma.user.create({
-      data: { name, email, passwordHash },
-    });
-
-    res.status(201).json({
-      user: { id: user.id, name: user.name, email: user.email, role: user.role },
-    });
-  });
+  const authService = new AuthService(new PrismaUserRepository(prisma), new BcryptPasswordHasher());
+  app.use('/api/auth', createAuthRouter(new AuthController(authService)));
 
   return app;
 }
