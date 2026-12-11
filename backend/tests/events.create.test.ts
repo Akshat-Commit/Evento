@@ -89,4 +89,78 @@ describe('POST /api/events', () => {
       expect(response.body.event).toEqual({ id: expect.any(Number), ...validEvent });
     });
   });
+
+  describe('validation', () => {
+    let adminToken: string;
+
+    beforeEach(async () => {
+      adminToken = await createAdminAndLogin(app);
+    });
+
+    /** Sends a create request as the admin. */
+    const createAsAdmin = (body: object) =>
+      request(app).post('/api/events').set('Authorization', `Bearer ${adminToken}`).send(body);
+
+    it.each(['code', 'name', 'venue', 'category', 'date', 'ticketPrice', 'seatsAvailable'])(
+      'rejects an event without %s with 400 and "<field> is required"',
+      async (field) => {
+        const { [field as keyof typeof validEvent]: _removed, ...withoutField } = validEvent;
+
+        const response = await createAsAdmin(withoutField);
+
+        expect(response.status).toBe(400);
+        expect(response.body).toEqual({ error: `${field} is required` });
+      },
+    );
+
+    it('rejects a category that is not concert, conference, sports or theatre', async () => {
+      const response = await createAsAdmin({ ...validEvent, category: 'party' });
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({
+        error: 'Category must be one of concert, conference, sports, theatre',
+      });
+    });
+
+    it('rejects a date that is not a real date', async () => {
+      const response = await createAsAdmin({ ...validEvent, date: 'not-a-date' });
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ error: 'Date is invalid' });
+    });
+
+    it('rejects a negative ticket price', async () => {
+      const response = await createAsAdmin({ ...validEvent, ticketPrice: -1 });
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ error: 'Ticket price must be 0 or more' });
+    });
+
+    it.each([-5, 2.5])('rejects %p seats (must be a whole number of 0 or more)', async (seats) => {
+      const response = await createAsAdmin({ ...validEvent, seatsAvailable: seats });
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({
+        error: 'Seats available must be a whole number of 0 or more',
+      });
+    });
+
+    it('rejects an event code that already exists with 409 "Event code already exists"', async () => {
+      await createAsAdmin(validEvent);
+
+      const response = await createAsAdmin({ ...validEvent, name: 'Another Event' });
+
+      expect(response.status).toBe(409);
+      expect(response.body).toEqual({ error: 'Event code already exists' });
+    });
+
+    it('does not save anything when a create is rejected', async () => {
+      await createAsAdmin(validEvent);
+
+      await createAsAdmin({ ...validEvent, name: 'Duplicate Code' });
+      await createAsAdmin({ ...validEvent, code: 'NEW-CODE', ticketPrice: -1 });
+
+      expect(await testDb.event.count()).toBe(1);
+    });
+  });
 });
