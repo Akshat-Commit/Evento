@@ -1,5 +1,5 @@
 import { ValidationError } from '../errors/app.errors';
-import { RegisterInput } from './user.types';
+import { LoginInput, RegisterInput } from './user.types';
 
 /** Simple shape check: something@something.something, with no spaces. */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -11,7 +11,7 @@ const MIN_PASSWORD_LENGTH = 8;
  * Throws ValidationError with a clear message for the first problem found.
  */
 export function validateRegisterInput(body: unknown): RegisterInput {
-  const fields = (body ?? {}) as Record<string, unknown>;
+  const fields = asFields(body);
 
   const name = requireText(fields.name, 'name');
   const email = requireText(fields.email, 'email');
@@ -28,9 +28,28 @@ export function validateRegisterInput(body: unknown): RegisterInput {
   return { name, email, password };
 }
 
+/** Checks a login request body: both email and password must be present. */
+export function validateLoginInput(body: unknown): LoginInput {
+  const { email, password } = asFields(body);
+
+  if (!isNonBlankText(email) || !isNonBlankText(password)) {
+    throw new ValidationError('Email and password are required');
+  }
+
+  return { email, password };
+}
+
+function asFields(body: unknown): Record<string, unknown> {
+  return (body ?? {}) as Record<string, unknown>;
+}
+
+function isNonBlankText(value: unknown): value is string {
+  return typeof value === 'string' && value.trim() !== '';
+}
+
 /** Returns the value if it is non-blank text, otherwise throws "<field> is required". */
 function requireText(value: unknown, field: string): string {
-  if (typeof value !== 'string' || value.trim() === '') {
+  if (!isNonBlankText(value)) {
     throw new ValidationError(`${field} is required`);
   }
   return value;

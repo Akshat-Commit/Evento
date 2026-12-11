@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { AuthService } from './auth.service';
-import { validateRegisterInput } from './auth.validation';
+import { validateLoginInput, validateRegisterInput } from './auth.validation';
 
 /** Translates HTTP requests into AuthService calls and results into HTTP responses. */
 export class AuthController {
@@ -13,8 +13,8 @@ export class AuthController {
   };
 
   login = async (req: Request, res: Response): Promise<void> => {
-    const { email, password } = req.body;
-    const result = await this.authService.login({ email, password });
+    const input = validateLoginInput(req.body);
+    const result = await this.authService.login(input);
     res.status(200).json(result);
   };
 }
