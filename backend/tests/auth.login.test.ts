@@ -1,3 +1,4 @@
+import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { createApp } from '../src/app';
 import { resetDatabase, testDb } from './helpers/db';
@@ -28,5 +29,43 @@ describe('POST /api/auth/login', () => {
       email: 'asha@example.com',
       role: 'USER',
     });
+  });
+
+  it('returns a token that identifies the user and their role', async () => {
+    const response = await request(app)
+      .post('/api/auth/login')
+      .send({ email: asha.email, password: asha.password });
+
+    const payload = jwt.verify(response.body.token, 'test-secret') as jwt.JwtPayload;
+    expect(payload.sub).toBe(response.body.user.id);
+    expect(payload.role).toBe('USER');
+  });
+
+  it('rejects a wrong password with 401 and "Invalid email or password"', async () => {
+    const response = await request(app)
+      .post('/api/auth/login')
+      .send({ email: asha.email, password: 'wrong-password' });
+
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual({ error: 'Invalid email or password' });
+  });
+
+  it('rejects an unknown email with the same message, so it does not reveal who has an account', async () => {
+    const response = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'nobody@example.com', password: asha.password });
+
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual({ error: 'Invalid email or password' });
+  });
+
+  it('never includes the password or its hash in the response', async () => {
+    const response = await request(app)
+      .post('/api/auth/login')
+      .send({ email: asha.email, password: asha.password });
+
+    const body = JSON.stringify(response.body);
+    expect(body).not.toContain(asha.password);
+    expect(body).not.toContain('passwordHash');
   });
 });
