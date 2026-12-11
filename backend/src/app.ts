@@ -8,7 +8,7 @@ import { JwtTokenService } from './auth/token.service';
 import { PrismaUserRepository } from './auth/user.repository';
 import { PrismaBookingRepository } from './bookings/booking.repository';
 import { BookingsController } from './bookings/bookings.controller';
-import { createEventBookingRouter } from './bookings/bookings.routes';
+import { createBookingsRouter, createEventBookingRouter } from './bookings/bookings.routes';
 import { BookingsService } from './bookings/bookings.service';
 import { errorHandler } from './errors/error.handler';
 import { PrismaEventRepository } from './events/event.repository';
@@ -49,7 +49,9 @@ export function createApp(): Express {
     new PrismaBookingRepository(prisma),
     systemClock,
   );
-  app.use('/api/events', createEventBookingRouter(new BookingsController(bookingsService), requireAuth));
+  const bookingsController = new BookingsController(bookingsService);
+  app.use('/api/events', createEventBookingRouter(bookingsController, requireAuth));
+  app.use('/api/bookings', createBookingsRouter(bookingsController, requireAuth));
 
   app.use(errorHandler);
 

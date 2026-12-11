@@ -11,6 +11,8 @@ export interface BookingRepository {
    * either both happen or neither does. Throws ValidationError if there are not enough seats.
    */
   createWithSeatDecrement(booking: NewBooking): Promise<BookingRecord>;
+  /** All of one user's bookings (any status), newest first. */
+  findByUser(userId: number): Promise<BookingRecord[]>;
 }
 
 /** The booking fields we return, plus the event details a client needs to show it. */
@@ -42,6 +44,14 @@ export class PrismaBookingRepository implements BookingRepository {
       }
 
       return tx.booking.create({ data: booking, select: BOOKING_FIELDS });
+    });
+  }
+
+  findByUser(userId: number): Promise<BookingRecord[]> {
+    return this.db.booking.findMany({
+      where: { userId },
+      orderBy: { bookedAt: 'desc' },
+      select: BOOKING_FIELDS,
     });
   }
 }

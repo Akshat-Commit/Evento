@@ -7,3 +7,10 @@ export function createEventBookingRouter(controller: BookingsController, require
   router.post('/:id/book', requireAuth, controller.book);
   return router;
 }
+
+/** URL map for /api/bookings/*. Login required; users only ever reach their own bookings. */
+export function createBookingsRouter(controller: BookingsController, requireAuth: RequestHandler): Router {
+  const router = Router();
+  router.get('/me', requireAuth, controller.listMine);
+  return router;
+}

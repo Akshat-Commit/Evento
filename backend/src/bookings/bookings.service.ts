@@ -35,6 +35,11 @@ export class BookingsService {
       totalPrice: toCents(event.ticketPrice * tickets),
     });
   }
+
+  /** The user's own bookings, confirmed and cancelled, newest first. */
+  listMine(userId: number): Promise<BookingRecord[]> {
+    return this.bookings.findByUser(userId);
+  }
 }
 
 /** Rounds money to whole cents, so 19.99 x 3 is 59.97 rather than 59.96999999999999. */
