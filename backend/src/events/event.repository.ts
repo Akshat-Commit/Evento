@@ -1,9 +1,13 @@
 import { PrismaClient } from '@prisma/client';
+import { isUniqueConstraintError } from '../db/prisma.errors';
+import { ConflictError } from '../errors/app.errors';
 import { CreateEventInput, EventRecord } from './event.types';
 
 /** Storage operations for events. The service depends on this interface, not on Prisma. */
 export interface EventRepository {
+  /** Saves a new event. Throws ConflictError if the event code is already taken. */
   create(data: CreateEventInput): Promise<EventRecord>;
+  findByCode(code: string): Promise<EventRecord | null>;
 }
 
 /** Only the public event fields (internal columns like createdAt stay inside the database). */
@@ -18,11 +22,26 @@ const EVENT_FIELDS = {
   seatsAvailable: true,
 } as const;
 
+export const EVENT_CODE_TAKEN = 'Event code already exists';
+
 /** EventRepository backed by the Prisma database client. */
 export class PrismaEventRepository implements EventRepository {
   constructor(private readonly db: PrismaClient) {}
 
-  create(data: CreateEventInput): Promise<EventRecord> {
-    return this.db.event.create({ data, select: EVENT_FIELDS });
+  async create(data: CreateEventInput): Promise<EventRecord> {
+    try {
+      return await this.db.event.create({ data, select: EVENT_FIELDS });
+    } catch (error) {
+      // Two creates with the same code at the same moment can both pass the
+      // service's check; the database's unique rule catches the second one.
+      if (isUniqueConstraintError(error)) {
+        throw new ConflictError(EVENT_CODE_TAKEN);
+      }
+      throw error;
+    }
+  }
+
+  findByCode(code: string): Promise<EventRecord | null> {
+    return this.db.event.findUnique({ where: { code }, select: EVENT_FIELDS });
   }
 }
