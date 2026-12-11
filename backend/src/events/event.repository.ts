@@ -35,28 +35,12 @@ export const EVENT_CODE_TAKEN = 'Event code already exists';
 export class PrismaEventRepository implements EventRepository {
   constructor(private readonly db: PrismaClient) {}
 
-  async create(data: CreateEventInput): Promise<EventRecord> {
-    try {
-      return await this.db.event.create({ data, select: EVENT_FIELDS });
-    } catch (error) {
-      // Two creates with the same code at the same moment can both pass the
-      // service's check; the database's unique rule catches the second one.
-      if (isUniqueConstraintError(error)) {
-        throw new ConflictError(EVENT_CODE_TAKEN);
-      }
-      throw error;
-    }
+  create(data: CreateEventInput): Promise<EventRecord> {
+    return rejectDuplicateCode(this.db.event.create({ data, select: EVENT_FIELDS }));
   }
 
-  async update(id: number, data: UpdateEventInput): Promise<EventRecord> {
-    try {
-      return await this.db.event.update({ where: { id }, data, select: EVENT_FIELDS });
-    } catch (error) {
-      if (isUniqueConstraintError(error)) {
-        throw new ConflictError(EVENT_CODE_TAKEN);
-      }
-      throw error;
-    }
+  update(id: number, data: UpdateEventInput): Promise<EventRecord> {
+    return rejectDuplicateCode(this.db.event.update({ where: { id }, data, select: EVENT_FIELDS }));
   }
 
   findById(id: number): Promise<EventRecord | null> {
@@ -81,6 +65,21 @@ export class PrismaEventRepository implements EventRepository {
       orderBy: { date: 'asc' },
       select: EVENT_FIELDS,
     });
+  }
+}
+
+/**
+ * Two saves with the same code at the same moment can both pass the service's
+ * check; the database's unique rule catches the second one and we report it as 409.
+ */
+async function rejectDuplicateCode<T>(save: Promise<T>): Promise<T> {
+  try {
+    return await save;
+  } catch (error) {
+    if (isUniqueConstraintError(error)) {
+      throw new ConflictError(EVENT_CODE_TAKEN);
+    }
+    throw error;
   }
 }
 
