@@ -12,5 +12,6 @@ export function createEventBookingRouter(controller: BookingsController, require
 export function createBookingsRouter(controller: BookingsController, requireAuth: RequestHandler): Router {
   const router = Router();
   router.get('/me', requireAuth, controller.listMine);
+  router.post('/:id/cancel', requireAuth, controller.cancel);
   return router;
 }

@@ -1,8 +1,9 @@
 import { PrismaClient } from '@prisma/client';
-import { ValidationError } from '../errors/app.errors';
-import { BookingRecord, NewBooking } from './booking.types';
+import { ConflictError, ValidationError } from '../errors/app.errors';
+import { BOOKING_CANCELLED, BOOKING_CONFIRMED, BookingRecord, NewBooking } from './booking.types';
 
 export const NOT_ENOUGH_SEATS = 'Not enough seats available';
+export const ALREADY_CANCELLED = 'Booking is already cancelled';
 
 /** Storage operations for bookings. The service depends on this interface, not on Prisma. */
 export interface BookingRepository {
@@ -13,6 +14,12 @@ export interface BookingRepository {
   createWithSeatDecrement(booking: NewBooking): Promise<BookingRecord>;
   /** All of one user's bookings (any status), newest first. */
   findByUser(userId: number): Promise<BookingRecord[]>;
+  findById(id: number): Promise<BookingRecord | null>;
+  /**
+   * Marks a confirmed booking CANCELLED and gives its tickets back to the event, as one
+   * unit. Throws ConflictError if it was already cancelled (e.g. by a second click).
+   */
+  cancelAndReturnSeats(booking: BookingRecord): Promise<BookingRecord>;
 }
 
 /** The booking fields we return, plus the event details a client needs to show it. */
@@ -52,6 +59,30 @@ export class PrismaBookingRepository implements BookingRepository {
       where: { userId },
       orderBy: { bookedAt: 'desc' },
       select: BOOKING_FIELDS,
+    });
+  }
+
+  findById(id: number): Promise<BookingRecord | null> {
+    return this.db.booking.findUnique({ where: { id }, select: BOOKING_FIELDS });
+  }
+
+  cancelAndReturnSeats(booking: BookingRecord): Promise<BookingRecord> {
+    return this.db.$transaction(async (tx) => {
+      // Flip the status only if it is still CONFIRMED, in ONE statement: of two cancels
+      // at the same moment only one can win, so the seats come back exactly once.
+      const { count } = await tx.booking.updateMany({
+        where: { id: booking.id, status: BOOKING_CONFIRMED },
+        data: { status: BOOKING_CANCELLED },
+      });
+      if (count === 0) {
+        throw new ConflictError(ALREADY_CANCELLED);
+      }
+
+      await tx.event.update({
+        where: { id: booking.eventId },
+        data: { seatsAvailable: { increment: booking.tickets } },
+      });
+      return tx.booking.findUniqueOrThrow({ where: { id: booking.id }, select: BOOKING_FIELDS });
     });
   }
 }

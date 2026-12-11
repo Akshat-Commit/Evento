@@ -1,11 +1,13 @@
-import { NotFoundError, ValidationError } from '../errors/app.errors';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../errors/app.errors';
 import { EventRepository } from '../events/event.repository';
 import { EVENT_NOT_FOUND } from '../events/events.service';
 import { Clock } from '../shared/clock';
-import { BookingRepository } from './booking.repository';
-import { BookingRecord } from './booking.types';
+import { ALREADY_CANCELLED, BookingRepository } from './booking.repository';
+import { BOOKING_CANCELLED, BookingRecord } from './booking.types';
 
 export const EVENT_STARTED = 'Event has already started';
+export const BOOKING_NOT_FOUND = 'Booking not found';
+export const NOT_YOUR_BOOKING = 'You can only cancel your own bookings';
 
 /** Business rules for booking tickets. Knows nothing about HTTP or Prisma. */
 export class BookingsService {
@@ -34,6 +36,29 @@ export class BookingsService {
       tickets,
       totalPrice: toCents(event.ticketPrice * tickets),
     });
+  }
+
+  /**
+   * Rules from the brief: only the owner may cancel (admins too, decision D8),
+   * only once, and only before the event starts. The seats go back to the event.
+   * Ownership is checked first, so strangers learn nothing about the booking.
+   */
+  async cancel(userId: number, bookingId: number): Promise<BookingRecord> {
+    const booking = await this.bookings.findById(bookingId);
+    if (!booking) {
+      throw new NotFoundError(BOOKING_NOT_FOUND);
+    }
+    if (booking.userId !== userId) {
+      throw new ForbiddenError(NOT_YOUR_BOOKING);
+    }
+    if (booking.status === BOOKING_CANCELLED) {
+      throw new ConflictError(ALREADY_CANCELLED);
+    }
+    if (booking.event.date <= this.clock.now()) {
+      throw new ValidationError(EVENT_STARTED);
+    }
+
+    return this.bookings.cancelAndReturnSeats(booking);
   }
 
   /** The user's own bookings, confirmed and cancelled, newest first. */
