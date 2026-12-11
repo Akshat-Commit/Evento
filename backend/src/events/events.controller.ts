@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { EventsService } from './events.service';
-import { validateCreateEventInput, validateSearchQuery } from './events.validation';
+import { validateSearchQuery } from './events.search.validation';
+import { validateCreateEventInput } from './events.validation';
 
 /** Translates HTTP requests into EventsService calls and results into HTTP responses. */
 export class EventsController {
