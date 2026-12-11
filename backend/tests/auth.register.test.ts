@@ -88,12 +88,49 @@ describe('POST /api/auth/register', () => {
       expect(response.body).toEqual({ error: 'Password must be at least 8 characters' });
     });
 
+    it('rejects a password longer than 72 characters (bcrypt only uses the first 72)', async () => {
+      const response = await request(app)
+        .post('/api/auth/register')
+        .send({ name: 'Asha Rao', email: 'asha@example.com', password: 'a'.repeat(73) });
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ error: 'Password must be at most 72 characters' });
+    });
+
     it('does not save any user when the registration is rejected', async () => {
       await request(app)
         .post('/api/auth/register')
         .send({ name: 'Asha Rao', email: 'not-an-email', password: 'secret123' });
 
       expect(await testDb.user.count()).toBe(0);
+    });
+  });
+
+  describe('email handling', () => {
+    it('stores the email in lowercase and treats different casing as the same account', async () => {
+      const first = await request(app)
+        .post('/api/auth/register')
+        .send({ name: 'Asha Rao', email: '  Asha@Example.COM ', password: 'secret123' });
+      const second = await request(app)
+        .post('/api/auth/register')
+        .send({ name: 'Asha Again', email: 'asha@example.com', password: 'secret123' });
+
+      expect(first.status).toBe(201);
+      expect(first.body.user.email).toBe('asha@example.com');
+      expect(second.status).toBe(409);
+    });
+
+    it('returns 409, not 500, when the same email is registered twice at the same moment', async () => {
+      const newUser = { name: 'Asha Rao', email: 'asha@example.com', password: 'secret123' };
+
+      const responses = await Promise.all([
+        request(app).post('/api/auth/register').send(newUser),
+        request(app).post('/api/auth/register').send(newUser),
+      ]);
+
+      const statuses = responses.map((r) => r.status).sort();
+      expect(statuses).toEqual([201, 409]);
+      expect(await testDb.user.count()).toBe(1);
     });
   });
 

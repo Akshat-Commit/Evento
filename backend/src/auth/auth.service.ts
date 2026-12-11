@@ -28,8 +28,12 @@ export class AuthService {
 
   async login(input: LoginInput): Promise<LoginResult> {
     const user = await this.users.findByEmail(input.email);
-    const passwordMatches =
-      user !== null && (await this.passwordHasher.compare(input.password, user.passwordHash));
+    // Always run the password check, even for unknown emails, so the response
+    // time does not reveal whether an account exists.
+    const passwordMatches = await this.passwordHasher.compare(
+      input.password,
+      user?.passwordHash ?? null,
+    );
 
     if (!user || !passwordMatches) {
       throw new UnauthorizedError('Invalid email or password');

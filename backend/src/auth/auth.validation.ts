@@ -6,6 +6,9 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const MIN_PASSWORD_LENGTH = 8;
 
+/** bcrypt only uses the first 72 bytes of a password, so longer ones are rejected. */
+const MAX_PASSWORD_LENGTH = 72;
+
 /**
  * Checks a register request body and returns only the fields we accept.
  * Throws ValidationError with a clear message for the first problem found.
@@ -13,8 +16,8 @@ const MIN_PASSWORD_LENGTH = 8;
 export function validateRegisterInput(body: unknown): RegisterInput {
   const fields = asFields(body);
 
-  const name = requireText(fields.name, 'name');
-  const email = requireText(fields.email, 'email');
+  const name = requireText(fields.name, 'name').trim();
+  const email = normalizeEmail(requireText(fields.email, 'email'));
   const password = requireText(fields.password, 'password');
 
   if (!EMAIL_PATTERN.test(email)) {
@@ -23,6 +26,10 @@ export function validateRegisterInput(body: unknown): RegisterInput {
 
   if (password.length < MIN_PASSWORD_LENGTH) {
     throw new ValidationError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters`);
+  }
+
+  if (password.length > MAX_PASSWORD_LENGTH) {
+    throw new ValidationError(`Password must be at most ${MAX_PASSWORD_LENGTH} characters`);
   }
 
   return { name, email, password };
@@ -36,7 +43,12 @@ export function validateLoginInput(body: unknown): LoginInput {
     throw new ValidationError('Email and password are required');
   }
 
-  return { email, password };
+  return { email: normalizeEmail(email), password };
+}
+
+/** Emails are case-insensitive, so we always store and compare them trimmed and lowercase. */
+function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
 }
 
 function asFields(body: unknown): Record<string, unknown> {

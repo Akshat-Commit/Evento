@@ -10,6 +10,9 @@ export interface UserRecord {
 /** A user as it is safe to send to clients: never includes the password hash. */
 export type PublicUser = Omit<UserRecord, 'passwordHash'>;
 
+/** The data needed to save a new user (the password is already hashed). */
+export type NewUser = Pick<UserRecord, 'name' | 'email' | 'passwordHash'>;
+
 export interface RegisterInput {
   name: string;
   email: string;

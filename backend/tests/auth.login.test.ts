@@ -59,6 +59,14 @@ describe('POST /api/auth/login', () => {
     expect(response.body).toEqual({ error: 'Invalid email or password' });
   });
 
+  it('logs in even when the email is typed with different capital letters', async () => {
+    const response = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'ASHA@Example.com', password: asha.password });
+
+    expect(response.status).toBe(200);
+  });
+
   it.each([
     ['email', { password: 'secret123' }],
     ['password', { email: 'asha@example.com' }],
