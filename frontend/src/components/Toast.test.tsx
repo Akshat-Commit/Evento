@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitForElementToBeRemoved } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import ToastProvider from './ToastProvider'
 import { useToast } from './useToast'
@@ -41,7 +41,7 @@ describe('Toasts', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Saved Winter Gala.')
   })
 
-  it('goes away by itself after 6 seconds', async () => {
+  it('goes away by itself after 6 seconds', () => {
     useFakeClock()
     const show = renderToasts('Saved Winter Gala.')
     show('Saved Winter Gala.')
@@ -50,11 +50,10 @@ describe('Toasts', () => {
     expect(screen.getByRole('status')).toBeInTheDocument()
 
     advance(1)
-    vi.useRealTimers()
-    await waitForElementToBeRemoved(() => screen.queryByRole('status'))
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
-  it('waits while the pointer is on it, then leaves 6 seconds after the pointer moves away', async () => {
+  it('waits while the pointer is on it, then leaves 6 seconds after the pointer moves away', () => {
     useFakeClock()
     const show = renderToasts('Saved Winter Gala.')
     show('Saved Winter Gala.')
@@ -65,17 +64,16 @@ describe('Toasts', () => {
 
     fireEvent.mouseLeave(screen.getByRole('status').parentElement!)
     advance(6000)
-    vi.useRealTimers()
-    await waitForElementToBeRemoved(() => screen.queryByRole('status'))
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
-  it('can be dismissed at once', async () => {
+  it('can be dismissed at once', () => {
     const show = renderToasts('Saved Winter Gala.')
     show('Saved Winter Gala.')
 
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
 
-    await waitForElementToBeRemoved(() => screen.queryByRole('status'))
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
   it('keeps at most three, dropping the oldest', () => {

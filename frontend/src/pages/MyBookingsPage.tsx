@@ -4,6 +4,7 @@ import { BOOKING_CANCELLED, BOOKING_CONFIRMED, cancelBooking, listMyBookings, ty
 import { useAuth } from '../auth/useAuth'
 import Button from '../components/Button'
 import Reveal from '../components/Reveal'
+import { useToast } from '../components/useToast'
 import { LoadingPlaceholder, SkeletonBlock } from '../components/Skeleton'
 import { buttonClass } from '../components/buttonClass'
 import { formatEventDate, formatEventTime, formatPrice } from '../events/format'
@@ -163,7 +164,7 @@ export default function MyBookingsPage() {
   const token = session?.token ?? ''
   const [state, setState] = useState<LoadState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
-  const [notice, setNotice] = useState<string | null>(null)
+  const { show } = useToast()
 
   // Load on arrival and on each retry; a reply after leaving the page is ignored.
   useEffect(() => {
@@ -189,7 +190,7 @@ export default function MyBookingsPage() {
         : current,
     )
     const backOnSale = updated.tickets === 1 ? 'It is back on sale.' : 'They are back on sale.'
-    setNotice(`Cancelled ${ticketsLabel(updated.tickets)} for ${updated.event.name}. ${backOnSale}`)
+    show(`Cancelled ${ticketsLabel(updated.tickets)} for ${updated.event.name}. ${backOnSale}`)
   }
 
   const count = state.status === 'ready' ? state.bookings.length : 0
@@ -202,12 +203,6 @@ export default function MyBookingsPage() {
         </p>
         <h1 className="text-headline font-semibold text-primary">My Bookings</h1>
       </div>
-
-      {notice && (
-        <p role="status" className="rounded-md bg-success-soft p-md text-body text-success">
-          {notice}
-        </p>
-      )}
 
       {state.status === 'loading' && (
         <LoadingPlaceholder label="Loading your bookings…" className="flex flex-col gap-md">

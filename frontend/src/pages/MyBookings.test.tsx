@@ -1,4 +1,4 @@
-import { screen, waitForElementToBeRemoved, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cancelBooking, listMyBookings } from '../api/bookings'
@@ -113,7 +113,7 @@ describe('My Bookings', () => {
 
     await user.click(screen.getByRole('button', { name: 'Dismiss' }))
 
-    await waitForElementToBeRemoved(() => screen.queryByRole('status'))
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
   it('keeps keyboard focus in place: on Keep booking when asked, back on Cancel booking when kept', async () => {

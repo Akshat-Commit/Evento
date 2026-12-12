@@ -5,6 +5,7 @@ import EventFormDialog from '../admin/EventFormDialog'
 import SeatsAdder from '../admin/SeatsAdder'
 import Button from '../components/Button'
 import { LoadingPlaceholder, SkeletonBlock } from '../components/Skeleton'
+import { useToast } from '../components/useToast'
 import { formatEventDate, formatEventTime, formatPrice } from '../events/format'
 
 type LoadState =
@@ -31,7 +32,7 @@ export default function AdminEventsPage() {
   const [dialog, setDialog] = useState<Dialog>(null)
   /** The event whose row shows the Add seats form. */
   const [addingTo, setAddingTo] = useState<number | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
+  const { show } = useToast()
   /** The button that opened the dialog, to give focus back when it closes. */
   const opener = useRef<HTMLElement | null>(null)
   /** Each row's Add seats button, so focus can return to it when the inline form closes. */
@@ -85,7 +86,7 @@ export default function AdminEventsPage() {
   const create = async (input: NewEvent) => {
     const event = await createEvent(token, input)
     closeDialog()
-    setNotice(`Created ${event.name}.`)
+    show(`Created ${event.name}.`)
     setReload((n) => n + 1)
   }
 
@@ -93,13 +94,13 @@ export default function AdminEventsPage() {
     const event = await updateEvent(token, eventId, changes)
     closeDialog()
     replace(event)
-    setNotice(`Saved ${event.name}.`)
+    show(`Saved ${event.name}.`)
   }
 
   const seatsAdded = (event: EventSummary, seats: number) => {
     closeSeatsAdder(event.id)
     replace(event)
-    setNotice(`Added ${seats} ${seats === 1 ? 'seat' : 'seats'} to ${event.name}.`)
+    show(`Added ${seats} ${seats === 1 ? 'seat' : 'seats'} to ${event.name}.`)
   }
 
   return (
@@ -113,12 +114,6 @@ export default function AdminEventsPage() {
           New event
         </Button>
       </div>
-
-      {notice && (
-        <p role="status" className="rounded-md bg-success-soft p-md text-body text-success">
-          {notice}
-        </p>
-      )}
 
       {state.status === 'loading' && (
         <LoadingPlaceholder label="Loading events…" className="flex flex-col rounded-lg bg-pearl-white shadow-card">
