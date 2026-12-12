@@ -73,6 +73,11 @@ export default function AppFooter() {
                 Signed in as <span className="block truncate text-pearl">{session?.user.email}</span>
               </li>
               <li>
+                <Link to="/settings" className={linkClass}>
+                  Settings
+                </Link>
+              </li>
+              <li>
                 <button type="button" onClick={logout} className={linkClass}>
                   Sign out
                 </button>

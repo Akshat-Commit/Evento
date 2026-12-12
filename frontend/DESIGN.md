@@ -363,13 +363,20 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
   Calls to action on obsidian come in a pair: `button-on-dark` (pearl, primary) next to `button-ghost-on-dark`
   (obsidian raised with a 1px `obsidian-line` border, secondary).
 - **Header** (`header`): flat obsidian bar with a 1px `obsidian-line` bottom edge, **pinned to the top** of the
-  window while the page scrolls under it. From 1024px the nav comes first, at the left edge, in a raised pill
-  (`obsidian-raised`, 1px `obsidian-line` border) where the current page is a lighter `obsidian-hover` segment
-  that slides between links; then the pearl logo and the search; at the far right a lustre initials avatar, the user's name, and **Log out** as its
-  own pill (`obsidian-hover` with border, turning pearl with obsidian text on hover). On phones: logo and user on the first row, full-width search on the second, the nav pill
-  on the third, and the name hides behind the avatar. The Admin link only appears for admins.
+  window while the page scrolls under it. Left: a round **menu button** with two short pearl lines (`obsidian-raised`,
+  1px `obsidian-line` border, 44px, heard as "Open menu") and the pearl logo; middle: the search; far right: a lustre
+  initials avatar, the user's name, and **Log out** as its own pill (`obsidian-hover` with border, turning pearl with
+  obsidian text on hover). On phones the search moves to a second row and the name hides behind the avatar.
+- **Menu** (`nav-link-muted`, `nav-link-hover`): the menu button opens an obsidian panel that slides in from the left
+  (20rem, at most 85% of the screen) over a blurred backdrop, with surface-enter timing. The logo and a round Close
+  button at the top; then Events, My Bookings, Settings, and Admin for admins only, as 48px rows: muted pearl text,
+  the current page on a lighter `obsidian-hover` row; the user's name and email at the foot. It is a modal dialog
+  ("Menu"): focus moves to the first link and stays inside, Escape, Close or the backdrop shut it, choosing a link goes
+  there and closes it, and focus returns to the menu button.
+- **Settings** (every logged-in user): eyebrow "YOUR ACCOUNT" and the title; a pearl-white Account card listing
+  Name, Email and Role (User or Admin) as label and value rows, read-only, with a secondary **Log out** at its foot.
 - **Footer** (`footer`, every logged-in page): obsidian, closing the page. Four link columns (Explore, Categories,
-  Account, Booking) each under a `footer-heading` tag: a small pearl block with obsidian mono caps. Links are
+  Account with a Settings link, Booking) each under a `footer-heading` tag: a small pearl block with obsidian mono caps. Links are
   `pearl-muted`, turning pearl on hover. Then a row between two `obsidian-line` rules with a lustre square and
   "Book the moment." on the left and the city on the right; the pearl wordmark across the full width (decorative,
   empty alt, since the header logo already names the site); and a caption row with the credit and the year. On
