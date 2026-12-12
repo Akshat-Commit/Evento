@@ -138,6 +138,26 @@ describe('Admin: add seats', () => {
     expect(addSeats).not.toHaveBeenCalled()
   })
 
+  it('gives focus back to the Add seats button after adding, cancelling or pressing Escape', async () => {
+    vi.mocked(addSeats).mockResolvedValue({ ...demoPlay, seatsAvailable: 24 })
+    const user = await openAdmin()
+    const addSeatsButton = () => within(row('Demo Play')).getByRole('button', { name: 'Add seats to Demo Play' })
+
+    await user.click(addSeatsButton())
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(addSeatsButton()).toHaveFocus()
+
+    await user.click(addSeatsButton())
+    await user.keyboard('{Escape}')
+    expect(addSeatsButton()).toHaveFocus()
+
+    await user.click(addSeatsButton())
+    await user.type(screen.getByLabelText('Seats to add to Demo Play'), '10')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    await within(row('Demo Play')).findByText('24')
+    expect(addSeatsButton()).toHaveFocus()
+  })
+
   it("shows the server's reason when adding seats is refused", async () => {
     vi.mocked(addSeats).mockRejectedValue(new ApiError('Seats must be at most 100000', 400))
     const user = await openAdmin()

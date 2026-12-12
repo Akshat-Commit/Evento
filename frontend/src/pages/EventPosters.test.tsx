@@ -99,4 +99,16 @@ describe('Event posters on the dashboard', () => {
 
     expect(screen.queryByRole('region', { name: 'Featured events' })).not.toBeInTheDocument()
   })
+
+  it('does not offer booking in the spotlight for a featured event that has already started', async () => {
+    // The test clock is 1 Dec 2026, 9:00 UTC (src/test/setup.ts); this event began the evening before.
+    const startedGig = { ...summerFest, id: 9, name: 'Last Night Live', date: '2026-11-30T18:00:00.000Z' }
+    vi.mocked(listUpcomingEvents).mockResolvedValue([startedGig])
+    renderRoute('/events', { session: userSession })
+
+    const button = await within(await screen.findByRole('region', { name: 'Featured events' })).findByRole('button', {
+      name: 'Started',
+    })
+    expect(button).toBeDisabled()
+  })
 })

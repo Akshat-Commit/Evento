@@ -102,6 +102,29 @@ describe('My Bookings', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Cancelled 2 tickets for Demo Play. They are back on sale.')
   })
 
+  it('keeps keyboard focus in place: on Keep booking when asked, back on Cancel booking when kept', async () => {
+    const user = await openMyBookings([demoPlay])
+    const card = await bookingCard('Demo Play')
+
+    await user.click(within(card).getByRole('button', { name: 'Cancel booking' }))
+    expect(within(card).getByRole('button', { name: 'Keep booking' })).toHaveFocus()
+
+    await user.click(within(card).getByRole('button', { name: 'Keep booking' }))
+    expect(within(card).getByRole('button', { name: 'Cancel booking' })).toHaveFocus()
+  })
+
+  it('moves focus to the booking once it is cancelled, as its buttons are gone', async () => {
+    vi.mocked(cancelBooking).mockResolvedValue({ ...demoPlay, status: 'CANCELLED' })
+    const user = await openMyBookings([demoPlay])
+    const card = await bookingCard('Demo Play')
+
+    await user.click(within(card).getByRole('button', { name: 'Cancel booking' }))
+    await user.click(within(card).getByRole('button', { name: 'Yes, cancel' }))
+
+    await within(card).findByText('Cancelled')
+    expect(card).toHaveFocus()
+  })
+
   it("shows the server's reason when a cancel is refused, and keeps the booking", async () => {
     vi.mocked(cancelBooking).mockRejectedValue(new ApiError('Event has already started', 400))
     const user = await openMyBookings([demoPlay])
