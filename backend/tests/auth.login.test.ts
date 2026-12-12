@@ -36,7 +36,7 @@ describe('POST /api/auth/login', () => {
       .post('/api/auth/login')
       .send({ email: asha.email, password: asha.password });
 
-    const payload = jwt.verify(response.body.token, 'test-secret') as jwt.JwtPayload;
+    const payload = jwt.verify(response.body.token, process.env.JWT_SECRET!) as jwt.JwtPayload;
     expect(payload.sub).toBe(response.body.user.id);
     expect(payload.role).toBe('USER');
   });

@@ -65,7 +65,7 @@ describe('POST /api/events', () => {
 
     it('rejects an expired token with 401', async () => {
       const oneMinuteAgo = Math.floor(Date.now() / 1000) - 60;
-      const expiredToken = jwt.sign({ sub: 1, role: 'ADMIN', exp: oneMinuteAgo }, 'test-secret');
+      const expiredToken = jwt.sign({ sub: 1, role: 'ADMIN', exp: oneMinuteAgo }, process.env.JWT_SECRET!);
 
       const response = await request(app)
         .post('/api/events')
