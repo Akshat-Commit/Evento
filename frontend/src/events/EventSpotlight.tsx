@@ -109,7 +109,7 @@ export default function EventSpotlight({ events, onBook }: EventSpotlightProps) 
             width={1024}
             height={1536}
             decoding="async"
-            className="aspect-[2/3] w-52 shrink-0 rounded-lg border border-obsidian-line bg-obsidian-raised object-cover shadow-card sm:w-64 md:w-80"
+            className="aspect-[2/3] w-52 shrink-0 rounded-lg border border-obsidian-line bg-obsidian-raised object-cover object-top shadow-card sm:w-64 md:w-80"
           />
         </div>
 

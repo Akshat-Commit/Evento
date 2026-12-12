@@ -26,6 +26,26 @@ export const DEMO_EVENTS: readonly CreateEventInput[] = [
     seatsAvailable: 300,
     posterUrl: '/posters/indie-rock-night.webp',
   },
+  {
+    code: 'TECH-2027',
+    name: 'Tech Summit',
+    venue: 'Brilliant Convention Center, Indore',
+    category: 'conference',
+    date: new Date('2027-07-10T10:00:00+05:30'),
+    ticketPrice: 799,
+    seatsAvailable: 400,
+    posterUrl: '/posters/tech-summit.webp',
+  },
+  {
+    code: 'SPORTS-2027',
+    name: 'Indore Sports Fest',
+    venue: 'Medicaps Sports Complex, Indore',
+    category: 'sports',
+    date: new Date('2027-08-15T09:00:00+05:30'),
+    ticketPrice: 299,
+    seatsAvailable: 800,
+    posterUrl: '/posters/indore-sports-fest.webp',
+  },
 ];
 
 /**
