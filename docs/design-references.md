@@ -37,3 +37,25 @@ that fit Evento's own pixel-and-serif logo:
 
 Deliberately **not** taken: mixed pixel-serif words in headlines (our logo already does that), 3D objects,
 star-rating rows and customer logo strips (not relevant to a ticket booking app).
+
+## UI polish credits (for the README)
+
+Each of these 21st.dev components was used as a visual reference only. The code in Evento is our own,
+rebuilt on the DESIGN.md tokens and the `motion` package.
+
+| Where in Evento | 21st.dev reference | What we took |
+|---|---|---|
+| `Button` variants | [Button, Fluid Functionalism](https://21st.dev/@micka_design/components/button) | Quiet primary/secondary/ghost set on dark |
+| `Button` busy state | [coss Button](https://21st.dev/@coss.com/components/coss-button) | Same width while busy, muted disabled look |
+| Event card details | [Event RSVP Card](https://21st.dev/@cnippet-dev/components/v-card-19) | Amber "spots left", full-width action |
+| Booking card notches | [Ticket Card](https://21st.dev/@ham7a311/components/ticket-card) | Tear line with notches |
+| Ticket stepper | [Quantity Stepper](https://21st.dev/@arihantcodes_1f7b8c4d/components/quantity-stepper) | Count rolls with direction, shake at limits |
+| Sliding nav segment | [Floating Navbar with Morphing Pill](https://21st.dev/@themeocean/components/floating-glassmorphic-navbar-with-morphing-pill-indicator) | Active segment slides between links |
+| Toasts | [Toast (Geist)](https://21st.dev/@shugar/components/toast) | Minimal stacked cards, title-only message |
+| Skeletons | [Skeleton, shadcn/ui](https://21st.dev/@shadcn/components/skeleton) | Plain pulse blocks shaped like the content |
+| Scroll reveal | [Stagger Reveal Grid](https://21st.dev/@pulkitxm/components/stagger-reveal-grid) | Fade-up stagger, once only |
+| Page transitions | [Presence Fade](https://21st.dev/@corr/components/presence-fade) | Small fade-and-rise on enter |
+
+Looked at but not used: [Split Login (hirael)](https://21st.dev/@mohammadshehadeh/components/login-03); our
+login and register pages already had the split layout it shows.
+
