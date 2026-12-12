@@ -1,3 +1,5 @@
+import { motion } from 'motion/react'
+import type { ReactNode } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import logoPearl from '../assets/evento-logo-pearl.webp'
 import { useAuth } from '../auth/useAuth'
@@ -7,9 +9,34 @@ import ToastProvider from './ToastProvider'
 
 /** Links sit in a raised pill in the middle of the header; the current page gets a lighter segment. */
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `focus-on-dark flex h-11 items-center rounded-full px-4 text-label font-medium transition-colors duration-[120ms] ease-out ${
-    isActive ? 'bg-obsidian-hover text-pearl' : 'text-pearl-muted hover:text-pearl'
+  `focus-on-dark relative isolate flex h-11 items-center rounded-full px-4 text-label font-medium transition-colors duration-[120ms] ease-out ${
+    isActive ? 'text-pearl' : 'text-pearl-muted hover:text-pearl'
   }`
+
+/**
+ * One header link. The lighter segment behind the current page is a single shared element
+ * (layoutId), so it slides from link to link instead of jumping (surface-enter timing).
+ * MotionConfig's reduced-motion setting turns the slide into a jump.
+ */
+function NavPillLink({ to, children }: { to: string; children: ReactNode }) {
+  return (
+    <NavLink to={to} className={navLinkClass}>
+      {({ isActive }) => (
+        <>
+          {isActive && (
+            <motion.span
+              layoutId="nav-active-segment"
+              aria-hidden="true"
+              className="absolute inset-0 -z-10 rounded-full bg-obsidian-hover"
+              transition={{ duration: 0.24, ease: [0.2, 0, 0, 1] }}
+            />
+          )}
+          {children}
+        </>
+      )}
+    </NavLink>
+  )
+}
 
 /** "Asha Rao" → "AR", for the avatar circle. */
 function initials(name: string): string {
@@ -36,17 +63,9 @@ export default function AppShell() {
               aria-label="Main"
               className="order-4 col-span-2 flex items-center gap-1 justify-self-center rounded-full border border-obsidian-line bg-obsidian-raised p-1 lg:order-2 lg:col-span-1"
             >
-              <NavLink to="/events" className={navLinkClass}>
-                Events
-              </NavLink>
-              <NavLink to="/bookings" className={navLinkClass}>
-                My Bookings
-              </NavLink>
-              {user?.role === 'ADMIN' && (
-                <NavLink to="/admin" className={navLinkClass}>
-                  Admin
-                </NavLink>
-              )}
+              <NavPillLink to="/events">Events</NavPillLink>
+              <NavPillLink to="/bookings">My Bookings</NavPillLink>
+              {user?.role === 'ADMIN' && <NavPillLink to="/admin">Admin</NavPillLink>}
             </nav>
 
             <div className="order-3 col-span-2 w-full justify-self-center lg:col-span-1 lg:max-w-[26rem]">
