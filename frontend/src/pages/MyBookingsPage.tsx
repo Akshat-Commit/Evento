@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { BOOKING_CANCELLED, BOOKING_CONFIRMED, cancelBooking, listMyBookings, type MyBooking } from '../api/bookings'
 import { useAuth } from '../auth/useAuth'
 import Button from '../components/Button'
+import { LoadingPlaceholder, SkeletonBlock } from '../components/Skeleton'
 import { buttonClass } from '../components/buttonClass'
 import { formatEventDate, formatEventTime, formatPrice } from '../events/format'
 
@@ -132,6 +133,29 @@ function BookingCard({ booking, token, onCancelled }: BookingCardProps) {
   )
 }
 
+/** The shape of one booking card while the list loads: event details, the totals, the booked line. */
+function BookingCardSkeleton() {
+  return (
+    <div className="flex flex-col gap-md rounded-lg bg-pearl-white p-lg shadow-card">
+      <div className="flex flex-col gap-md sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-xs">
+          <SkeletonBlock className="h-3 w-40" />
+          <SkeletonBlock className="h-6 w-48" />
+          <SkeletonBlock className="h-5 w-32" />
+        </div>
+        <div className="flex items-center gap-md sm:flex-col sm:items-end sm:gap-xs">
+          <SkeletonBlock className="h-6 w-20 rounded-full" />
+          <SkeletonBlock className="h-5 w-16" />
+          <SkeletonBlock className="h-4 w-14" />
+        </div>
+      </div>
+      <div className="flex items-center justify-between gap-sm border-t border-dashed border-pearl-soft pt-md">
+        <SkeletonBlock className="h-4 w-36" />
+      </div>
+    </div>
+  )
+}
+
 /** The logged-in user's bookings, newest first, with Cancel where it is still allowed. */
 export default function MyBookingsPage() {
   const { session } = useAuth()
@@ -185,9 +209,10 @@ export default function MyBookingsPage() {
       )}
 
       {state.status === 'loading' && (
-        <p role="status" className="py-xl text-center text-body text-ink-muted">
-          Loading your bookings…
-        </p>
+        <LoadingPlaceholder label="Loading your bookings…" className="flex flex-col gap-md">
+          <BookingCardSkeleton />
+          <BookingCardSkeleton />
+        </LoadingPlaceholder>
       )}
 
       {state.status === 'error' && (

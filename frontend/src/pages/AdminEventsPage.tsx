@@ -4,6 +4,7 @@ import { useAuth } from '../auth/useAuth'
 import EventFormDialog from '../admin/EventFormDialog'
 import SeatsAdder from '../admin/SeatsAdder'
 import Button from '../components/Button'
+import { LoadingPlaceholder, SkeletonBlock } from '../components/Skeleton'
 import { formatEventDate, formatEventTime, formatPrice } from '../events/format'
 
 type LoadState =
@@ -119,7 +120,21 @@ export default function AdminEventsPage() {
         </p>
       )}
 
-      {state.status === 'loading' && <p className="py-xl text-center text-body text-ink-muted">Loading events…</p>}
+      {state.status === 'loading' && (
+        <LoadingPlaceholder label="Loading events…" className="flex flex-col rounded-lg bg-pearl-white shadow-card">
+          {[0, 1, 2, 3].map((row) => (
+            <div key={row} className="flex items-center gap-lg border-b border-pearl-soft px-lg py-md last:border-b-0">
+              <SkeletonBlock className="h-4 w-20" />
+              <div className="flex flex-1 flex-col gap-xs">
+                <SkeletonBlock className="h-4 w-40" />
+                <SkeletonBlock className="h-3 w-28" />
+              </div>
+              <SkeletonBlock className="hidden h-4 w-36 sm:block" />
+              <SkeletonBlock className="h-11 w-36 rounded-md" />
+            </div>
+          ))}
+        </LoadingPlaceholder>
+      )}
 
       {state.status === 'error' && (
         <div className="mx-auto flex max-w-[28rem] flex-col items-center gap-md rounded-lg bg-danger-soft p-lg text-center">

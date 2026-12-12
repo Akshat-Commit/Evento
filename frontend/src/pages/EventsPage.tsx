@@ -6,6 +6,7 @@ import Button from '../components/Button'
 import BookingDialog from '../events/BookingDialog'
 import CategoryTiles from '../events/CategoryTiles'
 import EventCard from '../events/EventCard'
+import { EventGridSkeleton, SpotlightSkeleton } from '../events/EventSkeletons'
 import EventSpotlight from '../events/EventSpotlight'
 import FiltersCard, { type PanelFilters } from '../events/FiltersCard'
 import { formatCategory } from '../events/format'
@@ -104,14 +105,10 @@ export default function EventsPage() {
   return (
     <main>
       <h1 className="sr-only">Upcoming events</h1>
-      <EventSpotlight events={events} onBook={openBooking} />
+      {upcoming.status === 'loading' ? <SpotlightSkeleton /> : <EventSpotlight events={events} onBook={openBooking} />}
 
       <div className="mx-auto flex max-w-[1200px] flex-col gap-xl px-md py-xl sm:px-lg">
-        {upcoming.status === 'loading' && (
-          <p role="status" className="py-xl text-center text-body text-ink-muted">
-            Loading events…
-          </p>
-        )}
+        {upcoming.status === 'loading' && <EventGridSkeleton label="Loading events…" />}
 
         {upcoming.status === 'error' && (
           <div className="mx-auto flex max-w-[28rem] flex-col items-center gap-md rounded-lg bg-danger-soft p-lg text-center">
@@ -149,11 +146,7 @@ export default function EventsPage() {
                 )}
               </div>
 
-              {list.status === 'loading' && (
-                <p role="status" className="py-lg text-center text-body text-ink-muted">
-                  Searching…
-                </p>
-              )}
+              {list.status === 'loading' && <EventGridSkeleton label="Searching…" count={3} />}
 
               {list.status === 'error' && (
                 <p role="alert" className="rounded-lg bg-danger-soft p-lg text-center text-body text-danger">
