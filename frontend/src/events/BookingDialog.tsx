@@ -44,6 +44,21 @@ export default function BookingDialog({ event, token, onBooked, onClose }: Booki
     }
   }, [])
 
+  // Escape closes from anywhere: focus can leave the panel (e.g. when Confirm is replaced by Done).
+  useEffect(() => {
+    const closeOnEscape = (keyEvent: globalThis.KeyboardEvent) => {
+      if (keyEvent.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    return () => document.removeEventListener('keydown', closeOnEscape)
+  }, [onClose])
+
+  // After booking, Confirm is gone; move focus to Done so keyboard users stay inside the dialog.
+  const done = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (booked) done.current?.focus()
+  }, [booked])
+
   const confirm = async () => {
     setPending(true)
     setError(null)
@@ -58,13 +73,8 @@ export default function BookingDialog({ event, token, onBooked, onClose }: Booki
     }
   }
 
-  // Escape closes; Tab and Shift+Tab wrap around inside the dialog.
+  // Tab and Shift+Tab wrap around inside the dialog.
   const onKeyDown = (keyEvent: KeyboardEvent<HTMLDivElement>) => {
-    if (keyEvent.key === 'Escape') {
-      keyEvent.stopPropagation()
-      onClose()
-      return
-    }
     if (keyEvent.key !== 'Tab' || !panel.current) return
     const focusable = [...panel.current.querySelectorAll<HTMLElement>('button:not([disabled])')]
     const first = focusable[0]
@@ -107,7 +117,7 @@ export default function BookingDialog({ event, token, onBooked, onClose }: Booki
               {`Booked ${ticketsLabel(booked.tickets)} for ${event.name}. Total paid ${formatPrice(booked.totalPrice)}.`}
             </p>
             <div className="flex justify-end">
-              <button type="button" onClick={onClose} className={primaryClass}>
+              <button ref={done} type="button" onClick={onClose} className={primaryClass}>
                 Done
               </button>
             </div>
