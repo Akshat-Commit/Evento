@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { listUpcomingEvents, searchEvents, type Category, type EventFilters, type EventSummary } from '../api/events'
 import { useAuth } from '../auth/useAuth'
+import BookingDialog from '../events/BookingDialog'
 import CategoryTiles from '../events/CategoryTiles'
 import EventCard from '../events/EventCard'
 import EventSpotlight from '../events/EventSpotlight'
@@ -33,6 +34,11 @@ export default function EventsPage() {
   const [upcoming, setUpcoming] = useState<LoadState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
   const [results, setResults] = useState<{ key: string; state: LoadState } | null>(null)
+  /** Bumped after a booking so both the list and any search fetch the new seat counts. */
+  const [refresh, setRefresh] = useState(0)
+  const [booking, setBooking] = useState<EventSummary | null>(null)
+  /** The Book button that opened the dialog; focus goes back to it when the dialog closes. */
+  const opener = useRef<HTMLElement | null>(null)
 
   const filters = filtersFromParams(params)
   /** Same filters, same key: the effect below re-runs only when the search really changes. */
@@ -52,7 +58,7 @@ export default function EventsPage() {
     return () => {
       current = false
     }
-  }, [token, attempt])
+  }, [token, attempt, refresh])
 
   // Search whenever the address carries filters. Replies are stored with their key, so an older,
   // slower reply is never shown for a newer search.
@@ -67,7 +73,7 @@ export default function EventsPage() {
     return () => {
       current = false
     }
-  }, [token, searchKey])
+  }, [token, searchKey, refresh])
 
   const retry = () => {
     setUpcoming({ status: 'loading' })
@@ -78,6 +84,15 @@ export default function EventsPage() {
   const applyPanel = (next: PanelFilters) =>
     setParams(withParams(params, Object.fromEntries(PANEL_KEYS.map((key) => [key, next[key]]))))
   const clearAll = () => setParams(new URLSearchParams())
+
+  const openBooking = (event: EventSummary) => {
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setBooking(event)
+  }
+  const closeBooking = () => {
+    setBooking(null)
+    opener.current?.focus()
+  }
 
   const events = upcoming.status === 'ready' ? upcoming.events : []
   const list: LoadState = !filtering
@@ -90,7 +105,7 @@ export default function EventsPage() {
   return (
     <main>
       <h1 className="sr-only">Upcoming events</h1>
-      <EventSpotlight events={events} />
+      <EventSpotlight events={events} onBook={openBooking} />
 
       <div className="mx-auto flex max-w-[1200px] flex-col gap-xl px-md py-xl sm:px-lg">
         {upcoming.status === 'loading' && (
@@ -162,7 +177,7 @@ export default function EventsPage() {
                 <ul aria-label="Events" className="grid gap-lg sm:grid-cols-2 lg:grid-cols-3">
                   {list.events.map((event, index) => (
                     <li key={event.id} className="flex">
-                      <EventCard event={event} index={index} />
+                      <EventCard event={event} index={index} onBook={openBooking} />
                     </li>
                   ))}
                 </ul>
@@ -171,6 +186,15 @@ export default function EventsPage() {
           </>
         )}
       </div>
+
+      {booking && (
+        <BookingDialog
+          event={booking}
+          token={token}
+          onBooked={() => setRefresh((n) => n + 1)}
+          onClose={closeBooking}
+        />
+      )}
     </main>
   )
 }

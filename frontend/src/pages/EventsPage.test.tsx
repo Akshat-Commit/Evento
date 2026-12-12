@@ -83,7 +83,8 @@ describe('Events dashboard', () => {
     openDashboard()
 
     const card = await screen.findByRole('article', { name: 'Hamlet Tonight' })
-    expect(within(card).getByText('Sold out')).toBeInTheDocument()
+    // On the seats badge and on the disabled Book button.
+    expect(within(card).getAllByText('Sold out')).toHaveLength(2)
     expect(within(card).queryByText(/seats? left/)).not.toBeInTheDocument()
     expect(within(card).getByText('₹499.50')).toBeInTheDocument()
   })

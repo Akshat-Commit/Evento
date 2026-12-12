@@ -43,9 +43,25 @@ function CardPicture({ event }: { event: EventSummary }) {
   )
 }
 
+interface EventCardProps {
+  event: EventSummary
+  /** Position in the grid, used to stagger the entrance animation. */
+  index?: number
+  /** Opens booking for this event; the button is disabled when it is sold out or has started. */
+  onBook?: (event: EventSummary) => void
+}
+
+/** Why an event cannot be booked any more, or null when it can. */
+function unavailableReason(event: EventSummary, now = Date.now()): 'Sold out' | 'Started' | null {
+  if (new Date(event.date).getTime() <= now) return 'Started'
+  if (event.seatsAvailable <= 0) return 'Sold out'
+  return null
+}
+
 /** One event on the dashboard (DESIGN.md, event-card). */
-export default function EventCard({ event, index = 0 }: { event: EventSummary; index?: number }) {
+export default function EventCard({ event, index = 0, onBook }: EventCardProps) {
   const titleId = useId()
+  const unavailable = unavailableReason(event)
   return (
     <article
       aria-labelledby={titleId}
@@ -75,6 +91,15 @@ export default function EventCard({ event, index = 0 }: { event: EventSummary; i
           </p>
           <p className="font-numeric text-numeric text-primary">{formatPrice(event.ticketPrice)}</p>
         </div>
+
+        <button
+          type="button"
+          disabled={unavailable !== null}
+          onClick={() => onBook?.(event)}
+          className="h-11 w-full rounded-md bg-primary text-label font-medium text-pearl transition-colors duration-[120ms] ease-out hover:bg-obsidian-hover disabled:cursor-not-allowed disabled:bg-pearl-soft disabled:text-ink-muted"
+        >
+          {unavailable ?? 'Book tickets'}
+        </button>
       </div>
     </article>
   )

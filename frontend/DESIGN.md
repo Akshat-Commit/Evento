@@ -344,8 +344,12 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
   decorative, so the grid never shows a gap or a broken image. Below: category chip and title; date, time and venue as icon
   rows in muted ink with numbers in the numeric style; price and seats left at the bottom (`seats-low` when 5 or fewer);
   one full-width primary button. Sold out or started events show the disabled button with the word on it.
-- **Book dialog** (`dialog`): event name as title, a − / quantity / + stepper, a live total in the numeric style, then
-  "Confirm booking" (primary) and "Cancel" (secondary). Escape closes it and focus returns to the Book button.
+- **Book dialog** (`dialog`): a pearl-white panel over a blurred obsidian backdrop (a sheet at the bottom on phones,
+  centred from 640px). Eyebrow date and time, event name as title, venue; a − / count / + stepper from 1 up to the
+  seats left, with the price per ticket; a live total in the numeric style; then "Cancel" (secondary) and "Confirm
+  booking" (primary). The server's reason shows in a danger note if it refuses. On success a success note ("Booked 2
+  tickets for … Total paid ₹2,998.") and Done. Escape, Cancel or the backdrop closes it; focus stays inside while
+  open and returns to the Book button after.
 - **Forms** (`input`, `field-error`): a visible label above every field, a 2px obsidian focus ring on pearl
   (lustre on obsidian), and the error message under the field in danger red.
 - **Status badges** (`badge-confirmed`, `badge-cancelled`): a rounded pill with the word in it.
