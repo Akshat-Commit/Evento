@@ -20,11 +20,11 @@ colors:
   danger-soft: "#F6E3E1"
 typography:
   display:
-    fontFamily: Instrument Serif
-    fontSize: 48px
+    fontFamily: Space Grotesk
+    fontSize: 36px
     fontWeight: 400
-    lineHeight: 1.05
-    letterSpacing: -0.01em
+    lineHeight: 1.1
+    letterSpacing: -0.02em
   headline:
     fontFamily: Inter
     fontSize: 24px
@@ -213,9 +213,10 @@ The brand is strictly monochrome. **Obsidian** is a deep, faintly textured black
 the login panel and hero areas. **Pearl** is a warm off-white used for pages, cards, forms and dialogs, so the
 things people read and click always sit on a light, easy surface.
 
-The wordmark mixes chunky pixel letters with one flowing serif italic "e". The system repeats that contrast:
-crisp geometric UI (Inter, square-ish 10px corners, mono numbers) with a single expressive serif voice
-(Instrument Serif) reserved for big moments such as page heroes. Never more than one serif line per screen.
+The wordmark mixes chunky pixel letters with one flowing serif italic "e". The interface stays quiet so the
+logo carries that personality: crisp geometric UI (Inter, square-ish 10px corners, mono numbers) and one
+geometric display voice (Space Grotesk) for hero lines such as "Book the moment.". The logo is the only
+serif element in the product.
 
 The logo lives in `src/assets/`: `evento-logo-pearl.webp` on obsidian, `evento-logo-obsidian.webp` on pearl.
 It appears on the login screen and in the dashboard header, always with the accessible name "Evento".
@@ -235,7 +236,8 @@ It appears on the login screen and in the dashboard header, always with the acce
 
 ## Typography
 
-- **Instrument Serif** (display, 48px, regular or italic): one hero line per screen, echoing the italic "e".
+- **Space Grotesk** (display, 36px, regular, -0.02em): one hero line per screen, e.g. "Book the moment." under the
+  logo. Geometric and calm, so it sits next to the pixel-and-serif logo without competing with it.
 - **Inter** for everything else: headline 24/600, title 18/600, body 16/400, label 14/500, caption 12/500 with
   slight tracking for chips and badges.
 - **Geist Mono** (numeric) for prices, dates, times, seat counts and booking ids, so numbers line up and feel
@@ -247,8 +249,10 @@ It appears on the login screen and in the dashboard header, always with the acce
 - Spacing scale is 4 / 8 / 16 / 24 / 40 / 64px. Inside cards use 16–24px, between sections 40–64px.
 - Content width is capped at 1200px and centred, with 16px side padding on phones and 24px from tablet up.
 - The event grid is 1 column on phones, 2 from 640px, 3 from 1024px, with a 24px gap.
-- Login and register use a split layout from 1024px: a textured obsidian panel with the pearl logo and one serif
-  line on the left, the pearl form card on the right. On phones the obsidian panel shrinks to a header band.
+- Login and register use a split layout from 1024px: a textured obsidian panel on the left with the pearl logo
+  (320px wide) and the display line centred under it, 24px apart; the pearl form card on the right. On phones the
+  obsidian panel shrinks to a header band with the logo (160px) centred and the display line hidden.
+- The logo files are trimmed to the visible letters, so spacing set around them is exactly what you see.
 
 ## Elevation & Depth
 
@@ -294,5 +298,6 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
 - Do meet WCAG AA (4.5:1) for all text, and give every control a visible focus state and a 44px touch target.
 - Do use Geist Mono for every number a user compares (price, seats, dates).
 - Don't use lustre as text on pearl, and don't add other brand colours.
-- Don't use more than one serif headline per screen.
+- Don't add serif fonts; the logo's italic "e" is the only serif, which keeps it special.
+- Don't use more than one display line per screen.
 - Don't animate layout properties or loop animations.

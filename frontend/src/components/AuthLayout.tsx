@@ -14,11 +14,11 @@ interface AuthLayoutProps {
 export default function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <aside className="bg-obsidian-texture flex flex-col justify-center gap-lg px-lg py-xl lg:px-2xl">
+      <aside className="bg-obsidian-texture flex flex-col items-center justify-center gap-lg px-lg py-xl text-center">
         <h1>
-          <img src={logoPearl} alt="Evento" width={1628} height={540} className="h-auto w-36 lg:w-80" />
+          <img src={logoPearl} alt="Evento" width={1439} height={301} className="h-auto w-40 lg:w-80" />
         </h1>
-        <p className="hidden font-display text-display leading-[1.05] text-pearl italic lg:block">
+        <p className="hidden font-display text-display leading-[1.1] tracking-[-0.02em] text-pearl lg:block">
           Book the moment.
         </p>
       </aside>
