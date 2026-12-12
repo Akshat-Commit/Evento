@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import type { Category } from '../api/events'
 import logoPearl from '../assets/evento-logo-pearl.webp'
 import { useAuth } from '../auth/useAuth'
+import AnimatedGridPattern from './AnimatedGridPattern'
 import { formatCategory } from '../events/format'
 
 const CATEGORIES: readonly Category[] = ['concert', 'conference', 'sports', 'theatre']
@@ -27,7 +28,15 @@ export default function AppFooter() {
   const isAdmin = session?.user.role === 'ADMIN'
 
   return (
-    <footer className="bg-primary text-pearl">
+    <footer className="bg-obsidian-texture relative isolate overflow-hidden text-pearl">
+      {/* The login panel's background: lustre grid cells lighting up, fading out towards the edges. */}
+      <AnimatedGridPattern
+        numSquares={30}
+        maxOpacity={0.25}
+        duration={3}
+        repeatDelay={1}
+        className="-z-10 inset-x-0 inset-y-[-30%] h-[160%] skew-y-12 [mask-image:radial-gradient(ellipse_at_center,white,transparent_75%)]"
+      />
       <div className="mx-auto flex max-w-[1200px] flex-col gap-xl px-md pt-2xl pb-lg sm:px-lg">
         <div className="grid grid-cols-2 gap-lg md:grid-cols-4">
           <nav aria-label="Footer: explore" className="flex flex-col gap-md">

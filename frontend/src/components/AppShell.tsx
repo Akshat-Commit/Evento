@@ -34,7 +34,8 @@ export default function AppShell() {
     <ToastProvider>
       <div className="flex min-h-screen flex-col bg-pearl">
         <header className="bg-obsidian-texture sticky top-0 z-40 border-b border-obsidian-line text-pearl">
-          <div className="mx-auto grid min-h-16 max-w-[1200px] grid-cols-[1fr_auto] items-center gap-x-md gap-y-sm px-md py-sm sm:px-lg lg:grid-cols-[auto_1fr_auto]">
+          {/* Full width: the menu button hugs the left edge and Log out the right; search stays centred. */}
+          <div className="grid min-h-16 grid-cols-[1fr_auto] items-center gap-x-md gap-y-sm px-md py-sm sm:px-lg lg:grid-cols-[1fr_minmax(0,30rem)_1fr]">
             <div className="order-1 flex items-center gap-sm justify-self-start">
               {/* Two lines, the menu button: it opens the slide-in menu with the page links. */}
               <button

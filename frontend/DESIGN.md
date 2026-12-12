@@ -322,8 +322,8 @@ replay on scrolling back. The quantity stepper gives a small
 horizontal shake when it hits its minimum or maximum. Only `transform` and `opacity` are animated. With
 `prefers-reduced-motion: reduce`, everything appears instantly and nothing shakes. Nothing loops, with two
 exceptions: loading skeletons pulse their opacity slowly so the wait reads as progress, and behind the logo on the
-login panel a few grid cells (Animated Grid Pattern, Magic UI) slowly light up in lustre at 25% and fade, inside a
-round mask so the edges stay still. Both hold still under reduced motion (the login grid shows its lines only).
+login panel and in the footer a few grid cells (Animated Grid Pattern, Magic UI) slowly light up in lustre at 25% and
+fade, inside a mask so the edges stay still. Both hold still under reduced motion (the grids show their lines only).
 
 ## Voice & Content Strategy
 
@@ -363,9 +363,10 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
   Calls to action on obsidian come in a pair: `button-on-dark` (pearl, primary) next to `button-ghost-on-dark`
   (obsidian raised with a 1px `obsidian-line` border, secondary).
 - **Header** (`header`): flat obsidian bar with a 1px `obsidian-line` bottom edge, **pinned to the top** of the
-  window while the page scrolls under it. Left: a round **menu button** with two short pearl lines (`obsidian-raised`,
+  window while the page scrolls under it, and full width (24px side padding) rather than the 1200px page column, so
+  its ends sit at the window's edges. Left: a round **menu button** with two short pearl lines (`obsidian-raised`,
   1px `obsidian-line` border, 44px, heard as "Open menu") and the pearl logo; middle: the search; far right: a lustre
-  initials avatar, the user's name, and **Log out** as its own pill (`obsidian-hover` with border, turning pearl with
+  initials avatar, the user's name, and **Log out** at the right edge as its own pill (`obsidian-hover` with border, turning pearl with
   obsidian text on hover). On phones the search moves to a second row and the name hides behind the avatar.
 - **Menu** (`nav-link-muted`, `nav-link-hover`): the menu button opens an obsidian panel that slides in from the left
   (20rem, at most 85% of the screen) over a blurred backdrop, with surface-enter timing. The logo and a round Close
@@ -375,7 +376,8 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
   there and closes it, and focus returns to the menu button.
 - **Settings** (every logged-in user): eyebrow "YOUR ACCOUNT" and the title; a pearl-white Account card listing
   Name, Email and Role (User or Admin) as label and value rows, read-only, with a secondary **Log out** at its foot.
-- **Footer** (`footer`, every logged-in page): obsidian, closing the page. Four link columns (Explore, Categories,
+- **Footer** (`footer`, every logged-in page): textured obsidian with the login panel's animated grid behind it
+  (lustre cells at 25%, faded out towards the edges by an elliptical mask), closing the page. Four link columns (Explore, Categories,
   Account with a Settings link, Booking) each under a `footer-heading` tag: a small pearl block with obsidian mono caps. Links are
   `pearl-muted`, turning pearl on hover. Then a row between two `obsidian-line` rules with a lustre square and
   "Book the moment." on the left and the city on the right; the pearl wordmark across the full width (decorative,
