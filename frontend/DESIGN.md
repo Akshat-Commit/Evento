@@ -345,7 +345,11 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
   shows everything.
 - **Header search** (`role="search"`, every page): a rounded-full `obsidian-raised` field with a muted magnifier
   and a small pearl round submit button with an arrow. Enter or the button opens the dashboard with the name in
-  the address, keeping filters already applied.
+  the address, keeping filters already applied. From two letters, after a 250ms pause in typing, a pearl-white
+  card drops 8px below the field with up to six **suggestions** (a combobox and listbox): a 40px poster thumbnail
+  (or the category's pixel icon on obsidian), the event name, and date · venue in caption. Arrow keys move a
+  `pearl-soft` highlight, Enter or a click opens that event's results, Escape closes the card and keeps the text.
+  "View all results for “…”" closes the card at its foot; no match reads "No events match “…”".
 - **Filters card** ("Filter events"): a pearl-white card under the category tiles. A ghost **Filters** toggle with a
   short status ("2 filters on"), opening Venue, From/To date and Min/Max price with Clear filters and the primary
   Apply filters. It opens pre-filled when the address carries filters. Impossible ranges are stopped in the form

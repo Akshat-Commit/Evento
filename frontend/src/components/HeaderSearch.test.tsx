@@ -23,15 +23,14 @@ const sunday = event(2, 'Sunday Jazz Brunch', 'Radisson Blu')
 /** Opens the dashboard and returns the header search box and a user. */
 const openWithSearch = async () => {
   renderRoute('/events', { session: userSession })
-  await screen.findByRole('list', { name: 'Events' })
-  const box = within(screen.getByRole('banner')).getByRole('combobox', { name: 'Search events' })
+  const box = await within(screen.getByRole('banner')).findByRole('combobox', { name: 'Search events' })
   return { box, user: userEvent.setup() }
 }
 const suggestions = () => screen.findByRole('listbox', { name: 'Suggested events' })
 
 describe('Live suggestions in the header search', () => {
   beforeEach(() => {
-    vi.mocked(listUpcomingEvents).mockResolvedValue([])
+    vi.mocked(listUpcomingEvents).mockResolvedValue([sunburn, sunday])
   })
 
   afterEach(() => {
