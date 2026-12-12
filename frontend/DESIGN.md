@@ -198,6 +198,12 @@ components:
     textColor: "{colors.primary}"
     rounded: "{rounded.lg}"
     padding: 24px
+  skeleton:
+    backgroundColor: "{colors.pearl-soft}"
+    rounded: "{rounded.sm}"
+  skeleton-on-dark:
+    backgroundColor: "{colors.obsidian-raised}"
+    rounded: "{rounded.sm}"
   eyebrow-on-dark:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.pearl-muted}"
@@ -297,7 +303,9 @@ Motion is short and purposeful. Hover and press feedback uses `state-change` (12
 `surface-enter` and leave with `surface-exit`. When the event grid first appears, cards fade and rise 8px one
 after another using `reveal-stagger` (60ms apart, at most 8 cards staggered). The quantity stepper gives a small
 horizontal shake when it hits its minimum or maximum. Only `transform` and `opacity` are animated. With
-`prefers-reduced-motion: reduce`, everything appears instantly and nothing shakes. Nothing loops.
+`prefers-reduced-motion: reduce`, everything appears instantly and nothing shakes. Nothing loops, with one
+exception: loading skeletons pulse their opacity slowly so the wait reads as progress, and they hold still under
+reduced motion.
 
 ## Voice & Content Strategy
 
@@ -353,6 +361,10 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
 - **Forms** (`input`, `field-error`): a visible label above every field, a 2px obsidian focus ring on pearl
   (lustre on obsidian), and the error message under the field in danger red.
 - **Status badges** (`badge-confirmed`, `badge-cancelled`): a rounded pill with the word in it.
+- **Loading skeletons** (`skeleton`, `skeleton-on-dark`): while something loads, grey blocks in the shape of what is
+  coming take its place, so the page does not jump when it arrives: event cards in the grid, booking cards on My
+  Bookings, rows in the admin table, and the spotlight's text and poster on obsidian. The blocks are hidden from
+  screen readers; one status line ("Loading events…") is announced instead.
 - **My Bookings**: eyebrow "YOUR TICKETS · N BOOKINGS" and the page title, then one ticket-like pearl-white card per
   booking, newest first: eyebrow date and time, event name, venue; status badge, total and ticket count on the right;
   a dashed line, then "Booked <date>" and a secondary **Cancel booking** button only while cancelling is allowed.

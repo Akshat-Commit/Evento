@@ -65,6 +65,13 @@ describe('Admin: manage events', () => {
     expect(screen.queryByRole('heading', { name: 'Manage events' })).not.toBeInTheDocument()
   })
 
+  it('tells screen readers it is loading while the events are fetched', async () => {
+    vi.mocked(listUpcomingEvents).mockReturnValue(new Promise(() => {}))
+    renderRoute('/admin', { session: adminSession })
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Loading events…')
+  })
+
   it('opens from the Admin link in the header', async () => {
     vi.mocked(listUpcomingEvents).mockResolvedValue([demoPlay])
     renderRoute('/events', { session: adminSession })
