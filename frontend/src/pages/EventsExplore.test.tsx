@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { listUpcomingEvents, type EventSummary } from '../api/events'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { listUpcomingEvents, searchEvents, type EventSummary } from '../api/events'
 import { renderRoute, userSession } from '../test/renderRoute'
 
 vi.mock('../api/events')
@@ -107,6 +107,13 @@ describe('Events dashboard: spotlight', () => {
 })
 
 describe('Events dashboard: explore by category', () => {
+  beforeEach(() => {
+    // A fake server search over the three events: only the category filter matters here.
+    vi.mocked(searchEvents).mockImplementation(async (_token, filters) =>
+      [jazz, hamlet, devSummit].filter((event) => !filters.category || event.category === filters.category),
+    )
+  })
+
   afterEach(() => {
     vi.resetAllMocks()
   })
