@@ -11,6 +11,19 @@ export class ApiError extends Error {
 
 export const NETWORK_ERROR_MESSAGE = 'Cannot reach the server. Check your connection and try again.'
 
+let unauthorizedHandler: (() => void) | null = null
+
+/**
+ * Registers what to do when the server rejects the token we sent (e.g. it expired).
+ * Returns a function that removes the handler again.
+ */
+export function onUnauthorized(handler: () => void): () => void {
+  unauthorizedHandler = handler
+  return () => {
+    if (unauthorizedHandler === handler) unauthorizedHandler = null
+  }
+}
+
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
   body?: unknown
@@ -39,6 +52,8 @@ export async function apiRequest<T>(path: string, { method = 'GET', body, token 
 
   // 204 No Content (e.g. a delete) has no body to read.
   const data: unknown = response.status === 204 ? undefined : await response.json().catch(() => undefined)
+  // A 401 without a token is just bad credentials (login); with a token it means the session is over.
+  if (response.status === 401 && token) unauthorizedHandler?.()
   if (!response.ok) {
     throw new ApiError(errorMessageFrom(data) ?? `Request failed (${response.status})`, response.status)
   }

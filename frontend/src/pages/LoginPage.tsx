@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { loginUser } from '../api/auth'
+import { useAuth } from '../auth/useAuth'
 import AuthLayout from '../components/AuthLayout'
 import Button from '../components/Button'
 import FormError from '../components/FormError'
@@ -8,6 +9,7 @@ import TextField from '../components/TextField'
 
 export default function LoginPage() {
   const navigate = useNavigate()
+  const { login } = useAuth()
   // A message passed on by another page, e.g. "Account created" after registering.
   const notice = (useLocation().state as { notice?: string } | null)?.notice
   const [email, setEmail] = useState('')
@@ -20,9 +22,8 @@ export default function LoginPage() {
     setServerError('')
     setSubmitting(true)
     try {
-      // The session (keeping the token) is added in slice F2.
-      await loginUser({ email: email.trim(), password })
-      navigate('/events')
+      login(await loginUser({ email: email.trim(), password }))
+      navigate('/events', { replace: true })
     } catch (error) {
       setServerError(error instanceof Error ? error.message : 'Something went wrong')
       setSubmitting(false)
