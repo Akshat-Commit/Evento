@@ -25,3 +25,10 @@ This repository is a take-home assessment for Incubyte. Full spec: `docs/ASSESSM
 - A booking stores user, event, tickets, totalPrice (price at booking × tickets), bookedAt, and status CONFIRMED/CANCELLED.
 - Cancel: owner only (403), only before the event starts, not twice; returns seats.
 - Admin only: create, update and delete events, and add seats.
+
+## Design system (frontend)
+- The look of the app is defined in `frontend/DESIGN.md`, written in Google's open DESIGN.md format
+  (spec saved at `docs/design-md-spec.md`, from github.com/google-labs-code/design.md, Apache-2.0, format version alpha).
+- YAML tokens (colors, typography, rounded, spacing, components) are the source of truth; UI code must use them, never ad-hoc colors or sizes.
+- Check it with `npx -p @google/design.md designmd lint DESIGN.md` (no errors, contrast warnings fixed: WCAG AA 4.5:1).
+- Generate the Tailwind v4 theme from it with `designmd export --format css-tailwind DESIGN.md`; do not hand-edit the generated theme.
