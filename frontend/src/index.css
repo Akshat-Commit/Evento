@@ -2,6 +2,11 @@
 /* Design tokens generated from DESIGN.md by `npm run design:sync`. Do not edit theme.css by hand. */
 @import "./theme.css";
 
+/* Card and dialog shadow from DESIGN.md, Elevation & Depth (not a token type in the format). */
+@theme {
+  --shadow-card: 0 1px 2px rgb(11 11 12 / 0.06), 0 8px 24px rgb(11 11 12 / 0.06);
+}
+
 @layer base {
   html {
     font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
