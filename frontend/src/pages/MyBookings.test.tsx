@@ -41,12 +41,14 @@ describe('My Bookings', () => {
     vi.resetAllMocks()
   })
 
-  it('opens from the My Bookings link in the header', async () => {
+  it('opens from the My Bookings link in the menu', async () => {
     vi.mocked(listUpcomingEvents).mockResolvedValue([])
     vi.mocked(listMyBookings).mockResolvedValue([demoPlay])
     renderRoute('/events', { session: userSession })
 
-    await userEvent.setup().click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'My Bookings' }))
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'Open menu' }))
+    await user.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'My Bookings' }))
 
     expect(await screen.findByRole('heading', { level: 1, name: 'My Bookings' })).toBeInTheDocument()
     expect(listMyBookings).toHaveBeenCalledWith(userSession.token)

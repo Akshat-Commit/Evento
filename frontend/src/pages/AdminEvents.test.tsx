@@ -72,11 +72,13 @@ describe('Admin: manage events', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('Loading events…')
   })
 
-  it('opens from the Admin link in the header', async () => {
+  it('opens from the Admin link in the menu', async () => {
     vi.mocked(listUpcomingEvents).mockResolvedValue([demoPlay])
     renderRoute('/events', { session: adminSession })
+    const user = userEvent.setup()
 
-    await userEvent.setup().click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Admin' }))
+    await user.click(screen.getByRole('button', { name: 'Open menu' }))
+    await user.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Admin' }))
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Manage events' })).toBeInTheDocument()
   })

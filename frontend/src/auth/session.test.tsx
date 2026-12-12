@@ -38,23 +38,28 @@ describe('session and navigation shell', () => {
     expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument()
   })
 
-  it("shows the Evento brand, the user's name, and links to Events and My Bookings", () => {
+  it("shows the Evento brand, the user's name, and a menu with Events and My Bookings", async () => {
     renderRoute('/events', { session: userSession })
 
     const header = screen.getByRole('banner')
     expect(within(header).getByRole('link', { name: 'Evento' })).toBeInTheDocument()
     expect(within(header).getByText('Asha Rao')).toBeInTheDocument()
-    expect(within(header).getByRole('link', { name: 'Events' })).toHaveAttribute('href', '/events')
-    expect(within(header).getByRole('link', { name: 'My Bookings' })).toHaveAttribute('href', '/bookings')
+    await userEvent.setup().click(within(header).getByRole('button', { name: 'Open menu' }))
+    const menu = screen.getByRole('dialog', { name: 'Menu' })
+    expect(within(menu).getByRole('link', { name: 'Events' })).toHaveAttribute('href', '/events')
+    expect(within(menu).getByRole('link', { name: 'My Bookings' })).toHaveAttribute('href', '/bookings')
   })
 
-  it('shows the Admin link only to admins', () => {
+  it('shows the Admin link only to admins', async () => {
+    const user = userEvent.setup()
     const { unmount } = renderRoute('/events', { session: userSession })
+    await user.click(screen.getByRole('button', { name: 'Open menu' }))
     expect(screen.queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument()
     unmount()
     localStorage.clear()
 
     renderRoute('/events', { session: adminSession })
+    await user.click(screen.getByRole('button', { name: 'Open menu' }))
     expect(screen.getByRole('link', { name: 'Admin' })).toHaveAttribute('href', '/admin')
   })
 
