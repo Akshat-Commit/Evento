@@ -1,7 +1,8 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { BOOKING_CONFIRMED } from '../bookings/booking.types';
 import { isUniqueConstraintError } from '../db/prisma.errors';
-import { ConflictError } from '../errors/app.errors';
+import { ConflictError, ValidationError } from '../errors/app.errors';
+import { MAX_SEATS } from '../shared/limits';
 import { CreateEventInput, EventRecord, EventSearchFilters, UpdateEventInput } from './event.types';
 
 /** Storage operations for events. The service depends on this interface, not on Prisma. */
@@ -65,12 +66,16 @@ export class PrismaEventRepository implements EventRepository {
     });
   }
 
-  addSeats(id: number, seats: number): Promise<EventRecord> {
-    return this.db.event.update({
-      where: { id },
+  async addSeats(id: number, seats: number): Promise<EventRecord> {
+    // Add only if the new total stays within MAX_SEATS, checked in the same statement.
+    const { count } = await this.db.event.updateMany({
+      where: { id, seatsAvailable: { lte: MAX_SEATS - seats } },
       data: { seatsAvailable: { increment: seats } },
-      select: EVENT_FIELDS,
     });
+    if (count === 0) {
+      throw new ValidationError(`Seats available must be at most ${MAX_SEATS}`);
+    }
+    return this.db.event.findUniqueOrThrow({ where: { id }, select: EVENT_FIELDS });
   }
 
   findById(id: number): Promise<EventRecord | null> {

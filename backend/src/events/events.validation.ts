@@ -1,11 +1,9 @@
 import { ValidationError } from '../errors/app.errors';
+import { MAX_SEATS, MAX_TICKET_PRICE } from '../shared/limits';
 import { asFields, isMissing } from '../shared/validation';
 import { CATEGORIES, Category, CreateEventInput, UpdateEventInput } from './event.types';
 
 export const CATEGORY_ERROR = `Category must be one of ${CATEGORIES.join(', ')}`;
-
-/** A sensible ceiling that also keeps the number inside the database's whole-number range. */
-export const MAX_SEATS = 1_000_000;
 
 type EventField = keyof CreateEventInput;
 
@@ -37,6 +35,9 @@ const FIELD_RULES: { [K in EventField]: (value: unknown) => CreateEventInput[K] 
   ticketPrice: (value) => {
     if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
       throw new ValidationError('Ticket price must be 0 or more');
+    }
+    if (value > MAX_TICKET_PRICE) {
+      throw new ValidationError(`Ticket price must be at most ${MAX_TICKET_PRICE}`);
     }
     return value;
   },
