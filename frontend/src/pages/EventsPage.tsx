@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { listUpcomingEvents, searchEvents, type Category, type EventFilters, type EventSummary } from '../api/events'
 import { useAuth } from '../auth/useAuth'
+import Button from '../components/Button'
 import BookingDialog from '../events/BookingDialog'
 import CategoryTiles from '../events/CategoryTiles'
 import EventCard from '../events/EventCard'
@@ -17,8 +18,6 @@ type LoadState =
 
 const messageOf = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback)
 
-const primaryButtonClass =
-  'h-11 rounded-md bg-primary px-5 text-label font-medium text-pearl transition-colors duration-[120ms] ease-out hover:bg-obsidian-hover'
 
 const PANEL_KEYS = ['venue', 'dateFrom', 'dateTo', 'minPrice', 'maxPrice'] as const
 
@@ -119,9 +118,9 @@ export default function EventsPage() {
             <p role="alert" className="text-body text-danger">
               {upcoming.message}
             </p>
-            <button type="button" onClick={retry} className={primaryButtonClass}>
+            <Button onClick={retry}>
               Try again
-            </button>
+            </Button>
           </div>
         )}
 
@@ -167,9 +166,9 @@ export default function EventsPage() {
                   <p className="text-body text-ink-muted">
                     {searchingText ? 'No events match your search' : `No ${category} events coming up`}
                   </p>
-                  <button type="button" onClick={clearAll} className={primaryButtonClass}>
+                  <Button onClick={clearAll}>
                     {searchingText ? 'Clear filters' : 'Show all events'}
-                  </button>
+                  </Button>
                 </div>
               )}
 

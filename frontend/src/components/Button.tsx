@@ -1,11 +1,28 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { ComponentProps } from 'react'
+import { buttonClass, type ButtonVariant } from './buttonClass'
 
-/** The primary obsidian button (DESIGN.md, button-primary): 44px tall, full width in forms. */
-export default function Button({ className = '', ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
+type ButtonProps = ComponentProps<'button'> & {
+  variant?: ButtonVariant
+  /** True while the action this button started is still waiting on the server. Also disables it. */
+  busy?: boolean
+}
+
+/** A button in one of the DESIGN.md looks. Defaults to type="button" so it never submits a form by accident. */
+export default function Button({
+  variant = 'primary',
+  busy = false,
+  disabled,
+  type = 'button',
+  className = '',
+  ...props
+}: ButtonProps) {
   return (
     <button
       {...props}
-      className={`h-11 rounded-md bg-primary px-5 text-label font-medium text-pearl transition-colors duration-[120ms] ease-out hover:bg-obsidian-hover disabled:cursor-not-allowed disabled:bg-pearl-soft disabled:text-ink-muted ${className}`}
+      type={type}
+      disabled={disabled || busy}
+      aria-busy={busy || undefined}
+      className={`${buttonClass(variant, { busy })} ${className}`.trim()}
     />
   )
 }

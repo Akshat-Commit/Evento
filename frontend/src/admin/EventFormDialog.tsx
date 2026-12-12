@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import type { Category, EventChanges, EventSummary, NewEvent } from '../api/events'
+import Button from '../components/Button'
 import Modal from '../components/Modal'
 import { formatCategory } from '../events/format'
 
@@ -244,20 +245,12 @@ export default function EventFormDialog(props: EventFormDialogProps) {
         )}
 
         <div className="flex justify-end gap-sm">
-          <button
-            type="button"
-            onClick={onClose}
-            className="h-11 rounded-md bg-pearl-soft px-5 text-label font-medium text-primary transition duration-[120ms] ease-out hover:brightness-95"
-          >
+          <Button variant="secondary" onClick={onClose}>
             Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={pending}
-            className="h-11 rounded-md bg-primary px-5 text-label font-medium text-pearl transition-colors duration-[120ms] ease-out hover:bg-obsidian-hover disabled:cursor-wait disabled:opacity-70"
-          >
+          </Button>
+          <Button type="submit" busy={pending}>
             {pending ? 'Saving…' : editing ? 'Save changes' : 'Create event'}
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>

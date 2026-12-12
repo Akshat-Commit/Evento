@@ -1,5 +1,6 @@
 import { useEffect, useState, type FocusEvent } from 'react'
 import type { EventSummary } from '../api/events'
+import Button from '../components/Button'
 import PixelGrid from '../components/PixelGrid'
 import { formatEventDate, formatEventTime, formatPrice, formatSeatsLeft } from './format'
 import { unavailableReason } from './availability'
@@ -94,14 +95,14 @@ export default function EventSpotlight({ events, onBook }: EventSpotlightProps) 
               <span aria-hidden="true">·</span>
               <span>{formatSeatsLeft(current.seatsAvailable)}</span>
             </p>
-            <button
-              type="button"
+            <Button
+              variant="onDark"
               disabled={unavailable !== null}
               onClick={() => onBook?.(current)}
-              className="focus-on-dark mt-sm h-11 rounded-md bg-pearl px-5 text-label font-medium text-primary shadow-card transition-colors duration-[120ms] ease-out hover:bg-pearl-soft disabled:cursor-not-allowed disabled:bg-obsidian-raised disabled:text-pearl-muted"
+              className="mt-sm"
             >
               {unavailable ?? 'Book tickets'}
-            </button>
+            </Button>
           </div>
 
           <img

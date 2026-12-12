@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import type { EventSummary } from '../api/events'
+import Button from '../components/Button'
 import { formatCategory, formatEventDate, formatEventTime, formatPrice, formatSeatsLeft } from './format'
 import PixelIcon from './PixelIcon'
 import { unavailableReason } from './availability'
@@ -90,14 +91,9 @@ export default function EventCard({ event, index = 0, onBook }: EventCardProps) 
           <p className="font-numeric text-numeric text-primary">{formatPrice(event.ticketPrice)}</p>
         </div>
 
-        <button
-          type="button"
-          disabled={unavailable !== null}
-          onClick={() => onBook?.(event)}
-          className="h-11 w-full rounded-md bg-primary text-label font-medium text-pearl transition-colors duration-[120ms] ease-out hover:bg-obsidian-hover disabled:cursor-not-allowed disabled:bg-pearl-soft disabled:text-ink-muted"
-        >
+        <Button disabled={unavailable !== null} onClick={() => onBook?.(event)} className="w-full">
           {unavailable ?? 'Book tickets'}
-        </button>
+        </Button>
       </div>
     </article>
   )

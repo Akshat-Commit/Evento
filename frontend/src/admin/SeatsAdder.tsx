@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { addSeats, type EventSummary } from '../api/events'
+import Button from '../components/Button'
 
 const SEATS_ERROR = 'Seats to add must be a whole number of 1 or more'
 
@@ -60,20 +61,12 @@ export default function SeatsAdder({ event, token, onAdded, onCancel }: SeatsAdd
           aria-describedby={error ? `${id}-error` : undefined}
           className="font-numeric h-11 w-24 rounded-md border border-pearl-soft bg-pearl-white px-3 text-body text-primary aria-[invalid=true]:border-danger"
         />
-        <button
-          type="submit"
-          disabled={pending}
-          className="h-11 rounded-md bg-primary px-4 text-label font-medium text-pearl transition-colors duration-[120ms] ease-out hover:bg-obsidian-hover disabled:cursor-wait disabled:opacity-70"
-        >
+        <Button type="submit" busy={pending}>
           {pending ? 'Adding…' : 'Add'}
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="h-11 rounded-md px-3 text-label font-medium text-ink-muted transition-colors duration-[120ms] ease-out hover:bg-pearl-soft hover:text-primary"
-        >
+        </Button>
+        <Button variant="ghost" onClick={onCancel}>
           Cancel
-        </button>
+        </Button>
       </div>
       {error && (
         <p id={`${id}-error`} className="text-label text-danger">

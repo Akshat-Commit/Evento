@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState, type RefObject } from 'react'
 import { Link } from 'react-router'
 import { BOOKING_CANCELLED, BOOKING_CONFIRMED, cancelBooking, listMyBookings, type MyBooking } from '../api/bookings'
 import { useAuth } from '../auth/useAuth'
+import Button from '../components/Button'
+import { buttonClass } from '../components/buttonClass'
 import { formatEventDate, formatEventTime, formatPrice } from '../events/format'
 
 type LoadState =
@@ -12,10 +14,6 @@ type LoadState =
 const messageOf = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback)
 const ticketsLabel = (count: number) => `${count} ${count === 1 ? 'ticket' : 'tickets'}`
 
-const primaryButtonClass =
-  'h-11 rounded-md bg-primary px-5 text-label font-medium text-pearl transition-colors duration-[120ms] ease-out hover:bg-obsidian-hover disabled:cursor-wait disabled:opacity-70'
-const secondaryButtonClass =
-  'h-11 rounded-md bg-pearl-soft px-4 text-label font-medium text-primary transition duration-[120ms] ease-out hover:brightness-95'
 
 /** Cancelling is allowed only for a confirmed booking whose event has not started (the server checks too). */
 const canCancel = (booking: MyBooking, now = Date.now()) =>
@@ -105,9 +103,9 @@ function BookingCard({ booking, token, onCancelled }: BookingCardProps) {
       <div className="flex flex-wrap items-center justify-between gap-sm border-t border-dashed border-pearl-soft pt-md">
         <p className="text-caption text-ink-muted">{`Booked ${formatEventDate(booking.bookedAt)}`}</p>
         {canCancel(booking) && !confirming && (
-          <button ref={cancelButton} type="button" onClick={ask} className={secondaryButtonClass}>
+          <Button ref={cancelButton} variant="secondary" onClick={ask}>
             Cancel booking
-          </button>
+          </Button>
         )}
       </div>
 
@@ -115,12 +113,12 @@ function BookingCard({ booking, token, onCancelled }: BookingCardProps) {
         <div className="flex flex-col gap-sm rounded-md bg-pearl p-md sm:flex-row sm:items-center sm:justify-between">
           <p className="text-label font-medium text-primary">{`Cancel ${ticketsLabel(booking.tickets)} for ${event.name}?`}</p>
           <div className="flex gap-sm">
-            <button ref={keepButton} type="button" onClick={keep} disabled={pending} className={secondaryButtonClass}>
+            <Button ref={keepButton} variant="secondary" onClick={keep} disabled={pending}>
               Keep booking
-            </button>
-            <button type="button" onClick={cancel} disabled={pending} className={primaryButtonClass}>
+            </Button>
+            <Button onClick={cancel} busy={pending}>
               {pending ? 'Cancelling…' : 'Yes, cancel'}
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -197,9 +195,9 @@ export default function MyBookingsPage() {
           <p role="alert" className="text-body text-danger">
             {state.message}
           </p>
-          <button type="button" onClick={retry} className={primaryButtonClass}>
+          <Button onClick={retry}>
             Try again
-          </button>
+          </Button>
         </div>
       )}
 
@@ -209,7 +207,7 @@ export default function MyBookingsPage() {
           <p className="text-body text-ink-muted">When you book tickets, they show up here.</p>
           <Link
             to="/events"
-            className="inline-flex h-11 items-center rounded-md bg-primary px-5 text-label font-medium text-pearl transition-colors duration-[120ms] ease-out hover:bg-obsidian-hover"
+            className={buttonClass('primary')}
           >
             Browse events
           </Link>

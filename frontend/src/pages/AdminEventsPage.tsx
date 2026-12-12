@@ -3,6 +3,7 @@ import { createEvent, listUpcomingEvents, updateEvent, type EventChanges, type E
 import { useAuth } from '../auth/useAuth'
 import EventFormDialog from '../admin/EventFormDialog'
 import SeatsAdder from '../admin/SeatsAdder'
+import Button from '../components/Button'
 import { formatEventDate, formatEventTime, formatPrice } from '../events/format'
 
 type LoadState =
@@ -15,10 +16,6 @@ type Dialog = { mode: 'create' } | { mode: 'edit'; event: EventSummary } | null
 
 const messageOf = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback)
 
-const primaryButtonClass =
-  'h-11 rounded-md bg-primary px-5 text-label font-medium text-pearl transition-colors duration-[120ms] ease-out hover:bg-obsidian-hover'
-const rowButtonClass =
-  'h-11 rounded-md bg-pearl-soft px-3.5 text-label font-medium text-primary transition duration-[120ms] ease-out hover:brightness-95'
 
 /**
  * "Manage events" (admins only): the upcoming events in a table, with New event, Edit and Add seats.
@@ -111,9 +108,9 @@ export default function AdminEventsPage() {
           <p className="font-eyebrow text-eyebrow uppercase tracking-[0.14em] text-ink-muted">Admin</p>
           <h1 className="text-headline font-semibold text-primary">Manage events</h1>
         </div>
-        <button type="button" onClick={() => openDialog({ mode: 'create' })} className={primaryButtonClass}>
+        <Button onClick={() => openDialog({ mode: 'create' })}>
           New event
-        </button>
+        </Button>
       </div>
 
       {notice && (
@@ -129,9 +126,9 @@ export default function AdminEventsPage() {
           <p role="alert" className="text-body text-danger">
             {state.message}
           </p>
-          <button type="button" onClick={retry} className={primaryButtonClass}>
+          <Button onClick={retry}>
             Try again
-          </button>
+          </Button>
         </div>
       )}
 
@@ -172,26 +169,24 @@ export default function AdminEventsPage() {
                       <SeatsAdder event={event} token={token} onAdded={seatsAdded} onCancel={() => closeSeatsAdder(event.id)} />
                     ) : (
                       <div className="flex justify-end gap-xs">
-                        <button
-                          type="button"
+                        <Button
+                          variant="secondary"
                           aria-label={`Edit ${event.name}`}
                           onClick={() => openDialog({ mode: 'edit', event })}
-                          className={rowButtonClass}
                         >
                           Edit
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="secondary"
                           ref={(button) => {
                             if (button) addSeatsButtons.current.set(event.id, button)
                             else addSeatsButtons.current.delete(event.id)
                           }}
-                          type="button"
                           aria-label={`Add seats to ${event.name}`}
                           onClick={() => setAddingTo(event.id)}
-                          className={rowButtonClass}
                         >
                           Add seats
-                        </button>
+                        </Button>
                       </div>
                     )}
                   </td>

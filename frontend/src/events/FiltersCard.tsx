@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent } from 'react'
 import type { EventFilters } from '../api/events'
+import Button from '../components/Button'
 
 /** The filters this card edits; the name comes from the header search and the category from the tiles. */
 export type PanelFilters = Pick<EventFilters, 'venue' | 'dateFrom' | 'dateTo' | 'minPrice' | 'maxPrice'>
@@ -15,8 +16,6 @@ type Fields = Record<keyof PanelFilters, string>
 
 const inputClass =
   'h-11 w-full rounded-md border border-pearl-soft bg-pearl-white px-3.5 text-body text-primary transition-colors duration-[120ms] ease-out hover:border-ink-muted/40'
-const ghostButtonClass =
-  'flex h-11 items-center gap-2 rounded-md bg-pearl-soft px-4 text-label font-medium text-primary transition duration-[120ms] ease-out hover:brightness-95'
 
 const toFields = (applied: PanelFilters): Fields => ({
   venue: applied.venue ?? '',
@@ -90,12 +89,11 @@ export default function FiltersCard({ applied, onApply, onClear }: FiltersCardPr
       className="flex flex-col gap-md rounded-lg bg-pearl-white p-md shadow-card sm:p-lg"
     >
       <div className="flex items-center justify-between gap-sm">
-        <button
-          type="button"
+        <Button
+          variant="secondary"
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((value) => !value)}
-          className={ghostButtonClass}
         >
           <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" className="size-4">
             <path d="M2.5 4h11M4.5 8h7M6.5 12h3" strokeLinecap="round" />
@@ -104,7 +102,7 @@ export default function FiltersCard({ applied, onApply, onClear }: FiltersCardPr
           <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" className={`size-4 transition-transform duration-[120ms] ${open ? 'rotate-180' : ''}`}>
             <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-        </button>
+        </Button>
         <p className="text-label text-ink-muted">
           {activeCount > 0 ? `${activeCount} ${activeCount === 1 ? 'filter' : 'filters'} on` : 'Narrow by venue, date or price'}
         </p>
@@ -118,15 +116,12 @@ export default function FiltersCard({ applied, onApply, onClear }: FiltersCardPr
           {field('minPrice', 'Min price (₹)', 'number')}
           {field('maxPrice', 'Max price (₹)', 'number')}
           <div className="flex justify-end gap-sm sm:col-span-2 lg:col-span-5">
-            <button type="button" onClick={onClear} className={ghostButtonClass}>
+            <Button variant="secondary" onClick={onClear}>
               Clear filters
-            </button>
-            <button
-              type="submit"
-              className="h-11 rounded-md bg-primary px-5 text-label font-medium text-pearl transition-colors duration-[120ms] ease-out hover:bg-obsidian-hover"
-            >
+            </Button>
+            <Button type="submit">
               Apply filters
-            </button>
+            </Button>
           </div>
         </div>
       )}

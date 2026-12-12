@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { bookTickets, type Booking } from '../api/bookings'
 import type { EventSummary } from '../api/events'
+import Button from '../components/Button'
 import { formatEventDate, formatEventTime, formatPrice } from './format'
 
 interface BookingDialogProps {
@@ -15,10 +16,6 @@ const ticketsLabel = (count: number) => `${count} ${count === 1 ? 'ticket' : 'ti
 
 const stepClass =
   'grid size-11 place-items-center rounded-full border border-pearl-soft bg-pearl-white text-title text-primary transition-colors duration-[120ms] ease-out hover:bg-pearl-soft disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-pearl-white'
-const secondaryClass =
-  'h-11 rounded-md bg-pearl-soft px-5 text-label font-medium text-primary transition duration-[120ms] ease-out hover:brightness-95'
-const primaryClass =
-  'h-11 rounded-md bg-primary px-5 text-label font-medium text-pearl transition-colors duration-[120ms] ease-out hover:bg-obsidian-hover disabled:cursor-wait disabled:opacity-70'
 
 /**
  * Books tickets for one event (DESIGN.md, Book dialog): a − / count / + stepper up to the seats left,
@@ -117,9 +114,9 @@ export default function BookingDialog({ event, token, onBooked, onClose }: Booki
               {`Booked ${ticketsLabel(booked.tickets)} for ${event.name}. Total paid ${formatPrice(booked.totalPrice)}.`}
             </p>
             <div className="flex justify-end">
-              <button ref={done} type="button" onClick={onClose} className={primaryClass}>
+              <Button ref={done} onClick={onClose}>
                 Done
-              </button>
+              </Button>
             </div>
           </>
         ) : (
@@ -168,12 +165,12 @@ export default function BookingDialog({ event, token, onBooked, onClose }: Booki
             )}
 
             <div className="flex justify-end gap-sm">
-              <button type="button" onClick={onClose} className={secondaryClass}>
+              <Button variant="secondary" onClick={onClose}>
                 Cancel
-              </button>
-              <button type="button" disabled={pending} onClick={confirm} className={primaryClass}>
+              </Button>
+              <Button busy={pending} onClick={confirm}>
                 {pending ? 'Booking…' : 'Confirm booking'}
-              </button>
+              </Button>
             </div>
           </>
         )}
