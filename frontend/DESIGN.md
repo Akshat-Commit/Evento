@@ -100,6 +100,15 @@ components:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.pearl}"
     height: 64px
+  footer:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.pearl-muted}"
+    typography: "{typography.label}"
+  footer-heading:
+    backgroundColor: "{colors.pearl}"
+    textColor: "{colors.primary}"
+    typography: "{typography.eyebrow}"
+    rounded: "{rounded.sm}"
   nav-link-muted:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.pearl-muted}"
@@ -349,12 +358,17 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
   Calls to action on obsidian come in a pair: `button-on-dark` (pearl, primary) next to `button-ghost-on-dark`
   (obsidian raised with a 1px `obsidian-line` border, secondary).
 - **Header** (`header`): flat obsidian bar with a 1px `obsidian-line` bottom edge, **pinned to the top** of the
-  window while the page scrolls under it. Pearl logo left, then
-  the nav in a raised pill (`obsidian-raised`, 1px `obsidian-line` border) where the current page is a
-  lighter `obsidian-hover` segment; on the right a lustre initials avatar, the user's name, and **Log out** as its
-  own pill (`obsidian-hover` with border, turning pearl with obsidian text on hover). The header search sits between
-  the nav and the user. On phones: logo and user on the first row, full-width search on the second, the nav pill
+  window while the page scrolls under it. From 1024px the nav comes first, at the left edge, in a raised pill
+  (`obsidian-raised`, 1px `obsidian-line` border) where the current page is a lighter `obsidian-hover` segment
+  that slides between links; then the pearl logo and the search; at the far right a lustre initials avatar, the user's name, and **Log out** as its
+  own pill (`obsidian-hover` with border, turning pearl with obsidian text on hover). On phones: logo and user on the first row, full-width search on the second, the nav pill
   on the third, and the name hides behind the avatar. The Admin link only appears for admins.
+- **Footer** (`footer`, every logged-in page): obsidian, closing the page. Four link columns (Explore, Categories,
+  Account, Booking) each under a `footer-heading` tag: a small pearl block with obsidian mono caps. Links are
+  `pearl-muted`, turning pearl on hover. Then a row between two `obsidian-line` rules with a lustre square and
+  "Book the moment." on the left and the city on the right; the pearl wordmark across the full width (decorative,
+  empty alt, since the header logo already names the site); and a caption row with the credit and the year. On
+  phones the columns go two by two.
 - **Event card** (`card-event`): pearl-white card with the event's **poster** on top in a 4:5 frame that keeps the
   poster's top (lazy-loaded, alt "Poster for <name>"); without one, the category's pixel icon in lustre on obsidian,
   decorative, so the grid never shows a gap or a broken image. Below: category chip and title; date, time and venue as icon
