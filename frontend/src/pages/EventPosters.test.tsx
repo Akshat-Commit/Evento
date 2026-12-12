@@ -62,7 +62,7 @@ describe('Event posters on the dashboard', () => {
     expect(poster).toHaveAttribute('src', '/posters/summer-music-fest.webp')
   })
 
-  it('gives an event without a poster a decorative stand-in instead of a broken image', async () => {
+  it('shows an event without a poster as a plain card, never a broken image', async () => {
     await openDashboard([techTalk])
 
     const card = screen.getByRole('article', { name: 'Design Systems Day' })

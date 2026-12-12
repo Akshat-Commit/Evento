@@ -2,7 +2,6 @@ import { useId } from 'react'
 import type { EventSummary } from '../api/events'
 import Button from '../components/Button'
 import { formatCategory, formatEventDate, formatEventTime, formatPrice, formatSeatsLeft } from './format'
-import PixelIcon from './PixelIcon'
 import { unavailableReason } from './availability'
 
 /** At or below this many seats the count turns amber as a gentle "almost gone" cue (DESIGN.md, seats-low). */
@@ -25,12 +24,12 @@ function SeatsBadge({ seats }: { seats: number }) {
 }
 
 /**
- * The card's picture: the event's poster, or (without one) its category's pixel icon on obsidian,
- * so the grid never shows a gap or a broken image. Posters are 2:3; the frame keeps their top.
+ * The card's poster, when the event has one. Posters are 2:3; the frame keeps their top. Without one
+ * the card simply starts with its details: no dark stand-in block, never a broken image.
  */
 function CardPicture({ event }: { event: EventSummary }) {
-  if (event.posterUrl) {
-    return (
+  if (!event.posterUrl) return null
+  return (
       <img
         src={event.posterUrl}
         alt={`Poster for ${event.name}`}
@@ -40,12 +39,6 @@ function CardPicture({ event }: { event: EventSummary }) {
         decoding="async"
         className="aspect-[4/5] w-full bg-obsidian-raised object-cover object-top"
       />
-    )
-  }
-  return (
-    <div aria-hidden="true" className="bg-obsidian-texture grid aspect-[4/5] w-full place-items-center text-lustre">
-      <PixelIcon category={event.category} className="size-16" />
-    </div>
   )
 }
 

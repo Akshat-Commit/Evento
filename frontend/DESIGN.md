@@ -320,9 +320,10 @@ old page leaves at once, and the header never moves. Event and booking cards fad
 scroll into view, one after another along each row of three, using `reveal-stagger` (60ms apart); they never
 replay on scrolling back. The quantity stepper gives a small
 horizontal shake when it hits its minimum or maximum. Only `transform` and `opacity` are animated. With
-`prefers-reduced-motion: reduce`, everything appears instantly and nothing shakes. Nothing loops, with one
-exception: loading skeletons pulse their opacity slowly so the wait reads as progress, and they hold still under
-reduced motion.
+`prefers-reduced-motion: reduce`, everything appears instantly and nothing shakes. Nothing loops, with two
+exceptions: loading skeletons pulse their opacity slowly so the wait reads as progress, and behind the logo on the
+login panel a few grid cells (Animated Grid Pattern, Magic UI) slowly light up in lustre at 25% and fade, inside a
+round mask so the edges stay still. Both hold still under reduced motion (the login grid shows its lines only).
 
 ## Voice & Content Strategy
 
@@ -374,8 +375,8 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
   empty alt, since the header logo already names the site); and a caption row with the credit and the year. On
   phones the columns go two by two.
 - **Event card** (`card-event`): pearl-white card with the event's **poster** on top in a 4:5 frame that keeps the
-  poster's top (lazy-loaded, alt "Poster for <name>"); without one, the category's pixel icon in lustre on obsidian,
-  decorative, so the grid never shows a gap or a broken image. Below: category chip and title; date, time and venue as icon
+  poster's top (lazy-loaded, alt "Poster for <name>"); an event without a poster has no picture area at all, so
+  the card starts with its details and never shows a dark stand-in or a broken image. Below: category chip and title; date, time and venue as icon
   rows in muted ink with numbers in the numeric style; price and seats left at the bottom (`seats-low` when 5 or fewer);
   one full-width primary button. Sold out or started events show the disabled button with the word on it.
 - **Book dialog** (`dialog`): a pearl-white panel over a blurred obsidian backdrop (a sheet at the bottom on phones,
