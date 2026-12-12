@@ -1,0 +1,298 @@
+---
+version: alpha
+name: Evento — Obsidian & Pearl
+description: A monochrome, gallery-like ticketing interface. Textured obsidian surfaces frame pearl-white content, echoing the pixel-and-serif Evento wordmark.
+colors:
+  primary: "#0B0B0C"
+  obsidian-raised: "#17171A"
+  obsidian-line: "#2A2A2F"
+  obsidian-hover: "#26262B"
+  pearl: "#F6F4EF"
+  pearl-soft: "#EDEAE3"
+  pearl-white: "#FFFFFF"
+  ink-muted: "#5C5A55"
+  pearl-muted: "#A8A6A0"
+  lustre: "#C9A96E"
+  amber-ink: "#8A5A12"
+  success: "#1F6B45"
+  success-soft: "#E3EFE7"
+  danger: "#A12A2A"
+  danger-soft: "#F6E3E1"
+typography:
+  display:
+    fontFamily: Instrument Serif
+    fontSize: 48px
+    fontWeight: 400
+    lineHeight: 1.05
+    letterSpacing: -0.01em
+  headline:
+    fontFamily: Inter
+    fontSize: 24px
+    fontWeight: 600
+    lineHeight: 1.25
+    letterSpacing: -0.015em
+  title:
+    fontFamily: Inter
+    fontSize: 18px
+    fontWeight: 600
+    lineHeight: 1.35
+  body:
+    fontFamily: Inter
+    fontSize: 16px
+    fontWeight: 400
+    lineHeight: 1.5
+  label:
+    fontFamily: Inter
+    fontSize: 14px
+    fontWeight: 500
+    lineHeight: 1.4
+  caption:
+    fontFamily: Inter
+    fontSize: 12px
+    fontWeight: 500
+    lineHeight: 1.4
+    letterSpacing: 0.04em
+  numeric:
+    fontFamily: Geist Mono
+    fontSize: 14px
+    fontWeight: 500
+    lineHeight: 1.4
+rounded:
+  sm: 6px
+  md: 10px
+  lg: 16px
+  full: 9999px
+spacing:
+  xs: 4px
+  sm: 8px
+  md: 16px
+  lg: 24px
+  xl: 40px
+  2xl: 64px
+motion:
+  state-change:
+    duration: 120ms
+    delay: 0ms
+    timingFunction: ease-out
+  surface-enter:
+    duration: 240ms
+    delay: 0ms
+    timingFunction: cubic-bezier(0.2, 0, 0, 1)
+  surface-exit:
+    duration: 160ms
+    delay: 0ms
+    timingFunction: cubic-bezier(0.3, 0, 1, 1)
+  reveal-stagger:
+    duration: 320ms
+    delay: 60ms
+    timingFunction: cubic-bezier(0.2, 0, 0, 1)
+components:
+  app-shell-dark:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.pearl}"
+  header:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.pearl}"
+    height: 64px
+  nav-link-muted:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.pearl-muted}"
+    typography: "{typography.label}"
+  nav-link-hover:
+    backgroundColor: "{colors.obsidian-hover}"
+    textColor: "{colors.pearl}"
+  divider-dark:
+    backgroundColor: "{colors.obsidian-line}"
+    height: 1px
+  page:
+    backgroundColor: "{colors.pearl}"
+    textColor: "{colors.primary}"
+  card-event:
+    backgroundColor: "{colors.pearl-white}"
+    textColor: "{colors.primary}"
+    rounded: "{rounded.lg}"
+    padding: 24px
+  card-event-meta:
+    backgroundColor: "{colors.pearl-white}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.label}"
+  card-feature-dark:
+    backgroundColor: "{colors.obsidian-raised}"
+    textColor: "{colors.pearl}"
+    rounded: "{rounded.lg}"
+    padding: 24px
+  price-on-dark:
+    backgroundColor: "{colors.obsidian-raised}"
+    textColor: "{colors.lustre}"
+    typography: "{typography.numeric}"
+  chip-category:
+    backgroundColor: "{colors.pearl-soft}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.full}"
+    padding: 4px 10px
+  seats-low:
+    backgroundColor: "{colors.pearl-white}"
+    textColor: "{colors.amber-ink}"
+    typography: "{typography.label}"
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.pearl}"
+    typography: "{typography.label}"
+    rounded: "{rounded.md}"
+    height: 44px
+    padding: 0 20px
+  button-primary-hover:
+    backgroundColor: "{colors.obsidian-hover}"
+    textColor: "{colors.pearl}"
+  button-primary-disabled:
+    backgroundColor: "{colors.pearl-soft}"
+    textColor: "{colors.ink-muted}"
+  button-on-dark:
+    backgroundColor: "{colors.pearl}"
+    textColor: "{colors.primary}"
+    typography: "{typography.label}"
+    rounded: "{rounded.md}"
+    height: 44px
+  button-secondary:
+    backgroundColor: "{colors.pearl-soft}"
+    textColor: "{colors.primary}"
+    typography: "{typography.label}"
+    rounded: "{rounded.md}"
+    height: 44px
+  button-danger:
+    backgroundColor: "{colors.danger}"
+    textColor: "{colors.pearl-white}"
+    typography: "{typography.label}"
+    rounded: "{rounded.md}"
+    height: 44px
+  input:
+    backgroundColor: "{colors.pearl-white}"
+    textColor: "{colors.primary}"
+    typography: "{typography.body}"
+    rounded: "{rounded.md}"
+    height: 44px
+    padding: 0 14px
+  field-error:
+    backgroundColor: "{colors.pearl-white}"
+    textColor: "{colors.danger}"
+    typography: "{typography.label}"
+  badge-confirmed:
+    backgroundColor: "{colors.success-soft}"
+    textColor: "{colors.success}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.full}"
+  badge-cancelled:
+    backgroundColor: "{colors.danger-soft}"
+    textColor: "{colors.danger}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.full}"
+  dialog:
+    backgroundColor: "{colors.pearl-white}"
+    textColor: "{colors.primary}"
+    rounded: "{rounded.lg}"
+    padding: 24px
+  hero-title-dark:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.pearl}"
+    typography: "{typography.display}"
+  section-title:
+    backgroundColor: "{colors.pearl}"
+    textColor: "{colors.primary}"
+    typography: "{typography.headline}"
+  card-title:
+    backgroundColor: "{colors.pearl-white}"
+    textColor: "{colors.primary}"
+    typography: "{typography.title}"
+---
+
+## Overview
+
+Evento sells tickets, so the interface should feel like a well-lit gallery: calm, high-contrast and confident.
+The brand is strictly monochrome. **Obsidian** is a deep, faintly textured black used for the app shell,
+the login panel and hero areas. **Pearl** is a warm off-white used for pages, cards, forms and dialogs, so the
+things people read and click always sit on a light, easy surface.
+
+The wordmark mixes chunky pixel letters with one flowing serif italic "e". The system repeats that contrast:
+crisp geometric UI (Inter, square-ish 10px corners, mono numbers) with a single expressive serif voice
+(Instrument Serif) reserved for big moments such as page heroes. Never more than one serif line per screen.
+
+The logo lives in `src/assets/`: `evento-logo-pearl.webp` on obsidian, `evento-logo-obsidian.webp` on pearl.
+It appears on the login screen and in the dashboard header, always with the accessible name "Evento".
+
+## Colors
+
+- **Obsidian (`primary`, #0B0B0C):** the app shell, header, login panel and primary buttons. On large obsidian
+  areas add the grain texture (a 3–4% opacity SVG noise overlay) so it reads as stone, not flat screen black.
+- **Obsidian raised / line / hover:** layered dark surfaces, hairline dividers and hover fills inside the shell.
+- **Pearl (#F6F4EF):** the default page background. **Pearl white (#FFFFFF)** is for cards, inputs and dialogs so
+  they lift slightly off the page. **Pearl soft (#EDEAE3)** is for chips, secondary buttons and disabled states.
+- **Ink muted / pearl muted:** secondary text on light and on dark surfaces. Both pass WCAG AA.
+- **Lustre (#C9A96E):** a quiet champagne accent, used **only on obsidian** (prices in hero areas, the focus ring
+  on dark). It does not pass contrast on pearl, so never use it as text on light surfaces.
+- **Amber ink:** "Only 3 seats left" warnings. **Success / danger** with their soft fills: booking status badges,
+  form errors and destructive buttons. Status is always written in words too, never shown by colour alone.
+
+## Typography
+
+- **Instrument Serif** (display, 48px, regular or italic): one hero line per screen, echoing the italic "e".
+- **Inter** for everything else: headline 24/600, title 18/600, body 16/400, label 14/500, caption 12/500 with
+  slight tracking for chips and badges.
+- **Geist Mono** (numeric) for prices, dates, times, seat counts and booking ids, so numbers line up and feel
+  ticket-like, matching the pixel letters of the logo.
+- Body text never goes below 16px on inputs, so phones do not zoom in when a field is focused.
+
+## Layout
+
+- Spacing scale is 4 / 8 / 16 / 24 / 40 / 64px. Inside cards use 16–24px, between sections 40–64px.
+- Content width is capped at 1200px and centred, with 16px side padding on phones and 24px from tablet up.
+- The event grid is 1 column on phones, 2 from 640px, 3 from 1024px, with a 24px gap.
+- Login and register use a split layout from 1024px: a textured obsidian panel with the pearl logo and one serif
+  line on the left, the pearl form card on the right. On phones the obsidian panel shrinks to a header band.
+
+## Elevation & Depth
+
+Depth comes from surface colour first (obsidian → pearl → pearl white), then from a soft, warm shadow on cards
+and dialogs (`0 1px 2px rgb(11 11 12 / 0.06), 0 8px 24px rgb(11 11 12 / 0.06)`). Cards lift a little more on hover.
+Dialogs sit on an obsidian scrim at 60% opacity with a light backdrop blur.
+
+## Shapes
+
+Corners are 6px for small controls, 10px for buttons and inputs, 16px for cards and dialogs, and fully round for
+chips and status badges. Icons are 1.5px-stroke line icons at 16–20px.
+
+## Motion & Micro-interaction
+
+Motion is short and purposeful. Hover and press feedback uses `state-change` (120ms). Dialogs and toasts enter with
+`surface-enter` and leave with `surface-exit`. When the event grid first appears, cards fade and rise 8px one
+after another using `reveal-stagger` (60ms apart, at most 8 cards staggered). The quantity stepper gives a small
+horizontal shake when it hits its minimum or maximum. Only `transform` and `opacity` are animated. With
+`prefers-reduced-motion: reduce`, everything appears instantly and nothing shakes. Nothing loops.
+
+## Voice & Content Strategy
+
+Short, friendly and exact. Buttons start with a verb in sentence case: "Book tickets", "Cancel booking",
+"Add seats". Numbers are specific: "3 seats left", "Total ₹1,500". Errors say what happened and what to do:
+"Not enough seats available. Try fewer tickets." Statuses are single words: Confirmed, Cancelled, Sold out, Started.
+
+## Components
+
+- **Header** (`header`): obsidian bar, pearl logo left, muted pearl nav links that turn pearl on hover, the user's
+  name and Log out on the right. The Admin link only appears for admins.
+- **Event card** (`card-event`): pearl-white card; category chip and title on top; date, time and venue as icon
+  rows in muted ink with numbers in Geist Mono; price and seats left at the bottom (`seats-low` when 5 or fewer);
+  one full-width primary button. Sold out or started events show the disabled button with the word on it.
+- **Book dialog** (`dialog`): event name as title, a − / quantity / + stepper, a live total in Geist Mono, then
+  "Confirm booking" (primary) and "Cancel" (secondary). Escape closes it and focus returns to the Book button.
+- **Forms** (`input`, `field-error`): a visible label above every field, a 2px obsidian focus ring on pearl
+  (lustre on obsidian), and the error message under the field in danger red.
+- **Status badges** (`badge-confirmed`, `badge-cancelled`): a rounded pill with the word in it.
+
+## Do's and Don'ts
+
+- Do keep text and controls on pearl surfaces; use obsidian for framing (shell, hero, login panel).
+- Do meet WCAG AA (4.5:1) for all text, and give every control a visible focus state and a 44px touch target.
+- Do use Geist Mono for every number a user compares (price, seats, dates).
+- Don't use lustre as text on pearl, and don't add other brand colours.
+- Don't use more than one serif headline per screen.
+- Don't animate layout properties or loop animations.

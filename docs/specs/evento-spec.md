@@ -160,7 +160,7 @@ Tested through `POST /api/events` with a valid event body.
 
 # Frontend slices
 
-UI ACs are tested with Vitest + React Testing Library against a mocked API client. Visual styling follows the design brief in `.claude/DESIGN.md` once it exists. ACs that depend on colour or layout are checked manually (slice F8).
+UI ACs are tested with Vitest + React Testing Library against a mocked API client. Visual styling follows the design system in `frontend/DESIGN.md` (Google DESIGN.md format; references in `docs/design-references.md`). ACs that depend on colour or layout are checked manually (slice F8).
 
 ## Slice F1: Register and login pages
 - [ ] Visitor can register with name, email and password and is taken to the login page with a success message
