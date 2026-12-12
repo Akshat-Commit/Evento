@@ -1,7 +1,8 @@
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import logoPearl from '../assets/evento-logo-pearl.webp'
 import { useAuth } from '../auth/useAuth'
 import HeaderSearch from './HeaderSearch'
+import PageTransition from './PageTransition'
 
 /** Links sit in a raised pill in the middle of the header; the current page gets a lighter segment. */
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -19,6 +20,7 @@ function initials(name: string): string {
 export default function AppShell() {
   const { session, logout } = useAuth()
   const user = session?.user
+  const { pathname } = useLocation()
 
   return (
     <div className="min-h-screen bg-pearl">
@@ -70,7 +72,10 @@ export default function AppShell() {
           </div>
         </div>
       </header>
-      <Outlet />
+      {/* Keyed by path: a new page plays the enter transition; a new search on the same page does not. */}
+      <PageTransition key={pathname}>
+        <Outlet />
+      </PageTransition>
     </div>
   )
 }

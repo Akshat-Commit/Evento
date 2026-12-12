@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import logoPearl from '../assets/evento-logo-pearl.webp'
+import PageTransition from './PageTransition'
 
 interface AuthLayoutProps {
   title: string
@@ -24,11 +25,14 @@ export default function AuthLayout({ title, subtitle, children }: AuthLayoutProp
       </aside>
 
       <main className="flex items-center justify-center bg-pearl px-md py-xl sm:px-lg">
-        <section className="w-full max-w-[28rem] rounded-lg bg-pearl-white p-lg shadow-card">
-          <h2 className="text-headline font-semibold tracking-[-0.015em]">{title}</h2>
-          <p className="mt-xs text-label text-ink-muted">{subtitle}</p>
-          <div className="mt-lg">{children}</div>
-        </section>
+        {/* Only the form card moves; the obsidian panel stays put between login and register. */}
+        <PageTransition className="flex w-full justify-center">
+          <section className="w-full max-w-[28rem] rounded-lg bg-pearl-white p-lg shadow-card">
+            <h2 className="text-headline font-semibold tracking-[-0.015em]">{title}</h2>
+            <p className="mt-xs text-label text-ink-muted">{subtitle}</p>
+            <div className="mt-lg">{children}</div>
+          </section>
+        </PageTransition>
       </main>
     </div>
   )
