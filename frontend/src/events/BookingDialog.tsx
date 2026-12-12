@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { bookTickets, type Booking } from '../api/bookings'
 import type { EventSummary } from '../api/events'
 import Button from '../components/Button'
+import Modal from '../components/Modal'
 import { formatEventDate, formatEventTime, formatPrice } from './format'
 
 interface BookingDialogProps {
@@ -20,35 +21,14 @@ const stepClass =
 /**
  * Books tickets for one event (DESIGN.md, Book dialog): a − / count / + stepper up to the seats left,
  * a live total, and Confirm. The server has the final word: its reason is shown if it refuses.
- * Escape, Cancel or a click on the backdrop closes it; focus stays inside while it is open.
+ * Built on Modal, which handles Escape, the backdrop click, the focus trap and the scroll lock.
  */
 export default function BookingDialog({ event, token, onBooked, onClose }: BookingDialogProps) {
   const [tickets, setTickets] = useState(1)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [booked, setBooked] = useState<Booking | null>(null)
-  const panel = useRef<HTMLDivElement>(null)
-  const titleId = useId()
   const maxTickets = Math.max(1, event.seatsAvailable)
-
-  // Move focus into the dialog when it opens, and stop the page behind it from scrolling.
-  useEffect(() => {
-    panel.current?.querySelector<HTMLElement>('button:not([disabled])')?.focus()
-    const { overflow } = document.body.style
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = overflow
-    }
-  }, [])
-
-  // Escape closes from anywhere: focus can leave the panel (e.g. when Confirm is replaced by Done).
-  useEffect(() => {
-    const closeOnEscape = (keyEvent: globalThis.KeyboardEvent) => {
-      if (keyEvent.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', closeOnEscape)
-    return () => document.removeEventListener('keydown', closeOnEscape)
-  }, [onClose])
 
   // After booking, Confirm is gone; move focus to Done so keyboard users stay inside the dialog.
   const done = useRef<HTMLButtonElement>(null)
@@ -70,111 +50,80 @@ export default function BookingDialog({ event, token, onBooked, onClose }: Booki
     }
   }
 
-  // Tab and Shift+Tab wrap around inside the dialog.
-  const onKeyDown = (keyEvent: KeyboardEvent<HTMLDivElement>) => {
-    if (keyEvent.key !== 'Tab' || !panel.current) return
-    const focusable = [...panel.current.querySelectorAll<HTMLElement>('button:not([disabled])')]
-    const first = focusable[0]
-    const last = focusable[focusable.length - 1]
-    if (keyEvent.shiftKey && document.activeElement === first) {
-      keyEvent.preventDefault()
-      last?.focus()
-    } else if (!keyEvent.shiftKey && document.activeElement === last) {
-      keyEvent.preventDefault()
-      first?.focus()
-    }
-  }
-
   return (
-    <div
-      className="fixed inset-0 z-50 grid place-items-end bg-primary/60 p-md backdrop-blur-sm sm:place-items-center"
-      onMouseDown={(mouseEvent) => mouseEvent.target === mouseEvent.currentTarget && onClose()}
+    <Modal
+      size="sm"
+      eyebrow={`${formatEventDate(event.date)} · ${formatEventTime(event.date)}`}
+      title={event.name}
+      subtitle={event.venue}
+      onClose={onClose}
     >
-      <div
-        ref={panel}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        onKeyDown={onKeyDown}
-        className="animate-rise flex w-full max-w-[28rem] flex-col gap-lg rounded-lg bg-pearl-white p-lg shadow-card"
-      >
-        <div className="flex flex-col gap-xs">
-          <p className="font-eyebrow text-eyebrow uppercase tracking-[0.14em] text-ink-muted">
-            {`${formatEventDate(event.date)} · ${formatEventTime(event.date)}`}
+      {booked ? (
+        <>
+          <p role="status" className="rounded-md bg-success-soft p-md text-body text-success">
+            {`Booked ${ticketsLabel(booked.tickets)} for ${event.name}. Total paid ${formatPrice(booked.totalPrice)}.`}
           </p>
-          <h2 id={titleId} className="text-headline font-semibold text-primary">
-            {event.name}
-          </h2>
-          <p className="text-body text-ink-muted">{event.venue}</p>
-        </div>
-
-        {booked ? (
-          <>
-            <p role="status" className="rounded-md bg-success-soft p-md text-body text-success">
-              {`Booked ${ticketsLabel(booked.tickets)} for ${event.name}. Total paid ${formatPrice(booked.totalPrice)}.`}
-            </p>
-            <div className="flex justify-end">
-              <Button ref={done} onClick={onClose}>
-                Done
-              </Button>
+          <div className="flex justify-end">
+            <Button ref={done} onClick={onClose}>
+              Done
+            </Button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="flex items-center justify-between gap-md border-y border-pearl-soft py-md">
+            <div className="flex flex-col">
+              <span className="text-label font-medium text-primary">Tickets</span>
+              <span className="text-caption text-ink-muted">{`${formatPrice(event.ticketPrice)} per ticket`}</span>
             </div>
-          </>
-        ) : (
-          <>
-            <div className="flex items-center justify-between gap-md border-y border-pearl-soft py-md">
-              <div className="flex flex-col">
-                <span className="text-label font-medium text-primary">Tickets</span>
-                <span className="text-caption text-ink-muted">{`${formatPrice(event.ticketPrice)} per ticket`}</span>
-              </div>
-              <div className="flex items-center gap-sm">
-                <button
-                  type="button"
-                  aria-label="Fewer tickets"
-                  disabled={tickets <= 1 || pending}
-                  onClick={() => setTickets((n) => n - 1)}
-                  className={stepClass}
-                >
-                  <span aria-hidden="true">−</span>
-                </button>
-                <span aria-live="polite" className="font-numeric min-w-[5.5rem] text-center text-numeric text-primary">
-                  {ticketsLabel(tickets)}
-                </span>
-                <button
-                  type="button"
-                  aria-label="More tickets"
-                  disabled={tickets >= maxTickets || pending}
-                  onClick={() => setTickets((n) => n + 1)}
-                  className={stepClass}
-                >
-                  <span aria-hidden="true">+</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="flex items-baseline justify-between">
-              <span className="text-label font-medium text-ink-muted">Total</span>
-              <span className="font-numeric text-headline font-semibold text-primary">
-                {formatPrice(tickets * event.ticketPrice)}
+            <div className="flex items-center gap-sm">
+              <button
+                type="button"
+                aria-label="Fewer tickets"
+                disabled={tickets <= 1 || pending}
+                onClick={() => setTickets((n) => n - 1)}
+                className={stepClass}
+              >
+                <span aria-hidden="true">−</span>
+              </button>
+              <span aria-live="polite" className="font-numeric min-w-[5.5rem] text-center text-numeric text-primary">
+                {ticketsLabel(tickets)}
               </span>
+              <button
+                type="button"
+                aria-label="More tickets"
+                disabled={tickets >= maxTickets || pending}
+                onClick={() => setTickets((n) => n + 1)}
+                className={stepClass}
+              >
+                <span aria-hidden="true">+</span>
+              </button>
             </div>
+          </div>
 
-            {error && (
-              <p role="alert" className="rounded-md bg-danger-soft p-md text-label text-danger">
-                {error}
-              </p>
-            )}
+          <div className="flex items-baseline justify-between">
+            <span className="text-label font-medium text-ink-muted">Total</span>
+            <span className="font-numeric text-headline font-semibold text-primary">
+              {formatPrice(tickets * event.ticketPrice)}
+            </span>
+          </div>
 
-            <div className="flex justify-end gap-sm">
-              <Button variant="secondary" onClick={onClose}>
-                Cancel
-              </Button>
-              <Button busy={pending} onClick={confirm}>
-                {pending ? 'Booking…' : 'Confirm booking'}
-              </Button>
-            </div>
-          </>
-        )}
-      </div>
-    </div>
+          {error && (
+            <p role="alert" className="rounded-md bg-danger-soft p-md text-label text-danger">
+              {error}
+            </p>
+          )}
+
+          <div className="flex justify-end gap-sm">
+            <Button variant="secondary" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button busy={pending} onClick={confirm}>
+              {pending ? 'Booking…' : 'Confirm booking'}
+            </Button>
+          </div>
+        </>
+      )}
+    </Modal>
   )
 }

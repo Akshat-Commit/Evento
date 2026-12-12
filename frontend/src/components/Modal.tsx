@@ -8,6 +8,10 @@ interface ModalProps {
   children: ReactNode
   /** Optional line above the title, in the eyebrow style. */
   eyebrow?: string
+  /** Optional line under the title, in muted body text (e.g. the venue). */
+  subtitle?: string
+  /** "sm" for short dialogs such as booking (28rem); "md" (36rem) by default for forms. */
+  size?: 'sm' | 'md'
 }
 
 /**
@@ -15,7 +19,7 @@ interface ModalProps {
  * opens and stays inside; Escape or a click on the backdrop closes it; the page behind does not scroll.
  * The opener is responsible for putting focus back where it was.
  */
-export default function Modal({ title, onClose, children, eyebrow }: ModalProps) {
+export default function Modal({ title, onClose, children, eyebrow, subtitle, size = 'md' }: ModalProps) {
   const panel = useRef<HTMLDivElement>(null)
   const titleId = useId()
 
@@ -62,13 +66,14 @@ export default function Modal({ title, onClose, children, eyebrow }: ModalProps)
         aria-modal="true"
         aria-labelledby={titleId}
         onKeyDown={trapTab}
-        className="animate-rise flex w-full max-w-[36rem] flex-col gap-lg rounded-lg bg-pearl-white p-lg shadow-card"
+        className={`animate-rise flex w-full ${size === 'sm' ? 'max-w-[28rem]' : 'max-w-[36rem]'} flex-col gap-lg rounded-lg bg-pearl-white p-lg shadow-card`}
       >
         <div className="flex flex-col gap-xs">
           {eyebrow && <p className="font-eyebrow text-eyebrow uppercase tracking-[0.14em] text-ink-muted">{eyebrow}</p>}
           <h2 id={titleId} className="text-headline font-semibold text-primary">
             {title}
           </h2>
+          {subtitle && <p className="text-body text-ink-muted">{subtitle}</p>}
         </div>
         {children}
       </div>
