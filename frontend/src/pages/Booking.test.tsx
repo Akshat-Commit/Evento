@@ -158,4 +158,29 @@ describe('Booking tickets', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     await waitFor(() => expect(bookButtonOn('Summer Music Fest')).toHaveFocus())
   })
+
+  it("shows the event's poster and its About text next to the ticket picker", async () => {
+    const about = 'Three days of live music, food stalls and art under the open sky.'
+    const user = await openDashboard([{ ...summerFest, description: about }])
+
+    await user.click(bookButtonOn('Summer Music Fest'))
+
+    expect(within(dialog()).getByRole('img', { name: 'Poster for Summer Music Fest' })).toHaveAttribute(
+      'src',
+      '/posters/summer-music-fest.webp',
+    )
+    expect(within(dialog()).getByRole('heading', { name: 'About' })).toBeInTheDocument()
+    expect(within(dialog()).getByText(about)).toBeInTheDocument()
+    expect(within(dialog()).getByRole('button', { name: 'Confirm booking' })).toBeInTheDocument()
+  })
+
+  it('leaves out the poster and the About section when the event has neither', async () => {
+    const user = await openDashboard([lastSeats])
+
+    await user.click(bookButtonOn('Design Systems Day'))
+
+    expect(within(dialog()).queryByRole('img')).not.toBeInTheDocument()
+    expect(within(dialog()).queryByRole('heading', { name: 'About' })).not.toBeInTheDocument()
+    expect(within(dialog()).getByRole('button', { name: 'Confirm booking' })).toBeInTheDocument()
+  })
 })

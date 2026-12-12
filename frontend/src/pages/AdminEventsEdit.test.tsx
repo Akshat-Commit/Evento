@@ -168,4 +168,20 @@ describe('Admin: add seats', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Seats must be at most 100000')
   })
+
+  it('fills in the About text, and sends a changed one or null when it is emptied', async () => {
+    const withAbout = { ...demoPlay, description: 'A one-act comedy.' }
+    vi.mocked(listUpcomingEvents).mockResolvedValue([withAbout])
+    vi.mocked(updateEvent).mockResolvedValue({ ...withAbout, description: null })
+    renderRoute('/admin', { session: adminSession })
+    await screen.findByRole('table', { name: 'Events' })
+    const user = userEvent.setup()
+
+    await user.click(within(row('Demo Play')).getByRole('button', { name: 'Edit Demo Play' }))
+    expect(form().getByLabelText('About (optional)')).toHaveValue('A one-act comedy.')
+    await user.clear(form().getByLabelText('About (optional)'))
+    await user.click(form().getByRole('button', { name: 'Save changes' }))
+
+    expect(updateEvent).toHaveBeenCalledWith(adminSession.token, demoPlay.id, { description: null })
+  })
 })

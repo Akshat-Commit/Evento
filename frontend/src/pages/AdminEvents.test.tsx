@@ -157,4 +157,27 @@ describe('Admin: manage events', () => {
     expect(await form().findByRole('alert')).toHaveTextContent('Event code already exists')
     expect(form().getByLabelText('Code')).toHaveValue('FEST-2028')
   })
+
+  it('sends the About text with a new event when one is written', async () => {
+    vi.mocked(createEvent).mockResolvedValue(winterFest)
+    const user = await openAdmin([])
+
+    await user.click(screen.getByRole('button', { name: 'New event' }))
+    await fillWinterFest(user)
+    await user.type(form().getByLabelText('About (optional)'), 'Snow, lights and live bands.')
+    await user.click(form().getByRole('button', { name: 'Create event' }))
+
+    expect(vi.mocked(createEvent).mock.calls[0][1]).toMatchObject({ description: 'Snow, lights and live bands.' })
+  })
+
+  it('leaves out the About text when none is written', async () => {
+    vi.mocked(createEvent).mockResolvedValue(winterFest)
+    const user = await openAdmin([])
+
+    await user.click(screen.getByRole('button', { name: 'New event' }))
+    await fillWinterFest(user)
+    await user.click(form().getByRole('button', { name: 'Create event' }))
+
+    expect(vi.mocked(createEvent).mock.calls[0][1]).not.toHaveProperty('description')
+  })
 })
