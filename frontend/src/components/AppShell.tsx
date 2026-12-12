@@ -5,7 +5,7 @@ import HeaderSearch from './HeaderSearch'
 
 /** Links sit in a raised pill in the middle of the header; the current page gets a lighter segment. */
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `focus-on-dark flex h-9 items-center rounded-full px-4 text-label font-medium transition-colors duration-[120ms] ease-out ${
+  `focus-on-dark flex h-11 items-center rounded-full px-4 text-label font-medium transition-colors duration-[120ms] ease-out ${
     isActive ? 'bg-obsidian-hover text-pearl' : 'text-pearl-muted hover:text-pearl'
   }`
 
@@ -60,7 +60,7 @@ export default function AppShell() {
             <button
               type="button"
               onClick={logout}
-              className="focus-on-dark flex h-9 items-center gap-2 rounded-full border border-obsidian-line bg-obsidian-hover px-4 text-label font-medium text-pearl transition-colors duration-[120ms] ease-out hover:border-pearl-muted hover:bg-pearl hover:text-primary"
+              className="focus-on-dark flex h-11 items-center gap-2 rounded-full border border-obsidian-line bg-obsidian-hover px-4 text-label font-medium text-pearl transition-colors duration-[120ms] ease-out hover:border-pearl-muted hover:bg-pearl hover:text-primary"
             >
               <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" className="size-4">
                 <path d="M6 2.5H3.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1H6M10.5 11 13.5 8l-3-3M13.5 8H6" strokeLinecap="round" strokeLinejoin="round" />

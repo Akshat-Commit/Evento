@@ -41,16 +41,19 @@ export default function HeaderSearch() {
         aria-label="Search events"
         placeholder="Search events…"
         defaultValue={current}
-        className="focus-on-dark h-10 w-full rounded-full border border-obsidian-line bg-obsidian-raised pr-12 pl-10 text-label text-pearl transition-colors duration-[120ms] ease-out placeholder:text-pearl-muted hover:border-pearl-muted/50"
+        className="focus-on-dark h-11 w-full rounded-full border border-obsidian-line bg-obsidian-raised pr-12 pl-10 text-body text-pearl transition-colors duration-[120ms] ease-out placeholder:text-pearl-muted hover:border-pearl-muted/50"
       />
       <button
         type="submit"
         aria-label="Search"
-        className="focus-on-dark absolute top-1/2 right-1 grid size-8 -translate-y-1/2 place-items-center rounded-full bg-pearl text-primary transition-colors duration-[120ms] ease-out hover:bg-pearl-soft"
+        className="focus-on-dark group absolute top-1/2 right-0 grid size-11 -translate-y-1/2 place-items-center rounded-full"
       >
-        <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" className="size-4">
-          <path d="M3 8h9.5M9 4.5 12.5 8 9 11.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        {/* A 36px circle inside a 44px touch target. */}
+        <span className="grid size-9 place-items-center rounded-full bg-pearl text-primary transition-colors duration-[120ms] ease-out group-hover:bg-pearl-soft">
+          <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" className="size-4">
+            <path d="M3 8h9.5M9 4.5 12.5 8 9 11.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
       </button>
     </form>
   )

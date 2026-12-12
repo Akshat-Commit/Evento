@@ -58,7 +58,7 @@ export default function SeatsAdder({ event, token, onAdded, onCancel }: SeatsAdd
           onKeyDown={(e) => e.key === 'Escape' && onCancel()}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-error` : undefined}
-          className="font-numeric h-11 w-24 rounded-md border border-pearl-soft bg-pearl-white px-3 text-label text-primary aria-[invalid=true]:border-danger"
+          className="font-numeric h-11 w-24 rounded-md border border-pearl-soft bg-pearl-white px-3 text-body text-primary aria-[invalid=true]:border-danger"
         />
         <button
           type="submit"
@@ -76,12 +76,12 @@ export default function SeatsAdder({ event, token, onAdded, onCancel }: SeatsAdd
         </button>
       </div>
       {error && (
-        <p id={`${id}-error`} className="text-caption text-danger">
+        <p id={`${id}-error`} className="text-label text-danger">
           {error}
         </p>
       )}
       {serverError && (
-        <p role="alert" className="text-caption text-danger">
+        <p role="alert" className="text-label text-danger">
           {serverError}
         </p>
       )}

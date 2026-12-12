@@ -4,18 +4,22 @@ import { formatCategory, formatEventDate, formatEventTime, formatPrice, formatSe
 import PixelIcon from './PixelIcon'
 import { unavailableReason } from './availability'
 
-/** Below this many seats the count is shown in amber as a gentle "almost gone" cue. */
-const FEW_SEATS = 10
+/** At or below this many seats the count turns amber as a gentle "almost gone" cue (DESIGN.md, seats-low). */
+const FEW_SEATS = 5
 
+/**
+ * Seats left, as a quiet chip. Amber when few are left; danger red when none are. Green is kept for
+ * confirmed bookings, so a plain count stays neutral.
+ */
 function SeatsBadge({ seats }: { seats: number }) {
-  const tone =
-    seats <= 0
-      ? 'bg-danger-soft text-danger'
-      : seats <= FEW_SEATS
-        ? 'bg-pearl-soft text-amber-ink'
-        : 'bg-success-soft text-success'
+  if (seats > 0 && seats <= FEW_SEATS) {
+    return <span className="font-numeric text-label font-medium text-amber-ink">{formatSeatsLeft(seats)}</span>
+  }
+  const tone = seats <= 0 ? 'bg-danger-soft text-danger' : 'bg-pearl-soft text-ink-muted'
   return (
-    <span className={`rounded-full px-2.5 py-1 text-caption font-medium ${tone}`}>{formatSeatsLeft(seats)}</span>
+    <span className={`font-numeric rounded-full px-2.5 py-1 text-caption font-medium ${tone}`}>
+      {formatSeatsLeft(seats)}
+    </span>
   )
 }
 
@@ -65,7 +69,7 @@ export default function EventCard({ event, index = 0, onBook }: EventCardProps) 
       <CardPicture event={event} />
       <div className="flex flex-1 flex-col gap-md p-lg">
         <div className="flex items-center justify-between gap-sm">
-          <span className="rounded-full bg-pearl-soft px-2.5 py-1 text-caption font-medium text-primary">
+          <span className="rounded-full bg-pearl-soft px-2.5 py-1 text-caption font-medium text-ink-muted">
             {formatCategory(event.category)}
           </span>
           <SeatsBadge seats={event.seatsAvailable} />

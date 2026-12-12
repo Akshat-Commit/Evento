@@ -200,7 +200,7 @@ export default function EventFormDialog(props: EventFormDialogProps) {
           className: inputClass,
         })}
         {errors[key] && (
-          <p id={errorId} className="text-caption text-danger">
+          <p id={errorId} className="text-label text-danger">
             {errors[key]}
           </p>
         )}
@@ -247,7 +247,7 @@ export default function EventFormDialog(props: EventFormDialogProps) {
           <button
             type="button"
             onClick={onClose}
-            className="h-11 rounded-md border border-pearl-soft bg-pearl-white px-5 text-label font-medium text-primary transition-colors duration-[120ms] ease-out hover:bg-pearl-soft"
+            className="h-11 rounded-md bg-pearl-soft px-5 text-label font-medium text-primary transition duration-[120ms] ease-out hover:brightness-95"
           >
             Cancel
           </button>

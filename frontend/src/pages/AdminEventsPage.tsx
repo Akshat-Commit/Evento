@@ -18,7 +18,7 @@ const messageOf = (error: unknown, fallback: string) => (error instanceof Error 
 const primaryButtonClass =
   'h-11 rounded-md bg-primary px-5 text-label font-medium text-pearl transition-colors duration-[120ms] ease-out hover:bg-obsidian-hover'
 const rowButtonClass =
-  'h-11 rounded-md border border-pearl-soft bg-pearl-white px-3.5 text-label font-medium text-primary transition-colors duration-[120ms] ease-out hover:bg-pearl-soft'
+  'h-11 rounded-md bg-pearl-soft px-3.5 text-label font-medium text-primary transition duration-[120ms] ease-out hover:brightness-95'
 
 /**
  * "Manage events" (admins only): the upcoming events in a table, with New event, Edit and Add seats.

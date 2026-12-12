@@ -16,7 +16,7 @@ const ticketsLabel = (count: number) => `${count} ${count === 1 ? 'ticket' : 'ti
 const stepClass =
   'grid size-11 place-items-center rounded-full border border-pearl-soft bg-pearl-white text-title text-primary transition-colors duration-[120ms] ease-out hover:bg-pearl-soft disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-pearl-white'
 const secondaryClass =
-  'h-11 rounded-md border border-pearl-soft bg-pearl-white px-5 text-label font-medium text-primary transition-colors duration-[120ms] ease-out hover:bg-pearl-soft'
+  'h-11 rounded-md bg-pearl-soft px-5 text-label font-medium text-primary transition duration-[120ms] ease-out hover:brightness-95'
 const primaryClass =
   'h-11 rounded-md bg-primary px-5 text-label font-medium text-pearl transition-colors duration-[120ms] ease-out hover:bg-obsidian-hover disabled:cursor-wait disabled:opacity-70'
 

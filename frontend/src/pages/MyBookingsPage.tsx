@@ -15,7 +15,7 @@ const ticketsLabel = (count: number) => `${count} ${count === 1 ? 'ticket' : 'ti
 const primaryButtonClass =
   'h-11 rounded-md bg-primary px-5 text-label font-medium text-pearl transition-colors duration-[120ms] ease-out hover:bg-obsidian-hover disabled:cursor-wait disabled:opacity-70'
 const secondaryButtonClass =
-  'h-11 rounded-md border border-pearl-soft bg-pearl-white px-4 text-label font-medium text-primary transition-colors duration-[120ms] ease-out hover:bg-pearl-soft'
+  'h-11 rounded-md bg-pearl-soft px-4 text-label font-medium text-primary transition duration-[120ms] ease-out hover:brightness-95'
 
 /** Cancelling is allowed only for a confirmed booking whose event has not started (the server checks too). */
 const canCancel = (booking: MyBooking, now = Date.now()) =>
@@ -26,7 +26,7 @@ function StatusBadge({ status }: { status: string }) {
   return (
     <span
       className={`rounded-full px-2.5 py-1 text-caption font-medium ${
-        cancelled ? 'bg-pearl-soft text-ink-muted' : 'bg-success-soft text-success'
+        cancelled ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success'
       }`}
     >
       {cancelled ? 'Cancelled' : 'Confirmed'}

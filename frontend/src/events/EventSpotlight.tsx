@@ -98,7 +98,7 @@ export default function EventSpotlight({ events, onBook }: EventSpotlightProps) 
               type="button"
               disabled={unavailable !== null}
               onClick={() => onBook?.(current)}
-              className="focus-on-dark mt-sm h-12 rounded-lg bg-pearl px-xl text-body font-semibold text-primary shadow-card transition-colors duration-[120ms] ease-out hover:bg-pearl-soft disabled:cursor-not-allowed disabled:bg-obsidian-raised disabled:text-pearl-muted"
+              className="focus-on-dark mt-sm h-11 rounded-md bg-pearl px-5 text-label font-medium text-primary shadow-card transition-colors duration-[120ms] ease-out hover:bg-pearl-soft disabled:cursor-not-allowed disabled:bg-obsidian-raised disabled:text-pearl-muted"
             >
               {unavailable ?? 'Book tickets'}
             </button>
@@ -122,7 +122,7 @@ export default function EventSpotlight({ events, onBook }: EventSpotlightProps) 
       </div>
 
       {many && (
-        <div className="relative flex items-center justify-center gap-xs pb-lg">
+        <div className="relative flex items-center justify-center pb-lg">
           {featured.map((event, i) => (
             <button
               key={event.id}
@@ -130,7 +130,7 @@ export default function EventSpotlight({ events, onBook }: EventSpotlightProps) 
               aria-label={`Show event ${i + 1} of ${featured.length}`}
               aria-current={i === shown ? 'true' : undefined}
               onClick={() => setIndex(i)}
-              className="focus-on-dark grid h-11 w-6 place-items-center"
+              className="focus-on-dark grid size-11 place-items-center"
             >
               <span
                 className={`block h-1.5 rounded-full transition-colors duration-[120ms] ease-out ${

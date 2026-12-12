@@ -16,7 +16,7 @@ type Fields = Record<keyof PanelFilters, string>
 const inputClass =
   'h-11 w-full rounded-md border border-pearl-soft bg-pearl-white px-3.5 text-body text-primary transition-colors duration-[120ms] ease-out hover:border-ink-muted/40'
 const ghostButtonClass =
-  'flex h-11 items-center gap-2 rounded-md border border-pearl-soft bg-pearl-white px-4 text-label font-medium text-primary transition-colors duration-[120ms] ease-out hover:bg-pearl-soft'
+  'flex h-11 items-center gap-2 rounded-md bg-pearl-soft px-4 text-label font-medium text-primary transition duration-[120ms] ease-out hover:brightness-95'
 
 const toFields = (applied: PanelFilters): Fields => ({
   venue: applied.venue ?? '',
