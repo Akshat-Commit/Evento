@@ -300,8 +300,9 @@ chips and status badges. Icons are 1.5px-stroke line icons at 16–20px.
 ## Motion & Micro-interaction
 
 Motion is short and purposeful. Hover and press feedback uses `state-change` (120ms). Dialogs and toasts enter with
-`surface-enter` and leave with `surface-exit`. When the event grid first appears, cards fade and rise 8px one
-after another using `reveal-stagger` (60ms apart, at most 8 cards staggered). The quantity stepper gives a small
+`surface-enter` and leave with `surface-exit`. Event and booking cards fade and rise 8px the first time they
+scroll into view, one after another along each row of three, using `reveal-stagger` (60ms apart); they never
+replay on scrolling back. The quantity stepper gives a small
 horizontal shake when it hits its minimum or maximum. Only `transform` and `opacity` are animated. With
 `prefers-reduced-motion: reduce`, everything appears instantly and nothing shakes. Nothing loops, with one
 exception: loading skeletons pulse their opacity slowly so the wait reads as progress, and they hold still under

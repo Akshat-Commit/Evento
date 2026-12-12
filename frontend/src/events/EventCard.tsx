@@ -51,21 +51,18 @@ function CardPicture({ event }: { event: EventSummary }) {
 
 interface EventCardProps {
   event: EventSummary
-  /** Position in the grid, used to stagger the entrance animation. */
-  index?: number
   /** Opens booking for this event; the button is disabled when it is sold out or has started. */
   onBook?: (event: EventSummary) => void
 }
 
 /** One event on the dashboard (DESIGN.md, event-card). */
-export default function EventCard({ event, index = 0, onBook }: EventCardProps) {
+export default function EventCard({ event, onBook }: EventCardProps) {
   const titleId = useId()
   const unavailable = unavailableReason(event)
   return (
     <article
       aria-labelledby={titleId}
-      style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
-      className="animate-rise flex w-full flex-col overflow-hidden rounded-lg bg-pearl-white shadow-card"
+      className="flex w-full flex-col overflow-hidden rounded-lg bg-pearl-white shadow-card"
     >
       <CardPicture event={event} />
       <div className="flex flex-1 flex-col gap-md p-lg">

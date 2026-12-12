@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { listUpcomingEvents, searchEvents, type Category, type EventFilters, type EventSummary } from '../api/events'
 import { useAuth } from '../auth/useAuth'
+import Reveal from '../components/Reveal'
 import Button from '../components/Button'
 import BookingDialog from '../events/BookingDialog'
 import CategoryTiles from '../events/CategoryTiles'
@@ -168,9 +169,9 @@ export default function EventsPage() {
               {list.status === 'ready' && list.events.length > 0 && (
                 <ul aria-label="Events" className="grid gap-lg sm:grid-cols-2 lg:grid-cols-3">
                   {list.events.map((event, index) => (
-                    <li key={event.id} className="flex">
-                      <EventCard event={event} index={index} onBook={openBooking} />
-                    </li>
+                    <Reveal key={event.id} as="li" index={index} className="flex">
+                      <EventCard event={event} onBook={openBooking} />
+                    </Reveal>
                   ))}
                 </ul>
               )}

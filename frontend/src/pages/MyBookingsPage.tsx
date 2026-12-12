@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { BOOKING_CANCELLED, BOOKING_CONFIRMED, cancelBooking, listMyBookings, type MyBooking } from '../api/bookings'
 import { useAuth } from '../auth/useAuth'
 import Button from '../components/Button'
+import Reveal from '../components/Reveal'
 import { LoadingPlaceholder, SkeletonBlock } from '../components/Skeleton'
 import { buttonClass } from '../components/buttonClass'
 import { formatEventDate, formatEventTime, formatPrice } from '../events/format'
@@ -241,10 +242,10 @@ export default function MyBookingsPage() {
 
       {state.status === 'ready' && count > 0 && (
         <ul aria-label="Bookings" className="flex flex-col gap-md">
-          {state.bookings.map((booking) => (
-            <li key={booking.id}>
+          {state.bookings.map((booking, index) => (
+            <Reveal key={booking.id} as="li" index={index}>
               <BookingCard booking={booking} token={token} onCancelled={replace} />
-            </li>
+            </Reveal>
           ))}
         </ul>
       )}
