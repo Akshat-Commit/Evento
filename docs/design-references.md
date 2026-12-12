@@ -30,7 +30,7 @@ that fit Evento's own pixel-and-serif logo:
 | Idea | How Evento uses it |
 |---|---|
 | Faint outlined square grid, clustered at the edges and fading to the centre | The **pixel grid motif** on obsidian areas (DESIGN.md, Shapes), echoing the logo's pixel letters |
-| Small uppercase, letter-spaced mono labels | The **eyebrow** type style in Geist Mono, e.g. "UPCOMING · 12 EVENTS" |
+| Small uppercase, letter-spaced mono labels | The **eyebrow** type style in Geist Mono, e.g. "UPCOMING Â· 12 EVENTS" |
 | One big, centred, confident headline on black with a muted subtitle | The dashboard **hero band**, with Evento's own copy |
 | A solid light button next to a quiet outlined dark button | `button-on-dark` + `button-ghost-on-dark` |
 | Plain white nav text on black, generous spacing | Matches our existing obsidian header |

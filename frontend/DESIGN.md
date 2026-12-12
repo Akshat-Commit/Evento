@@ -260,7 +260,7 @@ It appears on the login screen and in the dashboard header, always with the acce
 - **Inter** for everything else: headline 24/600, title 18/600, body 16/400, label 14/500, caption 12/500 with
   slight tracking for chips and badges.
 - **Geist Mono eyebrow** (12px, 500, 0.14em tracking, UPPERCASE): short labels above headlines and in hero bands,
-  such as "UPCOMING · 12 EVENTS" or "YOUR TICKETS". Muted pearl on obsidian, muted ink on pearl.
+  such as "UPCOMING Â· 12 EVENTS" or "YOUR TICKETS". Muted pearl on obsidian, muted ink on pearl.
 - **Geist Mono** (numeric) for prices, dates, times, seat counts and booking ids, so numbers line up and feel
   ticket-like, matching the pixel letters of the logo.
 - Body text never goes below 16px on inputs, so phones do not zoom in when a field is focused.
@@ -307,6 +307,14 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
 
 ## Components
 
+- **Spotlight** (dashboard, replaces the plain hero band): the next 5 events take turns on obsidian with the pixel
+  grid. Left: a mono eyebrow with date and time, the event name as the one Space Grotesk display line, venue, then
+  price and seats. Right (768px and up): a **ticket stub** drawn in CSS (obsidian-raised card tilted -3deg, lustre
+  "Admit one", dashed tear line with notches, event code in Geist Mono); it is decorative and `aria-hidden`.
+  Round ghost arrows on each side (hidden on phones) and dots below; it never autoplays.
+- **Category tiles** ("Explore events"): one toggle tile per category, pearl-white with an 8x8 **pixel-art icon**
+  drawn in code. The chosen tile turns obsidian with a lustre icon and filters the event grid; pressing it again
+  shows everything.
 - **Hero band** (dashboard): a textured obsidian band under the header with the pixel grid motif, a mono eyebrow,
   one Space Grotesk display line and a muted one-line subtitle, all centred, with the search bar (F4) below it.
   Calls to action on obsidian come in a pair: `button-on-dark` (pearl, primary) next to `button-ghost-on-dark`

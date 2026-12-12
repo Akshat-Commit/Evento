@@ -1,20 +1,23 @@
 import { useEffect, useState } from 'react'
-import { listUpcomingEvents, type EventSummary } from '../api/events'
+import { listUpcomingEvents, type Category, type EventSummary } from '../api/events'
 import { useAuth } from '../auth/useAuth'
-import PixelGrid from '../components/PixelGrid'
+import CategoryTiles from '../events/CategoryTiles'
 import EventCard from '../events/EventCard'
+import EventSpotlight from '../events/EventSpotlight'
+import { formatCategory } from '../events/format'
 
 type LoadState =
   | { status: 'loading' }
   | { status: 'error'; message: string }
   | { status: 'ready'; events: EventSummary[] }
 
-/** The events dashboard: an obsidian hero band, then upcoming events as cards on pearl. */
+/** The events dashboard: an obsidian spotlight, category tiles, then upcoming events as cards on pearl. */
 export default function EventsPage() {
   const { session } = useAuth()
   const token = session?.token ?? ''
   const [state, setState] = useState<LoadState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
+  const [category, setCategory] = useState<Category | null>(null)
 
   // Fetch on arrival and again on each retry; a reply that arrives after leaving the page is ignored.
   useEffect(() => {
@@ -35,24 +38,15 @@ export default function EventsPage() {
     setAttempt((n) => n + 1)
   }
 
-  const count = state.status === 'ready' ? state.events.length : null
+  const events = state.status === 'ready' ? state.events : []
+  const shown = category ? events.filter((event) => event.category === category) : events
 
   return (
     <main>
-      <section className="bg-obsidian-texture relative overflow-hidden text-pearl">
-        <PixelGrid />
-        <div className="relative mx-auto flex max-w-[1200px] flex-col items-center gap-sm px-md py-xl text-center sm:px-lg sm:py-16">
-          <p className="font-eyebrow text-eyebrow uppercase tracking-[0.14em] text-pearl-muted">
-            {count === null ? 'Upcoming' : `Upcoming · ${count} ${count === 1 ? 'event' : 'events'}`}
-          </p>
-          <h1 className="font-display text-display leading-[1.1] tracking-[-0.02em]">Upcoming events</h1>
-          <p className="max-w-[32rem] text-body text-pearl-muted">
-            Concerts, conferences, matches and plays. Pick a date and book your seats.
-          </p>
-        </div>
-      </section>
+      <h1 className="sr-only">Upcoming events</h1>
+      <EventSpotlight events={events} />
 
-      <div className="mx-auto max-w-[1200px] px-md py-xl sm:px-lg">
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-xl px-md py-xl sm:px-lg">
         {state.status === 'loading' && (
           <p role="status" className="py-xl text-center text-body text-ink-muted">
             Loading events…
@@ -74,23 +68,48 @@ export default function EventsPage() {
           </div>
         )}
 
-        {state.status === 'ready' && state.events.length === 0 && (
+        {state.status === 'ready' && events.length === 0 && (
           <div className="mx-auto flex max-w-[28rem] flex-col items-center gap-xs py-xl text-center">
             <h2 className="text-title font-semibold text-primary">No upcoming events yet</h2>
             <p className="text-body text-ink-muted">New events appear here as soon as they are announced.</p>
           </div>
         )}
 
-        {state.status === 'ready' && state.events.length > 0 && (
+        {events.length > 0 && (
           <>
-            <h2 className="sr-only">Event list</h2>
-            <ul className="grid gap-lg sm:grid-cols-2 lg:grid-cols-3">
-              {state.events.map((event, index) => (
-                <li key={event.id} className="flex">
-                  <EventCard event={event} index={index} />
-                </li>
-              ))}
-            </ul>
+            <CategoryTiles selected={category} onSelect={setCategory} />
+
+            <section aria-labelledby="list-heading" className="flex flex-col gap-md">
+              <div className="flex items-baseline justify-between gap-sm">
+                <h2 id="list-heading" className="text-headline font-semibold text-primary">
+                  {category ? `${formatCategory(category)} events` : 'All upcoming events'}
+                </h2>
+                <p className="font-eyebrow text-eyebrow uppercase tracking-[0.14em] text-ink-muted">
+                  {`${shown.length} ${shown.length === 1 ? 'event' : 'events'}`}
+                </p>
+              </div>
+
+              {shown.length === 0 ? (
+                <div className="flex flex-col items-center gap-md rounded-lg bg-pearl-soft p-xl text-center">
+                  <p className="text-body text-ink-muted">{`No ${category} events coming up`}</p>
+                  <button
+                    type="button"
+                    onClick={() => setCategory(null)}
+                    className="h-11 rounded-md bg-primary px-5 text-label font-medium text-pearl transition-colors duration-[120ms] ease-out hover:bg-obsidian-hover"
+                  >
+                    Show all events
+                  </button>
+                </div>
+              ) : (
+                <ul aria-label="Events" className="grid gap-lg sm:grid-cols-2 lg:grid-cols-3">
+                  {shown.map((event, index) => (
+                    <li key={event.id} className="flex">
+                      <EventCard event={event} index={index} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
           </>
         )}
       </div>
