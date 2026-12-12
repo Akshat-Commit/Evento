@@ -307,13 +307,14 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
 
 ## Components
 
-- **Spotlight** (dashboard, replaces the plain hero band): the next 5 events take turns on obsidian with the pixel
-  grid. Its background starts lighter (`obsidian-line`) at the top, under the flat header, and settles to `primary` at the bottom,
-  so header and spotlight read as two surfaces. Left: a mono eyebrow with date and time, the event name as the one Space Grotesk display line, venue, then
-  price and seats. Right (768px and up): the event's **poster** (2:3, tilted -3deg, rounded, `card` shadow, alt
-  "Poster for <name>"). Without a poster, a **ticket stub** drawn in CSS stands in (obsidian-raised card, lustre
-  "Admit one", dashed tear line with notches, event code in Geist Mono); it is decorative and `aria-hidden`.
-  Round ghost arrows on each side (hidden on phones) and dots below; it never autoplays.
+- **Spotlight** (dashboard, replaces the plain hero band): a tall obsidian panel (about 38-40rem) where the next 5
+  events **that have a poster** take turns; events without one appear only as cards. Behind it, the current poster
+  blurred and faded, under a wash from `primary` on the left to translucent on the right, so the text stays readable
+  and each slide takes on its poster's colours. Left: a mono eyebrow with date and time, the event name as the one
+  Space Grotesk display line, venue, price and seats, then a pearl **Book tickets** button (reads "Sold out" and is
+  disabled at 0 seats). Right: the poster, upright, 2:3, rounded with the `card` shadow; on phones it sits above the
+  text. It **plays by itself** every 6 seconds, pauses while hovered or focused, starts paused for reduced motion, and
+  a Pause / Play button sits after the dots. Round ghost arrows on each side (hidden on phones).
 - **Category tiles** ("Explore events"): one toggle tile per category, pearl-white with an 8x8 **pixel-art icon**
   drawn in code. The chosen tile turns obsidian with a lustre icon and filters the event grid; pressing it again
   shows everything.

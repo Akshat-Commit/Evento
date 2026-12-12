@@ -1,99 +1,120 @@
-import { useState } from 'react'
+import { useEffect, useState, type FocusEvent } from 'react'
 import type { EventSummary } from '../api/events'
 import PixelGrid from '../components/PixelGrid'
-import { formatCategory, formatEventDate, formatEventTime, formatPrice, formatSeatsLeft } from './format'
+import { formatEventDate, formatEventTime, formatPrice, formatSeatsLeft } from './format'
 
-/** How many of the soonest events take turns in the spotlight. */
+/** How many of the soonest poster events take turns in the spotlight. */
 const FEATURED_COUNT = 5
+/** How long each slide stays before the next one, while the slideshow plays. */
+const SLIDE_MS = 6000
 
 const arrowClass =
-  'focus-on-dark grid size-11 shrink-0 place-items-center rounded-full border border-obsidian-line bg-obsidian-raised text-pearl transition-colors duration-[120ms] ease-out hover:bg-obsidian-hover'
+  'focus-on-dark grid size-11 shrink-0 place-items-center rounded-full border border-obsidian-line bg-obsidian-raised/80 text-pearl backdrop-blur transition-colors duration-[120ms] ease-out hover:bg-obsidian-hover'
 
-/** A ticket stub drawn in CSS: the spotlight's picture for an event without a poster. Decorative. */
-function TicketStub({ event }: { event: EventSummary }) {
-  return (
-    <div
-      aria-hidden="true"
-      className="ticket-notches hidden w-64 shrink-0 -rotate-3 flex-col rounded-lg border border-obsidian-line bg-obsidian-raised text-pearl shadow-card md:flex"
-    >
-      <div className="flex h-40 flex-col gap-sm overflow-hidden p-lg">
-        <span className="font-eyebrow text-eyebrow uppercase tracking-[0.14em] text-pearl-muted">
-          {formatCategory(event.category)}
-        </span>
-        <span className="font-display text-headline leading-tight text-lustre">Admit one</span>
-        <span className="line-clamp-2 text-label text-pearl">{event.name}</span>
-      </div>
-      {/* Tear line; the notches either side are cut out by the ticket-notches mask. */}
-      <div className="mx-3 border-t border-dashed border-obsidian-line" />
-      <div className="flex items-center justify-between p-lg font-numeric text-caption text-pearl-muted">
-        <span>№ {event.code}</span>
-        <span>{formatEventTime(event.date)}</span>
-      </div>
-    </div>
-  )
+const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+
+interface EventSpotlightProps {
+  events: EventSummary[]
+  /** Opens booking for an event; wired up by the booking slice. */
+  onBook?: (event: EventSummary) => void
 }
 
-/** The event's poster, tilted like the ticket stub it replaces; falls back to the stub without one. */
-function SpotlightPicture({ event }: { event: EventSummary }) {
-  if (!event.posterUrl) return <TicketStub event={event} />
-  return (
-    <img
-      src={event.posterUrl}
-      alt={`Poster for ${event.name}`}
-      width={1024}
-      height={1536}
-      decoding="async"
-      className="hidden aspect-[2/3] w-56 shrink-0 -rotate-3 rounded-lg border border-obsidian-line bg-obsidian-raised object-cover shadow-card md:block lg:w-64"
-    />
-  )
-}
-
-/** The obsidian spotlight at the top of the dashboard: the next few events, one at a time. */
-export default function EventSpotlight({ events }: { events: EventSummary[] }) {
-  const featured = events.slice(0, FEATURED_COUNT)
+/**
+ * The obsidian spotlight at the top of the dashboard: the soonest events that have a poster, one at a
+ * time, over a blurred copy of the poster. It plays by itself, pauses while hovered or focused, and
+ * starts paused for people who prefer reduced motion. A Pause button stops it for good.
+ */
+export default function EventSpotlight({ events, onBook }: EventSpotlightProps) {
+  const featured = events.filter((event) => event.posterUrl).slice(0, FEATURED_COUNT)
   const [index, setIndex] = useState(0)
+  const [playing, setPlaying] = useState(() => !prefersReducedMotion())
+  const [held, setHeld] = useState(false)
+  const many = featured.length > 1
+
+  // Next slide after SLIDE_MS. Depending on `index` restarts the wait after every manual move.
+  useEffect(() => {
+    if (!many || !playing || held) return
+    const timer = window.setTimeout(() => setIndex((i) => (i + 1) % featured.length), SLIDE_MS)
+    return () => window.clearTimeout(timer)
+  }, [many, playing, held, index, featured.length])
+
   if (featured.length === 0) return null
 
-  const current = featured[Math.min(index, featured.length - 1)]
-  const many = featured.length > 1
+  const shown = Math.min(index, featured.length - 1)
+  const current = featured[shown]
   const go = (next: number) => setIndex((next + featured.length) % featured.length)
+  const soldOut = current.seatsAvailable <= 0
+  const releaseOnBlur = (event: FocusEvent<HTMLElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setHeld(false)
+  }
 
   return (
     <section
       aria-label="Featured events"
       aria-roledescription="carousel"
-      className="bg-obsidian-rise relative overflow-hidden text-pearl"
+      onMouseEnter={() => setHeld(true)}
+      onMouseLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={releaseOnBlur}
+      className="relative isolate overflow-hidden bg-primary text-pearl"
     >
+      {/* The poster again, blurred, as the backdrop; then a wash so the text stays readable. */}
+      <img
+        key={`backdrop-${current.id}`}
+        src={current.posterUrl ?? undefined}
+        alt=""
+        aria-hidden="true"
+        className="animate-fade absolute inset-0 -z-10 size-full scale-110 object-cover opacity-45 blur-3xl"
+      />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-primary via-primary/85 to-primary/40" />
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-24 bg-gradient-to-t from-primary to-transparent" />
       <PixelGrid />
-      <div className="relative mx-auto flex max-w-[1200px] items-center gap-md px-md py-xl sm:px-lg sm:py-16">
+
+      <div className="relative mx-auto flex min-h-[38rem] max-w-[1200px] items-center gap-md px-md py-xl sm:px-lg md:min-h-[40rem] md:py-16">
         {many && (
-          <button type="button" aria-label="Previous event" onClick={() => go(index - 1)} className={`${arrowClass} hidden sm:grid`}>
+          <button type="button" aria-label="Previous event" onClick={() => go(shown - 1)} className={`${arrowClass} hidden sm:grid`}>
             <span aria-hidden="true">‹</span>
           </button>
         )}
 
         <div
           key={current.id}
-          aria-live="polite"
-          className="animate-rise flex flex-1 flex-col items-center justify-between gap-xl md:flex-row md:px-lg"
+          aria-live={playing && !held ? 'off' : 'polite'}
+          className="animate-rise flex flex-1 flex-col-reverse items-center justify-between gap-xl md:flex-row md:gap-2xl md:px-lg"
         >
-          <div className="flex flex-col items-center gap-sm text-center md:items-start md:text-left">
+          <div className="flex max-w-[40rem] flex-col items-center gap-md text-center md:items-start md:text-left">
             <p className="font-eyebrow text-eyebrow uppercase tracking-[0.14em] text-pearl-muted">
               {`${formatEventDate(current.date)} · ${formatEventTime(current.date)}`}
             </p>
             <h2 className="font-display text-display leading-[1.1] tracking-[-0.02em] text-pearl">{current.name}</h2>
-            <p className="text-body text-pearl-muted">{current.venue}</p>
+            <p className="text-title text-pearl-soft">{current.venue}</p>
             <p className="flex items-baseline gap-sm text-label text-pearl-muted">
               <span className="font-numeric text-numeric text-pearl">{formatPrice(current.ticketPrice)}</span>
               <span aria-hidden="true">·</span>
               <span>{formatSeatsLeft(current.seatsAvailable)}</span>
             </p>
+            <button
+              type="button"
+              disabled={soldOut}
+              onClick={() => onBook?.(current)}
+              className="focus-on-dark mt-sm h-12 rounded-lg bg-pearl px-xl text-body font-semibold text-primary shadow-card transition-colors duration-[120ms] ease-out hover:bg-pearl-soft disabled:cursor-not-allowed disabled:bg-obsidian-raised disabled:text-pearl-muted"
+            >
+              {soldOut ? 'Sold out' : 'Book tickets'}
+            </button>
           </div>
-          <SpotlightPicture event={current} />
+
+          <img
+            src={current.posterUrl ?? undefined}
+            alt={`Poster for ${current.name}`}
+            width={1024}
+            height={1536}
+            decoding="async"
+            className="aspect-[2/3] w-52 shrink-0 rounded-lg border border-obsidian-line bg-obsidian-raised object-cover shadow-card sm:w-64 md:w-80"
+          />
         </div>
 
         {many && (
-          <button type="button" aria-label="Next event" onClick={() => go(index + 1)} className={`${arrowClass} hidden sm:grid`}>
+          <button type="button" aria-label="Next event" onClick={() => go(shown + 1)} className={`${arrowClass} hidden sm:grid`}>
             <span aria-hidden="true">›</span>
           </button>
         )}
@@ -106,17 +127,34 @@ export default function EventSpotlight({ events }: { events: EventSummary[] }) {
               key={event.id}
               type="button"
               aria-label={`Show event ${i + 1} of ${featured.length}`}
-              aria-current={i === index ? 'true' : undefined}
+              aria-current={i === shown ? 'true' : undefined}
               onClick={() => setIndex(i)}
               className="focus-on-dark grid h-11 w-6 place-items-center"
             >
               <span
                 className={`block h-1.5 rounded-full transition-colors duration-[120ms] ease-out ${
-                  i === index ? 'w-6 bg-pearl' : 'w-1.5 bg-pearl-muted'
+                  i === shown ? 'w-6 bg-pearl' : 'w-1.5 bg-pearl-muted'
                 }`}
               />
             </button>
           ))}
+          <button
+            type="button"
+            aria-label={playing ? 'Pause slideshow' : 'Play slideshow'}
+            onClick={() => setPlaying((value) => !value)}
+            className="focus-on-dark ml-sm grid size-11 place-items-center rounded-full text-pearl-muted transition-colors duration-[120ms] ease-out hover:text-pearl"
+          >
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor" className="size-4">
+              {playing ? (
+                <>
+                  <rect x="4" y="3" width="3" height="10" rx="0.5" />
+                  <rect x="9" y="3" width="3" height="10" rx="0.5" />
+                </>
+              ) : (
+                <path d="M5 3.2v9.6a.5.5 0 0 0 .77.42l7.4-4.8a.5.5 0 0 0 0-.84l-7.4-4.8A.5.5 0 0 0 5 3.2Z" />
+              )}
+            </svg>
+          </button>
         </div>
       )}
     </section>

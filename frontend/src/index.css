@@ -5,6 +5,12 @@
 @theme {
   /* Event cards fade and rise into place one after another (DESIGN.md, motion: reveal-stagger). */
   --animate-rise: rise 320ms cubic-bezier(0.2, 0, 0, 1) both;
+  --animate-fade: fade 600ms ease-out both;
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
   @keyframes rise {
     from {
       opacity: 0;
@@ -43,27 +49,9 @@
 }
 
 /*
- * The spotlight: the same grain over obsidian that starts lighter (obsidian-line) at the top, where
- * it meets the flat header, and settles to full obsidian at the bottom, so the two bands read apart.
- */
-@utility bg-obsidian-rise {
-  background-color: var(--color-primary);
-  background-image:
-    var(--obsidian-grain),
-    linear-gradient(to bottom, var(--color-obsidian-line), var(--color-primary) 85%);
-}
-
-/*
  * Ticket stub notches: two real half-circle holes cut out of each side at the tear line
  * (160px down), so whatever is behind the stub shows through.
  */
-@utility ticket-notches {
-  --notch: radial-gradient(circle 10px at left 160px, #0000 97%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle 10px at right 160px, #0000 97%, #000) right / 51% 100% no-repeat;
-  mask: var(--notch);
-  -webkit-mask: var(--notch);
-}
-
 /* On obsidian surfaces the focus ring switches to lustre so it stays visible. */
 @utility focus-on-dark {
   &:focus-visible {

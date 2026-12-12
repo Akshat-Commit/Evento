@@ -86,10 +86,17 @@ describe('Event posters on the dashboard', () => {
     )
   })
 
-  it('keeps the ticket stub in the spotlight for an event without a poster', async () => {
+  it('features only events that have a poster; the others still appear as cards', async () => {
+    await openDashboard([techTalk, summerFest])
+
+    expect(within(spotlight()).getByRole('heading', { name: 'Summer Music Fest' })).toBeInTheDocument()
+    expect(within(spotlight()).queryByRole('heading', { name: 'Design Systems Day' })).not.toBeInTheDocument()
+    expect(screen.getByRole('article', { name: 'Design Systems Day' })).toBeInTheDocument()
+  })
+
+  it('shows no spotlight when no upcoming event has a poster', async () => {
     await openDashboard([techTalk])
 
-    expect(within(spotlight()).queryByRole('img')).not.toBeInTheDocument()
-    expect(within(spotlight()).getByRole('heading', { name: 'Design Systems Day' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Featured events' })).not.toBeInTheDocument()
   })
 })

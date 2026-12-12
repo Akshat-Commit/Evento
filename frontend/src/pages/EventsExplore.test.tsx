@@ -6,7 +6,7 @@ import { renderRoute, userSession } from '../test/renderRoute'
 
 vi.mock('../api/events')
 
-/** Builds an upcoming event; the API already returns events soonest first. */
+/** Builds an upcoming event with a poster (only poster events are featured); the API returns them soonest first. */
 function makeEvent(id: number, name: string, category: EventSummary['category'], day: number): EventSummary {
   return {
     id,
@@ -17,6 +17,7 @@ function makeEvent(id: number, name: string, category: EventSummary['category'],
     date: `2026-12-${String(day).padStart(2, '0')}T14:30:00.000Z`,
     ticketPrice: 1000 + id,
     seatsAvailable: 20,
+    posterUrl: `/posters/ev-${id}.webp`,
   }
 }
 

@@ -27,7 +27,7 @@ const derby = makeEvent(3, 'City Derby', 'sports')
 /** Opens the dashboard (optionally at a URL with search parameters) once its events have loaded. */
 const openDashboard = async (path = '/events') => {
   renderRoute(path, { session: userSession })
-  await screen.findByRole('region', { name: 'Featured events' })
+  await screen.findByRole('list', { name: 'Events' })
   return userEvent.setup()
 }
 const headerSearchBox = () => within(screen.getByRole('banner')).getByRole('searchbox', { name: 'Search events' })
