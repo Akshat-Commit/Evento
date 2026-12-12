@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import logoPearl from '../assets/evento-logo-pearl.webp'
+import AnimatedGridPattern from './AnimatedGridPattern'
 import PageTransition from './PageTransition'
 
 interface AuthLayoutProps {
@@ -15,7 +16,15 @@ interface AuthLayoutProps {
 export default function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <aside className="bg-obsidian-texture flex flex-col items-center justify-center gap-lg px-lg py-xl text-center">
+      <aside className="bg-obsidian-texture relative isolate flex flex-col items-center justify-center gap-lg overflow-hidden px-lg py-xl text-center">
+        {/* Grid cells light up in lustre behind the logo, fading out towards the panel's edges. */}
+        <AnimatedGridPattern
+          numSquares={30}
+          maxOpacity={0.25}
+          duration={3}
+          repeatDelay={1}
+          className="-z-10 inset-x-0 inset-y-[-30%] h-[160%] skew-y-12 [mask-image:radial-gradient(420px_circle_at_center,white,transparent)]"
+        />
         <h1>
           <img src={logoPearl} alt="Evento" width={1439} height={301} className="h-auto w-40 lg:w-80" />
         </h1>
