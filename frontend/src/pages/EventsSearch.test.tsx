@@ -30,7 +30,7 @@ const openDashboard = async (path = '/events') => {
   await screen.findByRole('list', { name: 'Events' })
   return userEvent.setup()
 }
-const headerSearchBox = () => within(screen.getByRole('banner')).getByRole('searchbox', { name: 'Search events' })
+const headerSearchBox = () => within(screen.getByRole('banner')).getByRole('combobox', { name: 'Search events' })
 const filtersForm = () => screen.getByRole('form', { name: 'Filter events' })
 const eventList = () => screen.findByRole('list', { name: 'Events' })
 
