@@ -144,4 +144,18 @@ describe('Booking tickets', () => {
 
     expect(bookTickets).not.toHaveBeenCalled()
   })
+
+  it('after booking, moves focus to Done and still closes with Escape, back to the Book button', async () => {
+    vi.mocked(bookTickets).mockResolvedValue({ id: 32, eventId: summerFest.id, tickets: 1, totalPrice: 1499, status: 'CONFIRMED' })
+    const user = await openDashboard([summerFest])
+
+    await user.click(bookButtonOn('Summer Music Fest'))
+    await user.click(within(dialog()).getByRole('button', { name: 'Confirm booking' }))
+    await within(dialog()).findByRole('status')
+
+    expect(within(dialog()).getByRole('button', { name: 'Done' })).toHaveFocus()
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await waitFor(() => expect(bookButtonOn('Summer Music Fest')).toHaveFocus())
+  })
 })
