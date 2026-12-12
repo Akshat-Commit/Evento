@@ -198,6 +198,12 @@ components:
     textColor: "{colors.primary}"
     rounded: "{rounded.lg}"
     padding: 24px
+  toast:
+    backgroundColor: "{colors.pearl-white}"
+    textColor: "{colors.primary}"
+    typography: "{typography.label}"
+    rounded: "{rounded.md}"
+    padding: 16px
   skeleton:
     backgroundColor: "{colors.pearl-soft}"
     rounded: "{rounded.sm}"
@@ -300,7 +306,8 @@ chips and status badges. Icons are 1.5px-stroke line icons at 16–20px.
 ## Motion & Micro-interaction
 
 Motion is short and purposeful. Hover and press feedback uses `state-change` (120ms). Dialogs and toasts enter with
-`surface-enter` and leave with `surface-exit`. Event and booking cards fade and rise 8px the first time they
+`surface-enter` and leave with `surface-exit`. A new page fades in and settles 4px upward with `surface-enter`; the
+old page leaves at once, and the header never moves. Event and booking cards fade and rise 8px the first time they
 scroll into view, one after another along each row of three, using `reveal-stagger` (60ms apart); they never
 replay on scrolling back. The quantity stepper gives a small
 horizontal shake when it hits its minimum or maximum. Only `transform` and `opacity` are animated. With
@@ -362,6 +369,11 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
 - **Forms** (`input`, `field-error`): a visible label above every field, a 2px obsidian focus ring on pearl
   (lustre on obsidian), and the error message under the field in danger red.
 - **Status badges** (`badge-confirmed`, `badge-cancelled`): a rounded pill with the word in it.
+- **Toasts** (`toast`): short confirmations after an action that leaves the user where they are ("Cancelled 2
+  tickets for …", "Created …", "Saved …", "Added 10 seats to …"). A pearl-white card with the card shadow, a small
+  success dot, the message and a quiet × to dismiss it. They stack at the bottom right (bottom, full width on phones),
+  newest last, at most three. Each one leaves by itself after 6 seconds, but waits while the pointer or keyboard focus
+  is on it. Screen readers hear the message once. Errors are not toasts: they stay next to what failed.
 - **Loading skeletons** (`skeleton`, `skeleton-on-dark`): while something loads, grey blocks in the shape of what is
   coming take its place, so the page does not jump when it arrives: event cards in the grid, booking cards on My
   Bookings, rows in the admin table, and the spotlight's text and poster on obsidian. The blocks are hidden from
@@ -369,7 +381,7 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
 - **My Bookings**: eyebrow "YOUR TICKETS · N BOOKINGS" and the page title, then one ticket-like pearl-white card per
   booking, newest first: eyebrow date and time, event name, venue; status badge, total and ticket count on the right;
   a dashed line, then "Booked <date>" and a secondary **Cancel booking** button only while cancelling is allowed.
-  Cancelling asks inline first ("Cancel 2 tickets for …?", Keep booking / Yes, cancel), then shows a success note.
+  Cancelling asks inline first ("Cancel 2 tickets for …?", Keep booking / Yes, cancel), then confirms in a toast.
   Empty state: "No bookings yet" with a primary **Browse events** link.
 - **Admin: Manage events** (admins only): eyebrow "ADMIN", the title and a primary **New event** button; then the
   upcoming events in a pearl-white table (code, event and venue, date and time, price, seats left), numbers in the

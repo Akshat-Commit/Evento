@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitForElementToBeRemoved, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cancelBooking, listMyBookings } from '../api/bookings'
@@ -100,6 +100,20 @@ describe('My Bookings', () => {
     expect(await within(card).findByText('Cancelled')).toBeInTheDocument()
     expect(within(card).queryByRole('button', { name: 'Cancel booking' })).not.toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('Cancelled 2 tickets for Demo Play. They are back on sale.')
+  })
+
+  it('confirms the cancel in a toast that can be dismissed', async () => {
+    vi.mocked(cancelBooking).mockResolvedValue({ ...demoPlay, status: 'CANCELLED' })
+    const user = await openMyBookings([demoPlay])
+    const card = await bookingCard('Demo Play')
+
+    await user.click(within(card).getByRole('button', { name: 'Cancel booking' }))
+    await user.click(within(card).getByRole('button', { name: 'Yes, cancel' }))
+    expect(await screen.findByRole('status')).toHaveTextContent('Cancelled 2 tickets for Demo Play.')
+
+    await user.click(screen.getByRole('button', { name: 'Dismiss' }))
+
+    await waitForElementToBeRemoved(() => screen.queryByRole('status'))
   })
 
   it('keeps keyboard focus in place: on Keep booking when asked, back on Cancel booking when kept', async () => {
