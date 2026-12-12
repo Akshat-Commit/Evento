@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { createApp } from '../src/app';
 import { PrismaBookingRepository } from '../src/bookings/booking.repository';
-import { registerAndLogin } from './helpers/auth';
+import { createUserAndLogin } from './helpers/auth';
 import { resetDatabase, testDb } from './helpers/db';
 import { createEvent } from './helpers/events';
 
@@ -24,7 +24,7 @@ describe('booking seats under simultaneous requests', () => {
   const loginUsers = async (count: number): Promise<string[]> => {
     const tokens: string[] = [];
     for (let i = 1; i <= count; i++) {
-      tokens.push(await registerAndLogin(app, `rush${i}@example.com`));
+      tokens.push(await createUserAndLogin(app, `rush${i}@example.com`));
     }
     return tokens;
   };

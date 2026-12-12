@@ -99,7 +99,7 @@ describe('POST /api/bookings/:id/cancel', () => {
     expect(await seatsLeft(started.id)).toBe(10);
   });
 
-  it.each([9999, 'abc'])('rejects cancelling booking %p, which does not exist, with 404', async (id) => {
+  it.each([9999, 'abc', '99999999999'])('rejects cancelling booking %p, which does not exist, with 404', async (id) => {
     const response = await cancel(id);
 
     expect(response.status).toBe(404);

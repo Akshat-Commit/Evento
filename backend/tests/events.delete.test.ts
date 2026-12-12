@@ -32,7 +32,7 @@ describe('DELETE /api/events/:id', () => {
     expect(await testDb.event.count()).toBe(0);
   });
 
-  it.each([9999, 'abc'])('rejects deleting event %p, which does not exist, with 404', async (id) => {
+  it.each([9999, 'abc', '99999999999'])('rejects deleting event %p, which does not exist, with 404', async (id) => {
     const response = await deleteAsAdmin(id);
 
     expect(response.status).toBe(404);
@@ -52,10 +52,14 @@ describe('DELETE /api/events/:id', () => {
   });
 
   describe('when the event has bookings', () => {
-    /** Puts a booking for the event straight into the database. */
+    let bookerCount = 0;
+
+    /** Puts a booking for the event, by a new user, straight into the database. */
     const addBooking = async (status: 'CONFIRMED' | 'CANCELLED') => {
-      await registerAndLogin(app, `${status.toLowerCase()}-${Date.now()}@example.com`);
-      const user = await testDb.user.findFirstOrThrow({ orderBy: { id: 'desc' } });
+      bookerCount += 1;
+      const user = await testDb.user.create({
+        data: { name: 'Booker', email: `booker${bookerCount}@example.com`, passwordHash: 'not-used' },
+      });
       return testDb.booking.create({
         data: { userId: user.id, eventId, tickets: 2, totalPrice: 200, status },
       });

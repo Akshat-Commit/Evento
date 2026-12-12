@@ -141,6 +141,13 @@ describe('POST /api/events', () => {
       expect(response.body.event).toMatchObject({ ticketPrice: 0, seatsAvailable: 0 });
     });
 
+    it('rejects a ticket price above 1,000,000 with 400', async () => {
+      const response = await createAsAdmin({ ...validEvent, ticketPrice: 1e308 });
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ error: 'Ticket price must be at most 1000000' });
+    });
+
     it('rejects more than 1,000,000 seats with 400 instead of crashing', async () => {
       const response = await createAsAdmin({ ...validEvent, seatsAvailable: 10_000_000_000 });
 

@@ -54,6 +54,16 @@ describe('POST /api/events/:id/add-seats', () => {
     expect(await seatsOf()).toBe(10);
   });
 
+  it('rejects adding seats that would push the total above 1,000,000, leaving seats unchanged', async () => {
+    const nearlyFullId = (await createEvent({ seatsAvailable: 999_999 })).id;
+
+    const response = await addSeatsAsAdmin(nearlyFullId, { seats: 2 });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ error: 'Seats available must be at most 1000000' });
+    expect(await seatsOf(nearlyFullId)).toBe(999_999);
+  });
+
   it.each([9999, 'abc'])('rejects adding seats to event %p, which does not exist, with 404', async (id) => {
     const response = await addSeatsAsAdmin(id, { seats: 5 });
 

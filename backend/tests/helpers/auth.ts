@@ -18,12 +18,21 @@ export async function registerAndLogin(
 }
 
 /** Puts an admin straight into the test database (admins cannot sign up), logs in and returns the token. */
-export async function createAdminAndLogin(
-  app: Express,
-  email = 'admin@example.com',
-): Promise<string> {
+export function createAdminAndLogin(app: Express, email = 'admin@example.com'): Promise<string> {
+  return insertUserAndLogin(app, email, 'ADMIN');
+}
+
+/**
+ * Puts a normal user straight into the test database with a cheap password hash, logs in
+ * and returns the token. Much faster than registering, for tests that need many users.
+ */
+export function createUserAndLogin(app: Express, email: string): Promise<string> {
+  return insertUserAndLogin(app, email, 'USER');
+}
+
+async function insertUserAndLogin(app: Express, email: string, role: string): Promise<string> {
   await testDb.user.create({
-    data: { name: 'Admin', email, passwordHash: await bcrypt.hash(PASSWORD, 4), role: 'ADMIN' },
+    data: { name: role === 'ADMIN' ? 'Admin' : 'Test User', email, passwordHash: await bcrypt.hash(PASSWORD, 4), role },
   });
   return login(app, email);
 }

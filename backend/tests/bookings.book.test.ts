@@ -86,6 +86,23 @@ describe('POST /api/events/:id/book', () => {
     expect(await testDb.booking.count()).toBe(0);
   });
 
+  it('lets a user book exactly the seats that are left, leaving 0', async () => {
+    const smallId = (await createEvent({ seatsAvailable: 5 })).id;
+
+    const response = await book(smallId, { tickets: 5 });
+
+    expect(response.status).toBe(201);
+    expect(await seatsLeft(smallId)).toBe(0);
+  });
+
+  it('rejects more than 1,000,000 tickets with 400 instead of crashing', async () => {
+    const response = await book(eventId, { tickets: 9_000_000_000_000_000 });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ error: 'Tickets must be at most 1000000' });
+    expect(await seatsLeft()).toBe(100);
+  });
+
   it('rejects booking an event that has already started, leaving seats unchanged', async () => {
     const startedId = (await createEvent({ date: hoursAgo(1), seatsAvailable: 50 })).id;
 
@@ -116,10 +133,11 @@ describe('POST /api/events/:id/book', () => {
     const booked = await book(eventId, { tickets: 2 });
     const adminToken = await createAdminAndLogin(app);
 
-    await request(app)
+    const priceChange = await request(app)
       .put(`/api/events/${eventId}`)
       .set('Authorization', `Bearer ${adminToken}`)
       .send({ ticketPrice: 999 });
+    expect(priceChange.status).toBe(200);
 
     const saved = await testDb.booking.findUniqueOrThrow({ where: { id: booked.body.booking.id } });
     expect(saved.totalPrice).toBe(500);

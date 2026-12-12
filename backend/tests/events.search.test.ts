@@ -81,6 +81,8 @@ describe('GET /api/events/search', () => {
     ['minPrice=abc', 'minPrice must be a number of 0 or more'],
     ['maxPrice=-5', 'maxPrice must be a number of 0 or more'],
     ['dateFrom=nope', 'dateFrom is not a valid date'],
+    ['dateTo=nope', 'dateTo is not a valid date'],
+    ['maxPrice=abc', 'maxPrice must be a number of 0 or more'],
     ['minPrice=600&maxPrice=100', 'minPrice cannot be more than maxPrice'],
     [`dateFrom=${dayFromNow(10)}&dateTo=${dayFromNow(5)}`, 'dateFrom cannot be after dateTo'],
   ])('rejects the invalid filter %p with 400', async (query, message) => {
