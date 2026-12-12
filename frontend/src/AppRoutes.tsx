@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router'
+import RequireAdmin from './auth/RequireAdmin'
 import RequireAuth from './auth/RequireAuth'
 import AppShell from './components/AppShell'
+import AdminEventsPage from './pages/AdminEventsPage'
 import EventsPage from './pages/EventsPage'
 import LoginPage from './pages/LoginPage'
 import MyBookingsPage from './pages/MyBookingsPage'
@@ -16,6 +18,9 @@ export default function AppRoutes() {
         <Route element={<AppShell />}>
           <Route path="/events" element={<EventsPage />} />
           <Route path="/bookings" element={<MyBookingsPage />} />
+          <Route element={<RequireAdmin />}>
+            <Route path="/admin" element={<AdminEventsPage />} />
+          </Route>
         </Route>
       </Route>
       {/* Unknown pages go to the dashboard, which sends logged-out visitors on to login. */}

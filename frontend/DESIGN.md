@@ -358,6 +358,11 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
   a dashed line, then "Booked <date>" and a secondary **Cancel booking** button only while cancelling is allowed.
   Cancelling asks inline first ("Cancel 2 tickets for …?", Keep booking / Yes, cancel), then shows a success note.
   Empty state: "No bookings yet" with a primary **Browse events** link.
+- **Admin: Manage events** (admins only): eyebrow "ADMIN", the title and a primary **New event** button; then the
+  upcoming events in a pearl-white table (code, event and venue, date and time, price, seats left), numbers in the
+  numeric style; on phones the table scrolls sideways inside its card. **New event** opens the event form in the same
+  dialog as booking: two columns from 640px (code and category, date and time, price and seats; name, venue and
+  poster full width), each problem under its field, the server's reason in a danger note, then Cancel and Create event.
 
 ## Do's and Don'ts
 

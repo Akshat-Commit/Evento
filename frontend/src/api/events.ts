@@ -42,3 +42,21 @@ export async function searchEvents(token: string, filters: EventFilters): Promis
   const { events } = await apiRequest<{ events: EventSummary[] }>(`/events/search?${params}`, { token })
   return events
 }
+
+/** What an admin sends to create an event (backend CreateEventInput); `date` is an ISO string. */
+export interface NewEvent {
+  code: string
+  name: string
+  venue: string
+  category: Category
+  date: string
+  ticketPrice: number
+  seatsAvailable: number
+  posterUrl?: string
+}
+
+/** Creates an event (POST /api/events, admin only). The server rejects a taken code with 409. */
+export async function createEvent(token: string, input: NewEvent): Promise<EventSummary> {
+  const { event } = await apiRequest<{ event: EventSummary }>('/events', { method: 'POST', body: input, token })
+  return event
+}
