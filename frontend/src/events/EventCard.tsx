@@ -2,6 +2,7 @@ import { useId } from 'react'
 import type { EventSummary } from '../api/events'
 import { formatCategory, formatEventDate, formatEventTime, formatPrice, formatSeatsLeft } from './format'
 import PixelIcon from './PixelIcon'
+import { unavailableReason } from './availability'
 
 /** Below this many seats the count is shown in amber as a gentle "almost gone" cue. */
 const FEW_SEATS = 10
@@ -49,13 +50,6 @@ interface EventCardProps {
   index?: number
   /** Opens booking for this event; the button is disabled when it is sold out or has started. */
   onBook?: (event: EventSummary) => void
-}
-
-/** Why an event cannot be booked any more, or null when it can. */
-function unavailableReason(event: EventSummary, now = Date.now()): 'Sold out' | 'Started' | null {
-  if (new Date(event.date).getTime() <= now) return 'Started'
-  if (event.seatsAvailable <= 0) return 'Sold out'
-  return null
 }
 
 /** One event on the dashboard (DESIGN.md, event-card). */

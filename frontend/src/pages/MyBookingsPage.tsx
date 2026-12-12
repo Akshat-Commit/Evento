@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState, type RefObject } from 'react'
 import { Link } from 'react-router'
 import { BOOKING_CANCELLED, BOOKING_CONFIRMED, cancelBooking, listMyBookings, type MyBooking } from '../api/bookings'
 import { useAuth } from '../auth/useAuth'
@@ -48,12 +48,34 @@ function BookingCard({ booking, token, onCancelled }: BookingCardProps) {
   const [error, setError] = useState<string | null>(null)
   const { event } = booking
 
+  // The buttons swap in and out as the user answers, so focus is moved on purpose after each step:
+  // to Keep booking when asked, back to Cancel booking when kept, to the card once it is cancelled.
+  const card = useRef<HTMLElement>(null)
+  const cancelButton = useRef<HTMLButtonElement>(null)
+  const keepButton = useRef<HTMLButtonElement>(null)
+  const focusNext = useRef<RefObject<HTMLElement | null> | null>(null)
+  useEffect(() => {
+    focusNext.current?.current?.focus()
+    focusNext.current = null
+  })
+
+  const ask = () => {
+    setConfirming(true)
+    focusNext.current = keepButton
+  }
+
+  const keep = () => {
+    setConfirming(false)
+    focusNext.current = cancelButton
+  }
+
   const cancel = async () => {
     setPending(true)
     setError(null)
     try {
       onCancelled(await cancelBooking(token, booking.id))
       setConfirming(false)
+      focusNext.current = card
     } catch (caught) {
       setError(messageOf(caught, 'Could not cancel this booking.'))
     } finally {
@@ -62,7 +84,7 @@ function BookingCard({ booking, token, onCancelled }: BookingCardProps) {
   }
 
   return (
-    <article aria-labelledby={titleId} className="flex flex-col gap-md rounded-lg bg-pearl-white p-lg shadow-card">
+    <article ref={card} tabIndex={-1} aria-labelledby={titleId} className="flex flex-col gap-md rounded-lg bg-pearl-white p-lg shadow-card">
       <div className="flex flex-col gap-md sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-xs">
           <p className="font-eyebrow text-eyebrow uppercase tracking-[0.14em] text-ink-muted">
@@ -83,7 +105,7 @@ function BookingCard({ booking, token, onCancelled }: BookingCardProps) {
       <div className="flex flex-wrap items-center justify-between gap-sm border-t border-dashed border-pearl-soft pt-md">
         <p className="text-caption text-ink-muted">{`Booked ${formatEventDate(booking.bookedAt)}`}</p>
         {canCancel(booking) && !confirming && (
-          <button type="button" onClick={() => setConfirming(true)} className={secondaryButtonClass}>
+          <button ref={cancelButton} type="button" onClick={ask} className={secondaryButtonClass}>
             Cancel booking
           </button>
         )}
@@ -93,7 +115,7 @@ function BookingCard({ booking, token, onCancelled }: BookingCardProps) {
         <div className="flex flex-col gap-sm rounded-md bg-pearl p-md sm:flex-row sm:items-center sm:justify-between">
           <p className="text-label font-medium text-primary">{`Cancel ${ticketsLabel(booking.tickets)} for ${event.name}?`}</p>
           <div className="flex gap-sm">
-            <button type="button" onClick={() => setConfirming(false)} disabled={pending} className={secondaryButtonClass}>
+            <button ref={keepButton} type="button" onClick={keep} disabled={pending} className={secondaryButtonClass}>
               Keep booking
             </button>
             <button type="button" onClick={cancel} disabled={pending} className={primaryButtonClass}>

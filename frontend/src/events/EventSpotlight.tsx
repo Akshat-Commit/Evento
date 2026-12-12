@@ -2,6 +2,7 @@ import { useEffect, useState, type FocusEvent } from 'react'
 import type { EventSummary } from '../api/events'
 import PixelGrid from '../components/PixelGrid'
 import { formatEventDate, formatEventTime, formatPrice, formatSeatsLeft } from './format'
+import { unavailableReason } from './availability'
 
 /** How many of the soonest poster events take turns in the spotlight. */
 const FEATURED_COUNT = 5
@@ -15,7 +16,7 @@ const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion:
 
 interface EventSpotlightProps {
   events: EventSummary[]
-  /** Opens booking for an event; wired up by the booking slice. */
+  /** Opens booking for an event; the button is disabled when it is sold out or has started. */
   onBook?: (event: EventSummary) => void
 }
 
@@ -43,7 +44,7 @@ export default function EventSpotlight({ events, onBook }: EventSpotlightProps) 
   const shown = Math.min(index, featured.length - 1)
   const current = featured[shown]
   const go = (next: number) => setIndex((next + featured.length) % featured.length)
-  const soldOut = current.seatsAvailable <= 0
+  const unavailable = unavailableReason(current)
   const releaseOnBlur = (event: FocusEvent<HTMLElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget)) setHeld(false)
   }
@@ -95,11 +96,11 @@ export default function EventSpotlight({ events, onBook }: EventSpotlightProps) 
             </p>
             <button
               type="button"
-              disabled={soldOut}
+              disabled={unavailable !== null}
               onClick={() => onBook?.(current)}
               className="focus-on-dark mt-sm h-12 rounded-lg bg-pearl px-xl text-body font-semibold text-primary shadow-card transition-colors duration-[120ms] ease-out hover:bg-pearl-soft disabled:cursor-not-allowed disabled:bg-obsidian-raised disabled:text-pearl-muted"
             >
-              {soldOut ? 'Sold out' : 'Book tickets'}
+              {unavailable ?? 'Book tickets'}
             </button>
           </div>
 

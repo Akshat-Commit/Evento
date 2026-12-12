@@ -36,6 +36,19 @@ export default function AdminEventsPage() {
   const [notice, setNotice] = useState<string | null>(null)
   /** The button that opened the dialog, to give focus back when it closes. */
   const opener = useRef<HTMLElement | null>(null)
+  /** Each row's Add seats button, so focus can return to it when the inline form closes. */
+  const addSeatsButtons = useRef(new Map<number, HTMLButtonElement>())
+  const refocusAddSeats = useRef<number | null>(null)
+  useEffect(() => {
+    if (refocusAddSeats.current === null) return
+    addSeatsButtons.current.get(refocusAddSeats.current)?.focus()
+    refocusAddSeats.current = null
+  })
+
+  const closeSeatsAdder = (eventId: number) => {
+    setAddingTo(null)
+    refocusAddSeats.current = eventId
+  }
 
   useEffect(() => {
     let current = true
@@ -86,7 +99,7 @@ export default function AdminEventsPage() {
   }
 
   const seatsAdded = (event: EventSummary, seats: number) => {
-    setAddingTo(null)
+    closeSeatsAdder(event.id)
     replace(event)
     setNotice(`Added ${seats} ${seats === 1 ? 'seat' : 'seats'} to ${event.name}.`)
   }
@@ -156,7 +169,7 @@ export default function AdminEventsPage() {
                   <td className="font-numeric px-lg py-md text-right text-label text-primary">{event.seatsAvailable}</td>
                   <td className="px-lg py-sm">
                     {addingTo === event.id ? (
-                      <SeatsAdder event={event} token={token} onAdded={seatsAdded} onCancel={() => setAddingTo(null)} />
+                      <SeatsAdder event={event} token={token} onAdded={seatsAdded} onCancel={() => closeSeatsAdder(event.id)} />
                     ) : (
                       <div className="flex justify-end gap-xs">
                         <button
@@ -168,6 +181,10 @@ export default function AdminEventsPage() {
                           Edit
                         </button>
                         <button
+                          ref={(button) => {
+                            if (button) addSeatsButtons.current.set(event.id, button)
+                            else addSeatsButtons.current.delete(event.id)
+                          }}
                           type="button"
                           aria-label={`Add seats to ${event.name}`}
                           onClick={() => setAddingTo(event.id)}
