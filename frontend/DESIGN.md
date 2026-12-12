@@ -353,6 +353,11 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
 - **Forms** (`input`, `field-error`): a visible label above every field, a 2px obsidian focus ring on pearl
   (lustre on obsidian), and the error message under the field in danger red.
 - **Status badges** (`badge-confirmed`, `badge-cancelled`): a rounded pill with the word in it.
+- **My Bookings**: eyebrow "YOUR TICKETS · N BOOKINGS" and the page title, then one ticket-like pearl-white card per
+  booking, newest first: eyebrow date and time, event name, venue; status badge, total and ticket count on the right;
+  a dashed line, then "Booked <date>" and a secondary **Cancel booking** button only while cancelling is allowed.
+  Cancelling asks inline first ("Cancel 2 tickets for …?", Keep booking / Yes, cancel), then shows a success note.
+  Empty state: "No bookings yet" with a primary **Browse events** link.
 
 ## Do's and Don'ts
 
