@@ -52,6 +52,12 @@ typography:
     fontWeight: 500
     lineHeight: 1.4
     letterSpacing: 0.04em
+  eyebrow:
+    fontFamily: Geist Mono
+    fontSize: 12px
+    fontWeight: 500
+    lineHeight: 1.4
+    letterSpacing: 0.14em
   numeric:
     fontFamily: Geist Mono
     fontSize: 14px
@@ -192,6 +198,19 @@ components:
     textColor: "{colors.primary}"
     rounded: "{rounded.lg}"
     padding: 24px
+  eyebrow-on-dark:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.pearl-muted}"
+    typography: "{typography.eyebrow}"
+  button-ghost-on-dark:
+    backgroundColor: "{colors.obsidian-raised}"
+    textColor: "{colors.pearl}"
+    typography: "{typography.label}"
+    rounded: "{rounded.md}"
+    height: 44px
+  pixel-grid-line:
+    backgroundColor: "{colors.obsidian-line}"
+    width: 1px
   hero-title-dark:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.pearl}"
@@ -240,6 +259,8 @@ It appears on the login screen and in the dashboard header, always with the acce
   logo. Geometric and calm, so it sits next to the pixel-and-serif logo without competing with it.
 - **Inter** for everything else: headline 24/600, title 18/600, body 16/400, label 14/500, caption 12/500 with
   slight tracking for chips and badges.
+- **Geist Mono eyebrow** (12px, 500, 0.14em tracking, UPPERCASE): short labels above headlines and in hero bands,
+  such as "UPCOMING · 12 EVENTS" or "YOUR TICKETS". Muted pearl on obsidian, muted ink on pearl.
 - **Geist Mono** (numeric) for prices, dates, times, seat counts and booking ids, so numbers line up and feel
   ticket-like, matching the pixel letters of the logo.
 - Body text never goes below 16px on inputs, so phones do not zoom in when a field is focused.
@@ -262,6 +283,11 @@ Dialogs sit on an obsidian scrim at 60% opacity with a light backdrop blur.
 
 ## Shapes
 
+**Pixel grid motif.** Large obsidian areas (the login panel, the dashboard hero band) carry a faint grid of
+64px squares drawn with 1px `obsidian-line` strokes. Only some cells are drawn, in stepped clusters that hug the
+edges and corners, echoing the pixel letters of the logo; the grid fades to transparent towards the centre so
+it never sits behind text or controls. It is decoration only: `aria-hidden`, no motion, and dropped below 640px.
+
 Corners are 6px for small controls, 10px for buttons and inputs, 16px for cards and dialogs, and fully round for
 chips and status badges. Icons are 1.5px-stroke line icons at 16â€“20px.
 
@@ -281,6 +307,10 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
 
 ## Components
 
+- **Hero band** (dashboard): a textured obsidian band under the header with the pixel grid motif, a mono eyebrow,
+  one Space Grotesk display line and a muted one-line subtitle, all centred, with the search bar (F4) below it.
+  Calls to action on obsidian come in a pair: `button-on-dark` (pearl, primary) next to `button-ghost-on-dark`
+  (obsidian raised with a 1px `obsidian-line` border, secondary).
 - **Header** (`header`): obsidian bar, pearl logo left, muted pearl nav links that turn pearl on hover, the user's
   name and Log out on the right. The Admin link only appears for admins.
 - **Event card** (`card-event`): pearl-white card; category chip and title on top; date, time and venue as icon

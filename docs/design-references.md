@@ -20,3 +20,20 @@ and style them only with the tokens in `frontend/DESIGN.md`. We do not paste cod
 - Motion is short (about 150â€“300 ms) and never blocks a click.
 - Sold out, started, confirmed and cancelled are always shown in **text**, never by colour alone.
 - Every component gets checked with the 21st `check` tool (accessibility, tokens, motion) before it is committed.
+
+## Page-level reference (shared by the user, 2026-12-12)
+
+A dark product landing page (Dovetail's homepage, seen on Mobbin) was shared as a **mood reference only**.
+Nothing is copied: no text, imagery, logos, layout or brand assets. What we take is a handful of general ideas
+that fit Evento's own pixel-and-serif logo:
+
+| Idea | How Evento uses it |
+|---|---|
+| Faint outlined square grid, clustered at the edges and fading to the centre | The **pixel grid motif** on obsidian areas (DESIGN.md, Shapes), echoing the logo's pixel letters |
+| Small uppercase, letter-spaced mono labels | The **eyebrow** type style in Geist Mono, e.g. "UPCOMING · 12 EVENTS" |
+| One big, centred, confident headline on black with a muted subtitle | The dashboard **hero band**, with Evento's own copy |
+| A solid light button next to a quiet outlined dark button | `button-on-dark` + `button-ghost-on-dark` |
+| Plain white nav text on black, generous spacing | Matches our existing obsidian header |
+
+Deliberately **not** taken: mixed pixel-serif words in headlines (our logo already does that), 3D objects,
+star-rating rows and customer logo strips (not relevant to a ticket booking app).
