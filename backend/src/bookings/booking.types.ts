@@ -1,6 +1,3 @@
-export const BOOKING_CONFIRMED = 'CONFIRMED';
-export const BOOKING_CANCELLED = 'CANCELLED';
-
 /** A booking as returned to clients, with the basic details of its event. */
 export interface BookingRecord {
   id: number;

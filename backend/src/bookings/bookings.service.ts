@@ -1,9 +1,9 @@
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../errors/app.errors';
 import { EventRepository } from '../events/event.repository';
-import { EVENT_NOT_FOUND } from '../events/events.service';
 import { Clock } from '../shared/clock';
+import { BOOKING_CANCELLED, EVENT_NOT_FOUND } from '../shared/domain';
 import { ALREADY_CANCELLED, BookingRepository } from './booking.repository';
-import { BOOKING_CANCELLED, BookingRecord } from './booking.types';
+import { BookingRecord } from './booking.types';
 
 export const EVENT_STARTED = 'Event has already started';
 export const BOOKING_NOT_FOUND = 'Booking not found';
@@ -34,14 +34,15 @@ export class BookingsService {
       userId,
       eventId,
       tickets,
-      totalPrice: toCents(event.ticketPrice * tickets),
+      totalPrice: roundToCents(event.ticketPrice * tickets),
     });
   }
 
   /**
    * Rules from the brief: only the owner may cancel (admins too, decision D8),
    * only once, and only before the event starts. The seats go back to the event.
-   * Ownership is checked first, so strangers learn nothing about the booking.
+   * Ownership is checked before status and start time, so a stranger only learns that the
+   * booking exists (403 rather than 404, as the spec asks), never its status or event.
    */
   async cancel(userId: number, bookingId: number): Promise<BookingRecord> {
     const booking = await this.bookings.findById(bookingId);
@@ -68,6 +69,6 @@ export class BookingsService {
 }
 
 /** Rounds money to whole cents, so 19.99 x 3 is 59.97 rather than 59.96999999999999. */
-function toCents(amount: number): number {
+function roundToCents(amount: number): number {
   return Math.round(amount * 100) / 100;
 }

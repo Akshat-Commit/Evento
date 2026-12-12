@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import { ConflictError, ValidationError } from '../errors/app.errors';
-import { BOOKING_CANCELLED, BOOKING_CONFIRMED, BookingRecord, NewBooking } from './booking.types';
+import { BOOKING_CANCELLED, BOOKING_CONFIRMED } from '../shared/domain';
+import { BookingRecord, NewBooking } from './booking.types';
 
 export const NOT_ENOUGH_SEATS = 'Not enough seats available';
 export const ALREADY_CANCELLED = 'Booking is already cancelled';
@@ -57,7 +58,8 @@ export class PrismaBookingRepository implements BookingRepository {
   findByUser(userId: number): Promise<BookingRecord[]> {
     return this.db.booking.findMany({
       where: { userId },
-      orderBy: { bookedAt: 'desc' },
+      // id breaks ties, so bookings made in the same moment keep a fixed order.
+      orderBy: [{ bookedAt: 'desc' }, { id: 'desc' }],
       select: BOOKING_FIELDS,
     });
   }

@@ -1,9 +1,8 @@
 import { ConflictError, NotFoundError } from '../errors/app.errors';
 import { Clock } from '../shared/clock';
+import { EVENT_NOT_FOUND } from '../shared/domain';
 import { EVENT_CODE_TAKEN, EventRepository } from './event.repository';
 import { CreateEventInput, EventRecord, EventSearchFilters, UpdateEventInput } from './event.types';
-
-export const EVENT_NOT_FOUND = 'Event not found';
 
 /** Business rules for events. Knows nothing about HTTP or Prisma. */
 export class EventsService {

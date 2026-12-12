@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { requireIdParam } from '../shared/validation';
-import { EVENT_NOT_FOUND, EventsService } from './events.service';
+import { EVENT_NOT_FOUND } from '../shared/domain';
+import { EventsService } from './events.service';
 import { validateSearchQuery } from './events.search.validation';
 import {
   validateCreateEventInput,

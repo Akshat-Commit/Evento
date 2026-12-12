@@ -1,7 +1,7 @@
 import { Prisma, PrismaClient } from '@prisma/client';
-import { BOOKING_CONFIRMED } from '../bookings/booking.types';
 import { isUniqueConstraintError } from '../db/prisma.errors';
 import { ConflictError, ValidationError } from '../errors/app.errors';
+import { BOOKING_CONFIRMED } from '../shared/domain';
 import { MAX_SEATS } from '../shared/limits';
 import { CreateEventInput, EventRecord, EventSearchFilters, UpdateEventInput } from './event.types';
 
