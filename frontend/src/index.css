@@ -2,8 +2,16 @@
 /* Design tokens generated from DESIGN.md by `npm run design:sync`. Do not edit theme.css by hand. */
 @import "./theme.css";
 
-/* Card and dialog shadow from DESIGN.md, Elevation & Depth (not a token type in the format). */
 @theme {
+  /* Event cards fade and rise into place one after another (DESIGN.md, motion: reveal-stagger). */
+  --animate-rise: rise 320ms cubic-bezier(0.2, 0, 0, 1) both;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  /* Card and dialog shadow from DESIGN.md, Elevation & Depth (not a token type in the format). */
   --shadow-card: 0 1px 2px rgb(11 11 12 / 0.06), 0 8px 24px rgb(11 11 12 / 0.06);
 }
 
