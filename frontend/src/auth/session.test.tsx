@@ -7,6 +7,8 @@ import { adminSession, renderRoute, userSession } from '../test/renderRoute'
 import { loadSession } from './session'
 
 vi.mock('../api/auth')
+// These tests land on the dashboard; a plain (never reset) fake keeps its event list empty.
+vi.mock('../api/events', () => ({ listUpcomingEvents: () => Promise.resolve([]) }))
 
 describe('session and navigation shell', () => {
   afterEach(() => {

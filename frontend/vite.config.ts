@@ -15,5 +15,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    // Dates in tests are shown in UTC, so expected text is the same on every machine.
+    env: { TZ: 'UTC' },
   },
 })

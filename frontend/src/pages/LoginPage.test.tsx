@@ -6,6 +6,8 @@ import { ApiError } from '../api/client'
 import { renderRoute } from '../test/renderRoute'
 
 vi.mock('../api/auth')
+// These tests land on the dashboard; a plain (never reset) fake keeps its event list empty.
+vi.mock('../api/events', () => ({ listUpcomingEvents: () => Promise.resolve([]) }))
 
 describe('Login page', () => {
   afterEach(() => {
