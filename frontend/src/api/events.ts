@@ -19,3 +19,24 @@ export async function listUpcomingEvents(token: string): Promise<EventSummary[]>
   const { events } = await apiRequest<{ events: EventSummary[] }>('/events', { token })
   return events
 }
+
+/** Optional search filters (GET /api/events/search). Dates are plain days, YYYY-MM-DD. */
+export interface EventFilters {
+  name?: string
+  venue?: string
+  category?: Category
+  dateFrom?: string
+  dateTo?: string
+  minPrice?: number
+  maxPrice?: number
+}
+
+/** Upcoming events matching every given filter, soonest first. Empty filters are left out of the URL. */
+export async function searchEvents(token: string, filters: EventFilters): Promise<EventSummary[]> {
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== undefined && value !== '') params.set(key, String(value))
+  }
+  const { events } = await apiRequest<{ events: EventSummary[] }>(`/events/search?${params}`, { token })
+  return events
+}

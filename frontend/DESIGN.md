@@ -316,6 +316,11 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
 - **Category tiles** ("Explore events"): one toggle tile per category, pearl-white with an 8x8 **pixel-art icon**
   drawn in code. The chosen tile turns obsidian with a lustre icon and filters the event grid; pressing it again
   shows everything.
+- **Search bar** ("Find events", `role="search"`): a pearl-white card under the category tiles. A search box with a
+  muted magnifier icon, a ghost **Filters** button (chevron flips when open) and the primary **Search** button; it
+  searches on submit, not on every keystroke. Filters opens a panel of Venue, From/To date and Min/Max price, with
+  Clear filters. Impossible ranges are stopped in the form with a danger message. While any filter is on, the list
+  heading reads "Search results" and an empty result offers Clear filters.
 - **Hero band** (dashboard): a textured obsidian band under the header with the pixel grid motif, a mono eyebrow,
   one Space Grotesk display line and a muted one-line subtitle, all centred, with the search bar (F4) below it.
   Calls to action on obsidian come in a pair: `button-on-dark` (pearl, primary) next to `button-ghost-on-dark`
