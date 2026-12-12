@@ -1,0 +1,95 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { listUpcomingEvents, type EventSummary } from '../api/events'
+import { renderRoute, userSession } from '../test/renderRoute'
+
+vi.mock('../api/events')
+
+const summerFest: EventSummary = {
+  id: 1,
+  code: 'FEST-2027',
+  name: 'Summer Music Fest',
+  venue: 'Indore, MP',
+  category: 'concert',
+  date: '2027-05-24T10:30:00.000Z',
+  ticketPrice: 1499,
+  seatsAvailable: 500,
+  posterUrl: '/posters/summer-music-fest.webp',
+}
+
+const rockNight: EventSummary = {
+  id: 2,
+  code: 'ROCK-2027',
+  name: 'The Indie Rock Night',
+  venue: 'Phoenix Arena, Indore',
+  category: 'concert',
+  date: '2027-05-27T13:30:00.000Z',
+  ticketPrice: 999,
+  seatsAvailable: 300,
+  posterUrl: '/posters/indie-rock-night.webp',
+}
+
+const techTalk: EventSummary = {
+  id: 3,
+  code: 'TALK-2027',
+  name: 'Design Systems Day',
+  venue: 'Expo Hall',
+  category: 'conference',
+  date: '2027-06-02T04:30:00.000Z',
+  ticketPrice: 500,
+  seatsAvailable: 80,
+  posterUrl: null,
+}
+
+describe('Event posters on the dashboard', () => {
+  afterEach(() => {
+    vi.resetAllMocks()
+  })
+
+  const openDashboard = async (events: EventSummary[]) => {
+    vi.mocked(listUpcomingEvents).mockResolvedValue(events)
+    renderRoute('/events', { session: userSession })
+    return screen.findByRole('list', { name: 'Events' })
+  }
+  const spotlight = () => screen.getByRole('region', { name: 'Featured events' })
+
+  it("shows each event card's poster, described for screen readers", async () => {
+    await openDashboard([summerFest, rockNight])
+
+    const card = screen.getByRole('article', { name: 'Summer Music Fest' })
+    const poster = within(card).getByRole('img', { name: 'Poster for Summer Music Fest' })
+    expect(poster).toHaveAttribute('src', '/posters/summer-music-fest.webp')
+  })
+
+  it('gives an event without a poster a decorative stand-in instead of a broken image', async () => {
+    await openDashboard([techTalk])
+
+    const card = screen.getByRole('article', { name: 'Design Systems Day' })
+    expect(within(card).queryByRole('img')).not.toBeInTheDocument()
+  })
+
+  it('shows the featured event poster in the spotlight, and the next one when moving on', async () => {
+    const user = userEvent.setup()
+    await openDashboard([summerFest, rockNight])
+
+    expect(within(spotlight()).getByRole('img', { name: 'Poster for Summer Music Fest' })).toHaveAttribute(
+      'src',
+      '/posters/summer-music-fest.webp',
+    )
+
+    await user.click(within(spotlight()).getByRole('button', { name: 'Next event' }))
+
+    expect(within(spotlight()).getByRole('img', { name: 'Poster for The Indie Rock Night' })).toHaveAttribute(
+      'src',
+      '/posters/indie-rock-night.webp',
+    )
+  })
+
+  it('keeps the ticket stub in the spotlight for an event without a poster', async () => {
+    await openDashboard([techTalk])
+
+    expect(within(spotlight()).queryByRole('img')).not.toBeInTheDocument()
+    expect(within(spotlight()).getByRole('heading', { name: 'Design Systems Day' })).toBeInTheDocument()
+  })
+})
