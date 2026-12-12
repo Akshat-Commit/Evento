@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react'
-import type { Category, NewEvent } from '../api/events'
+import type { Category, EventChanges, EventSummary, NewEvent } from '../api/events'
 import Modal from '../components/Modal'
 import { formatCategory } from '../events/format'
 
@@ -45,7 +45,7 @@ const EMPTY: Fields = {
  * Checks the form the way the server will, so obvious mistakes are pointed out before sending.
  * The server stays the authority (e.g. on taken codes).
  */
-function check(fields: Fields): FieldErrors {
+function check(fields: Fields, withSeats: boolean): FieldErrors {
   const errors: FieldErrors = {}
   const required: [keyof Fields, string][] = [
     ['code', 'Code'],
@@ -64,7 +64,9 @@ function check(fields: Fields): FieldErrors {
   else if (!Number.isFinite(price) || price < 0) errors.ticketPrice = 'Ticket price must be 0 or more'
 
   const seats = Number(fields.seatsAvailable)
-  if (fields.seatsAvailable.trim() === '') errors.seatsAvailable = 'Seats is required'
+  if (!withSeats) {
+    // Editing: seats change through Add seats instead.
+  } else if (fields.seatsAvailable.trim() === '') errors.seatsAvailable = 'Seats is required'
   else if (!Number.isInteger(seats) || seats < 0) errors.seatsAvailable = 'Seats must be a whole number of 0 or more'
 
   const poster = fields.posterUrl.trim()
@@ -89,20 +91,62 @@ function toNewEvent(fields: Fields): NewEvent {
   return input
 }
 
+/** "2027-04-01" and "18:00" for an ISO instant, in the admin's own time zone (what date and time inputs take). */
+function toLocalParts(iso: string): { date: string; time: string } {
+  const at = new Date(iso)
+  const two = (n: number) => String(n).padStart(2, '0')
+  return {
+    date: `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())}`,
+    time: `${two(at.getHours())}:${two(at.getMinutes())}`,
+  }
+}
+
+/** The form filled in with an existing event (seats are not edited here). */
+function fieldsOf(event: EventSummary): Fields {
+  return {
+    code: event.code,
+    name: event.name,
+    venue: event.venue,
+    category: event.category,
+    ...toLocalParts(event.date),
+    ticketPrice: String(event.ticketPrice),
+    seatsAvailable: '',
+    posterUrl: event.posterUrl ?? '',
+  }
+}
+
+/** Only what differs from the saved event; an emptied poster becomes null, which removes it. */
+function changesFrom(event: EventSummary, fields: Fields): EventChanges {
+  const { seatsAvailable: _seats, posterUrl, ...edited } = toNewEvent({ ...fields, seatsAvailable: '0' })
+  const changes: EventChanges = {}
+  for (const key of Object.keys(edited) as (keyof typeof edited)[]) {
+    const same = key === 'date' ? Date.parse(edited.date) === Date.parse(event.date) : edited[key] === event[key]
+    if (!same) Object.assign(changes, { [key]: edited[key] })
+  }
+  const poster = posterUrl ?? null
+  if (poster !== (event.posterUrl ?? null)) changes.posterUrl = poster
+  return changes
+}
+
 const inputClass =
   'h-11 w-full rounded-md border border-pearl-soft bg-pearl-white px-3.5 text-body text-primary transition-colors duration-[120ms] ease-out hover:border-ink-muted/40 aria-[invalid=true]:border-danger'
 
-interface EventFormDialogProps {
-  title: string
-  submitLabel: string
-  /** Saves the event; throws (e.g. an ApiError) when the server refuses, and the form shows why. */
-  onSubmit: (input: NewEvent) => Promise<void>
-  onClose: () => void
-}
+/**
+ * Creating: an empty form, and onSubmit gets the whole new event.
+ * Editing: the form starts as the event, has no seats field, and onSubmit gets only what changed.
+ * Either onSubmit throws (e.g. an ApiError) when the server refuses, and the form shows why.
+ */
+type EventFormDialogProps = { onClose: () => void } & (
+  | { mode: 'create'; onSubmit: (input: NewEvent) => Promise<void> }
+  | { mode: 'edit'; event: EventSummary; onSubmit: (changes: EventChanges) => Promise<void> }
+)
 
 /** The admin's event form in a dialog (DESIGN.md, Admin). */
-export default function EventFormDialog({ title, submitLabel, onSubmit, onClose }: EventFormDialogProps) {
-  const [fields, setFields] = useState<Fields>(EMPTY)
+export default function EventFormDialog(props: EventFormDialogProps) {
+  const { onClose } = props
+  const editing = props.mode === 'edit' ? props.event : null
+  const title = editing ? `Edit ${editing.name}` : 'New event'
+  const [fields, setFields] = useState<Fields>(() => (editing ? fieldsOf(editing) : EMPTY))
   const [errors, setErrors] = useState<FieldErrors>({})
   const [serverError, setServerError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
@@ -110,13 +154,27 @@ export default function EventFormDialog({ title, submitLabel, onSubmit, onClose 
 
   const submit = async (formEvent: FormEvent) => {
     formEvent.preventDefault()
-    const found = check(fields)
+    const found = check(fields, !editing)
     setErrors(found)
     setServerError(null)
     if (Object.keys(found).length > 0) return
+
+    let save: () => Promise<void>
+    if (props.mode === 'edit') {
+      const changes = changesFrom(props.event, fields)
+      if (Object.keys(changes).length === 0) {
+        onClose()
+        return
+      }
+      save = () => props.onSubmit(changes)
+    } else {
+      const input = toNewEvent(fields)
+      save = () => props.onSubmit(input)
+    }
+
     setPending(true)
     try {
-      await onSubmit(toNewEvent(fields))
+      await save()
     } catch (caught) {
       setServerError(caught instanceof Error ? caught.message : 'Could not save the event.')
       setPending(false)
@@ -174,7 +232,8 @@ export default function EventFormDialog({ title, submitLabel, onSubmit, onClose 
           {field('date', 'Date', text('date', 'date'))}
           {field('time', 'Time', text('time', 'time'))}
           {field('ticketPrice', 'Ticket price (₹)', text('ticketPrice', 'number', { min: 0, step: 'any', inputMode: 'decimal' }))}
-          {field('seatsAvailable', 'Seats', text('seatsAvailable', 'number', { min: 0, step: 1, inputMode: 'numeric' }))}
+          {!editing &&
+            field('seatsAvailable', 'Seats', text('seatsAvailable', 'number', { min: 0, step: 1, inputMode: 'numeric' }))}
           {field('posterUrl', 'Poster URL (optional)', text('posterUrl', 'text', { placeholder: '/posters/my-event.webp' }), true)}
         </div>
 
@@ -197,7 +256,7 @@ export default function EventFormDialog({ title, submitLabel, onSubmit, onClose 
             disabled={pending}
             className="h-11 rounded-md bg-primary px-5 text-label font-medium text-pearl transition-colors duration-[120ms] ease-out hover:bg-obsidian-hover disabled:cursor-wait disabled:opacity-70"
           >
-            {pending ? 'Saving…' : submitLabel}
+            {pending ? 'Saving…' : editing ? 'Save changes' : 'Create event'}
           </button>
         </div>
       </form>

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { createEvent, listUpcomingEvents, type EventSummary, type NewEvent } from '../api/events'
+import { createEvent, listUpcomingEvents, updateEvent, type EventChanges, type EventSummary, type NewEvent } from '../api/events'
 import { useAuth } from '../auth/useAuth'
 import EventFormDialog from '../admin/EventFormDialog'
+import SeatsAdder from '../admin/SeatsAdder'
 import { formatEventDate, formatEventTime, formatPrice } from '../events/format'
 
 type LoadState =
@@ -9,24 +10,32 @@ type LoadState =
   | { status: 'error'; message: string }
   | { status: 'ready'; events: EventSummary[] }
 
+/** Which dialog is open: the empty form, or the form for one event. */
+type Dialog = { mode: 'create' } | { mode: 'edit'; event: EventSummary } | null
+
 const messageOf = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback)
 
 const primaryButtonClass =
   'h-11 rounded-md bg-primary px-5 text-label font-medium text-pearl transition-colors duration-[120ms] ease-out hover:bg-obsidian-hover'
+const rowButtonClass =
+  'h-11 rounded-md border border-pearl-soft bg-pearl-white px-3.5 text-label font-medium text-primary transition-colors duration-[120ms] ease-out hover:bg-pearl-soft'
 
 /**
- * "Manage events" (admins only): the upcoming events in a table, and a New event form.
+ * "Manage events" (admins only): the upcoming events in a table, with New event, Edit and Add seats.
  * The API lists upcoming events only, so past events do not appear here.
  */
 export default function AdminEventsPage() {
   const { session } = useAuth()
   const token = session?.token ?? ''
   const [state, setState] = useState<LoadState>({ status: 'loading' })
-  /** Bumped on retry and after each change, to fetch the list again. */
+  /** Bumped on retry and after creating, to fetch the list again. */
   const [reload, setReload] = useState(0)
-  const [creating, setCreating] = useState(false)
+  const [dialog, setDialog] = useState<Dialog>(null)
+  /** The event whose row shows the Add seats form. */
+  const [addingTo, setAddingTo] = useState<number | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
-  const newEventButton = useRef<HTMLButtonElement>(null)
+  /** The button that opened the dialog, to give focus back when it closes. */
+  const opener = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
     let current = true
@@ -44,16 +53,42 @@ export default function AdminEventsPage() {
     setReload((n) => n + 1)
   }
 
-  const closeCreate = () => {
-    setCreating(false)
-    newEventButton.current?.focus()
+  const openDialog = (next: Dialog) => {
+    opener.current = document.activeElement as HTMLElement | null
+    setDialog(next)
   }
+
+  const closeDialog = () => {
+    setDialog(null)
+    opener.current?.focus()
+  }
+
+  /** Puts the saved version of an event in its row. */
+  const replace = (saved: EventSummary) =>
+    setState((current) =>
+      current.status === 'ready'
+        ? { status: 'ready', events: current.events.map((event) => (event.id === saved.id ? saved : event)) }
+        : current,
+    )
 
   const create = async (input: NewEvent) => {
     const event = await createEvent(token, input)
-    closeCreate()
+    closeDialog()
     setNotice(`Created ${event.name}.`)
     setReload((n) => n + 1)
+  }
+
+  const update = (eventId: number) => async (changes: EventChanges) => {
+    const event = await updateEvent(token, eventId, changes)
+    closeDialog()
+    replace(event)
+    setNotice(`Saved ${event.name}.`)
+  }
+
+  const seatsAdded = (event: EventSummary, seats: number) => {
+    setAddingTo(null)
+    replace(event)
+    setNotice(`Added ${seats} ${seats === 1 ? 'seat' : 'seats'} to ${event.name}.`)
   }
 
   return (
@@ -63,7 +98,7 @@ export default function AdminEventsPage() {
           <p className="font-eyebrow text-eyebrow uppercase tracking-[0.14em] text-ink-muted">Admin</p>
           <h1 className="text-headline font-semibold text-primary">Manage events</h1>
         </div>
-        <button ref={newEventButton} type="button" onClick={() => setCreating(true)} className={primaryButtonClass}>
+        <button type="button" onClick={() => openDialog({ mode: 'create' })} className={primaryButtonClass}>
           New event
         </button>
       </div>
@@ -95,7 +130,7 @@ export default function AdminEventsPage() {
 
       {state.status === 'ready' && state.events.length > 0 && (
         <div className="overflow-x-auto rounded-lg bg-pearl-white shadow-card">
-          <table aria-label="Events" className="w-full min-w-[40rem] text-left">
+          <table aria-label="Events" className="w-full min-w-[56rem] text-left">
             <thead>
               <tr className="border-b border-pearl-soft text-caption font-medium text-ink-muted">
                 <th scope="col" className="px-lg py-md">Code</th>
@@ -103,11 +138,14 @@ export default function AdminEventsPage() {
                 <th scope="col" className="px-lg py-md">Date and time</th>
                 <th scope="col" className="px-lg py-md text-right">Price</th>
                 <th scope="col" className="px-lg py-md text-right">Seats left</th>
+                <th scope="col" className="px-lg py-md text-right">
+                  <span className="sr-only">Actions</span>
+                </th>
               </tr>
             </thead>
             <tbody>
               {state.events.map((event) => (
-                <tr key={event.id} className="border-b border-pearl-soft last:border-b-0">
+                <tr key={event.id} className="border-b border-pearl-soft align-top last:border-b-0">
                   <td className="font-numeric px-lg py-md text-label text-ink-muted">{event.code}</td>
                   <td className="px-lg py-md">
                     <span className="block text-label font-semibold text-primary">{event.name}</span>
@@ -116,6 +154,30 @@ export default function AdminEventsPage() {
                   <td className="px-lg py-md text-label text-primary">{`${formatEventDate(event.date)} · ${formatEventTime(event.date)}`}</td>
                   <td className="font-numeric px-lg py-md text-right text-label text-primary">{formatPrice(event.ticketPrice)}</td>
                   <td className="font-numeric px-lg py-md text-right text-label text-primary">{event.seatsAvailable}</td>
+                  <td className="px-lg py-sm">
+                    {addingTo === event.id ? (
+                      <SeatsAdder event={event} token={token} onAdded={seatsAdded} onCancel={() => setAddingTo(null)} />
+                    ) : (
+                      <div className="flex justify-end gap-xs">
+                        <button
+                          type="button"
+                          aria-label={`Edit ${event.name}`}
+                          onClick={() => openDialog({ mode: 'edit', event })}
+                          className={rowButtonClass}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Add seats to ${event.name}`}
+                          onClick={() => setAddingTo(event.id)}
+                          className={rowButtonClass}
+                        >
+                          Add seats
+                        </button>
+                      </div>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -123,7 +185,10 @@ export default function AdminEventsPage() {
         </div>
       )}
 
-      {creating && <EventFormDialog title="New event" submitLabel="Create event" onSubmit={create} onClose={closeCreate} />}
+      {dialog?.mode === 'create' && <EventFormDialog mode="create" onSubmit={create} onClose={closeDialog} />}
+      {dialog?.mode === 'edit' && (
+        <EventFormDialog mode="edit" event={dialog.event} onSubmit={update(dialog.event.id)} onClose={closeDialog} />
+      )}
     </main>
   )
 }

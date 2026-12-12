@@ -60,3 +60,25 @@ export async function createEvent(token: string, input: NewEvent): Promise<Event
   const { event } = await apiRequest<{ event: EventSummary }>('/events', { method: 'POST', body: input, token })
   return event
 }
+
+/**
+ * The fields an admin may change on an event (backend partial update). Seats are left out on purpose:
+ * they change through addSeats, so a typo cannot wipe out tickets already sold. A null poster removes it.
+ */
+export type EventChanges = Partial<Omit<NewEvent, 'seatsAvailable' | 'posterUrl'>> & { posterUrl?: string | null }
+
+/** Changes some fields of an event (PUT /api/events/:id, admin only); returns the saved event. */
+export async function updateEvent(token: string, eventId: number, changes: EventChanges): Promise<EventSummary> {
+  const { event } = await apiRequest<{ event: EventSummary }>(`/events/${eventId}`, { method: 'PUT', body: changes, token })
+  return event
+}
+
+/** Puts more seats on sale (POST /api/events/:id/add-seats, admin only); returns the event with its new count. */
+export async function addSeats(token: string, eventId: number, seats: number): Promise<EventSummary> {
+  const { event } = await apiRequest<{ event: EventSummary }>(`/events/${eventId}/add-seats`, {
+    method: 'POST',
+    body: { seats },
+    token,
+  })
+  return event
+}
