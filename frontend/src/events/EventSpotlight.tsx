@@ -14,20 +14,17 @@ function TicketStub({ event }: { event: EventSummary }) {
   return (
     <div
       aria-hidden="true"
-      className="hidden w-64 shrink-0 -rotate-3 flex-col rounded-lg border border-obsidian-line bg-obsidian-raised text-pearl shadow-card md:flex"
+      className="ticket-notches hidden w-64 shrink-0 -rotate-3 flex-col rounded-lg border border-obsidian-line bg-obsidian-raised text-pearl shadow-card md:flex"
     >
-      <div className="flex flex-col gap-sm p-lg">
+      <div className="flex h-40 flex-col gap-sm overflow-hidden p-lg">
         <span className="font-eyebrow text-eyebrow uppercase tracking-[0.14em] text-pearl-muted">
           {formatCategory(event.category)}
         </span>
         <span className="font-display text-headline leading-tight text-lustre">Admit one</span>
         <span className="line-clamp-2 text-label text-pearl">{event.name}</span>
       </div>
-      {/* Tear line with a notch cut out of each side. */}
-      <div className="relative border-t border-dashed border-obsidian-line">
-        <span className="absolute -top-2.5 -left-2.5 size-5 rounded-full bg-primary" />
-        <span className="absolute -top-2.5 -right-2.5 size-5 rounded-full bg-primary" />
-      </div>
+      {/* Tear line; the notches either side are cut out by the ticket-notches mask. */}
+      <div className="mx-3 border-t border-dashed border-obsidian-line" />
       <div className="flex items-center justify-between p-lg font-numeric text-caption text-pearl-muted">
         <span>№ {event.code}</span>
         <span>{formatEventTime(event.date)}</span>
@@ -50,7 +47,7 @@ export default function EventSpotlight({ events }: { events: EventSummary[] }) {
     <section
       aria-label="Featured events"
       aria-roledescription="carousel"
-      className="bg-obsidian-texture relative overflow-hidden text-pearl"
+      className="bg-obsidian-rise relative overflow-hidden text-pearl"
     >
       <PixelGrid />
       <div className="relative mx-auto flex max-w-[1200px] items-center gap-md px-md py-xl sm:px-lg sm:py-16">

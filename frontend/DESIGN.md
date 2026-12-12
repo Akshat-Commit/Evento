@@ -308,7 +308,8 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
 ## Components
 
 - **Spotlight** (dashboard, replaces the plain hero band): the next 5 events take turns on obsidian with the pixel
-  grid. Left: a mono eyebrow with date and time, the event name as the one Space Grotesk display line, venue, then
+  grid. Its background starts lighter (`obsidian-line`) at the top, under the flat header, and settles to `primary` at the bottom,
+  so header and spotlight read as two surfaces. Left: a mono eyebrow with date and time, the event name as the one Space Grotesk display line, venue, then
   price and seats. Right (768px and up): a **ticket stub** drawn in CSS (obsidian-raised card tilted -3deg, lustre
   "Admit one", dashed tear line with notches, event code in Geist Mono); it is decorative and `aria-hidden`.
   Round ghost arrows on each side (hidden on phones) and dots below; it never autoplays.
@@ -319,8 +320,11 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
   one Space Grotesk display line and a muted one-line subtitle, all centred, with the search bar (F4) below it.
   Calls to action on obsidian come in a pair: `button-on-dark` (pearl, primary) next to `button-ghost-on-dark`
   (obsidian raised with a 1px `obsidian-line` border, secondary).
-- **Header** (`header`): obsidian bar, pearl logo left, muted pearl nav links that turn pearl on hover, the user's
-  name and Log out on the right. The Admin link only appears for admins.
+- **Header** (`header`): flat obsidian bar with a 1px `obsidian-line` bottom edge. Three columns: pearl logo left;
+  the nav **centred** in a raised pill (`obsidian-raised`, 1px `obsidian-line` border) where the current page is a
+  lighter `obsidian-hover` segment; on the right a lustre initials avatar, the user's name, and **Log out** as its
+  own pill (`obsidian-hover` with border, turning pearl with obsidian text on hover). On phones the nav pill drops
+  to a second row and the name hides behind the avatar. The Admin link only appears for admins.
 - **Event card** (`card-event`): pearl-white card; category chip and title on top; date, time and venue as icon
   rows in muted ink with numbers in Geist Mono; price and seats left at the bottom (`seats-low` when 5 or fewer);
   one full-width primary button. Sold out or started events show the disabled button with the word on it.

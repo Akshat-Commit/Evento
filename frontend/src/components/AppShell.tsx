@@ -2,10 +2,17 @@ import { NavLink, Outlet } from 'react-router'
 import logoPearl from '../assets/evento-logo-pearl.webp'
 import { useAuth } from '../auth/useAuth'
 
+/** Links sit in a raised pill in the middle of the header; the current page gets a lighter segment. */
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `focus-on-dark flex h-11 items-center rounded-md px-3 text-label font-medium transition-colors duration-[120ms] ease-out hover:bg-obsidian-hover hover:text-pearl ${
-    isActive ? 'text-pearl' : 'text-pearl-muted'
+  `focus-on-dark flex h-9 items-center rounded-full px-4 text-label font-medium transition-colors duration-[120ms] ease-out ${
+    isActive ? 'bg-obsidian-hover text-pearl' : 'text-pearl-muted hover:text-pearl'
   }`
+
+/** "Asha Rao" → "AR", for the avatar circle. */
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/)
+  return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase()
+}
 
 /** The obsidian header (DESIGN.md, header) above every logged-in page. */
 export default function AppShell() {
@@ -14,12 +21,16 @@ export default function AppShell() {
 
   return (
     <div className="min-h-screen bg-pearl">
-      <header className="bg-obsidian-texture text-pearl">
-        <div className="mx-auto flex min-h-16 max-w-[1200px] flex-wrap items-center gap-x-md gap-y-xs px-md py-sm sm:px-lg">
-          <NavLink to="/events" className="focus-on-dark mr-sm rounded-sm">
+      <header className="bg-obsidian-texture border-b border-obsidian-line text-pearl">
+        <div className="mx-auto grid min-h-16 max-w-[1200px] grid-cols-[1fr_auto] items-center gap-x-md gap-y-sm px-md py-sm sm:px-lg md:grid-cols-[1fr_auto_1fr]">
+          <NavLink to="/events" className="focus-on-dark justify-self-start rounded-sm">
             <img src={logoPearl} alt="Evento" width={1439} height={301} className="h-auto w-24" />
           </NavLink>
-          <nav aria-label="Main" className="flex items-center gap-xs">
+
+          <nav
+            aria-label="Main"
+            className="order-last col-span-2 flex items-center gap-1 justify-self-center rounded-full border border-obsidian-line bg-obsidian-raised p-1 md:order-none md:col-span-1"
+          >
             <NavLink to="/events" className={navLinkClass}>
               Events
             </NavLink>
@@ -32,13 +43,23 @@ export default function AppShell() {
               </NavLink>
             )}
           </nav>
-          <div className="ml-auto flex items-center gap-sm">
-            <span className="max-w-[12rem] truncate text-label text-pearl-muted">{user?.name}</span>
+
+          <div className="flex items-center gap-sm justify-self-end">
+            <span
+              aria-hidden="true"
+              className="grid size-8 shrink-0 place-items-center rounded-full bg-lustre text-caption font-semibold text-primary"
+            >
+              {initials(user?.name ?? '')}
+            </span>
+            <span className="hidden max-w-[10rem] truncate text-label text-pearl sm:inline">{user?.name}</span>
             <button
               type="button"
               onClick={logout}
-              className="focus-on-dark h-11 rounded-md px-3 text-label font-medium text-pearl transition-colors duration-[120ms] ease-out hover:bg-obsidian-hover"
+              className="focus-on-dark flex h-9 items-center gap-2 rounded-full border border-obsidian-line bg-obsidian-hover px-4 text-label font-medium text-pearl transition-colors duration-[120ms] ease-out hover:border-pearl-muted hover:bg-pearl hover:text-primary"
             >
+              <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" className="size-4">
+                <path d="M6 2.5H3.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1H6M10.5 11 13.5 8l-3-3M13.5 8H6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
               Log out
             </button>
           </div>

@@ -33,9 +33,35 @@
  * Obsidian with a faint stone-like grain (DESIGN.md, Colors). The grain is an SVG noise
  * texture at low opacity laid over the obsidian colour, so text contrast is unchanged.
  */
+:root {
+  --obsidian-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
 @utility bg-obsidian-texture {
   background-color: var(--color-primary);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: var(--obsidian-grain);
+}
+
+/*
+ * The spotlight: the same grain over obsidian that starts lighter (obsidian-line) at the top, where
+ * it meets the flat header, and settles to full obsidian at the bottom, so the two bands read apart.
+ */
+@utility bg-obsidian-rise {
+  background-color: var(--color-primary);
+  background-image:
+    var(--obsidian-grain),
+    linear-gradient(to bottom, var(--color-obsidian-line), var(--color-primary) 85%);
+}
+
+/*
+ * Ticket stub notches: two real half-circle holes cut out of each side at the tear line
+ * (160px down), so whatever is behind the stub shows through.
+ */
+@utility ticket-notches {
+  --notch: radial-gradient(circle 10px at left 160px, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 10px at right 160px, #0000 97%, #000) right / 51% 100% no-repeat;
+  mask: var(--notch);
+  -webkit-mask: var(--notch);
 }
 
 /* On obsidian surfaces the focus ring switches to lustre so it stays visible. */
