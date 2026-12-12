@@ -6,6 +6,7 @@ import { CATEGORIES, Category, CreateEventInput, UpdateEventInput } from './even
 export const CATEGORY_ERROR = `Category must be one of ${CATEGORIES.join(', ')}`;
 export const POSTER_ERROR = 'Poster must be a /posters/ image or an https:// address';
 export const MAX_POSTER_URL_LENGTH = 300;
+export const MAX_DESCRIPTION_LENGTH = 1000;
 
 /** A file directly inside /posters/ (no sub-folders, no leading dot, so no "../" tricks). */
 const SITE_POSTER = /^\/posters\/[\w-][\w.-]*$/;
@@ -71,13 +72,28 @@ const FIELD_RULES: { [K in EventField]: (value: unknown) => CreateEventInput[K] 
     }
     return value;
   },
+
+  // Plain text shown as-is (React escapes it). Blank or null means "no description".
+  description: (value) => {
+    if (value === null) {
+      return null;
+    }
+    if (typeof value !== 'string') {
+      throw new ValidationError('Description must be text');
+    }
+    const text = value.trim();
+    if (text.length > MAX_DESCRIPTION_LENGTH) {
+      throw new ValidationError(`Description must be at most ${MAX_DESCRIPTION_LENGTH} characters`);
+    }
+    return text === '' ? null : text;
+  },
 };
 
 /** Every event field, in the order they are checked. */
 const EVENT_FIELDS = Object.keys(FIELD_RULES) as EventField[];
 
 /** Fields that may be left out when creating an event. */
-const OPTIONAL_FIELDS: EventField[] = ['posterUrl'];
+const OPTIONAL_FIELDS: EventField[] = ['posterUrl', 'description'];
 
 /**
  * Checks a create-event request body: every field is required.

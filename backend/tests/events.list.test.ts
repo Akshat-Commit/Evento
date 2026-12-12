@@ -80,6 +80,7 @@ describe('GET /api/events', () => {
         ticketPrice: 1500,
         seatsAvailable: 0,
         posterUrl: null,
+        description: null,
       },
     ]);
   });

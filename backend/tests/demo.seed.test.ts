@@ -33,6 +33,7 @@ describe('seedDemoEvents', () => {
         ticketPrice: 1499,
         seatsAvailable: 500,
         posterUrl: '/posters/summer-music-fest.webp',
+        description: null,
       },
       {
         id: expect.any(Number),
@@ -44,6 +45,7 @@ describe('seedDemoEvents', () => {
         ticketPrice: 999,
         seatsAvailable: 300,
         posterUrl: '/posters/indie-rock-night.webp',
+        description: null,
       },
       {
         id: expect.any(Number),
@@ -55,6 +57,7 @@ describe('seedDemoEvents', () => {
         ticketPrice: 799,
         seatsAvailable: 400,
         posterUrl: '/posters/tech-summit.webp',
+        description: null,
       },
       {
         id: expect.any(Number),
@@ -66,6 +69,7 @@ describe('seedDemoEvents', () => {
         ticketPrice: 299,
         seatsAvailable: 800,
         posterUrl: '/posters/indore-sports-fest.webp',
+        description: null,
       },
     ]);
   });

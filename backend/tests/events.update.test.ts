@@ -51,6 +51,7 @@ describe('PUT /api/events/:id', () => {
       ticketPrice: 300,
       seatsAvailable: 100,
       posterUrl: null,
+      description: null,
     });
     expect(await storedEvent()).toMatchObject({ name: 'Rock Night Deluxe', ticketPrice: 300, venue: 'City Arena' });
   });
