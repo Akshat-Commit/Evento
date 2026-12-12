@@ -365,7 +365,8 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
 - **Header** (`header`): flat obsidian bar with a 1px `obsidian-line` bottom edge, **pinned to the top** of the
   window while the page scrolls under it, and full width (24px side padding) rather than the 1200px page column, so
   its ends sit at the window's edges. Left: a round **menu button** with two short pearl lines (`obsidian-raised`,
-  1px `obsidian-line` border, 44px, heard as "Open menu") and the pearl logo; middle: the search; far right: a lustre
+  1px `obsidian-line` border, 44px, heard as "Open menu") and, 24px further on (16px on phones), the pearl logo
+  at 144px wide (112px on phones); middle: the search; far right: a lustre
   initials avatar, the user's name, and **Log out** at the right edge as its own pill (`obsidian-hover` with border, turning pearl with
   obsidian text on hover). On phones the search moves to a second row and the name hides behind the avatar.
 - **Menu** (`nav-link-muted`, `nav-link-hover`): the menu button opens an obsidian panel that slides in from the left

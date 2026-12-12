@@ -34,9 +34,9 @@ export default function AppShell() {
     <ToastProvider>
       <div className="flex min-h-screen flex-col bg-pearl">
         <header className="bg-obsidian-texture sticky top-0 z-40 border-b border-obsidian-line text-pearl">
-          {/* Full width: the menu button hugs the left edge and Log out the right; search stays centred. */}
-          <div className="grid min-h-16 grid-cols-[1fr_auto] items-center gap-x-md gap-y-sm px-md py-sm sm:px-lg lg:grid-cols-[1fr_minmax(0,30rem)_1fr]">
-            <div className="order-1 flex items-center gap-sm justify-self-start">
+          {/* Full width: the menu button hugs the left edge and Log out the right; search sits centred between them. */}
+          <div className="grid min-h-16 grid-cols-[1fr_auto] items-center gap-x-md gap-y-sm px-md py-sm sm:px-lg lg:grid-cols-[auto_minmax(0,1fr)_auto]">
+            <div className="order-1 flex items-center gap-md justify-self-start sm:gap-lg">
               {/* Two lines, the menu button: it opens the slide-in menu with the page links. */}
               <button
                 ref={menuButton}
@@ -52,7 +52,7 @@ export default function AppShell() {
                 </svg>
               </button>
               <NavLink to="/events" className="focus-on-dark rounded-sm">
-                <img src={logoPearl} alt="Evento" width={1439} height={301} className="h-auto w-24" />
+                <img src={logoPearl} alt="Evento" width={1439} height={301} className="h-auto w-28 sm:w-36" />
               </NavLink>
             </div>
 
@@ -71,7 +71,7 @@ export default function AppShell() {
               <button
                 type="button"
                 onClick={logout}
-                className="focus-on-dark flex h-11 items-center gap-2 rounded-full border border-obsidian-line bg-obsidian-hover px-4 text-label font-medium text-pearl transition-colors duration-[120ms] ease-out hover:border-pearl-muted hover:bg-pearl hover:text-primary"
+                className="focus-on-dark flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-obsidian-line bg-obsidian-hover px-4 text-label font-medium text-pearl transition-colors duration-[120ms] ease-out hover:border-pearl-muted hover:bg-pearl hover:text-primary"
               >
                 <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" className="size-4">
                   <path d="M6 2.5H3.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1H6M10.5 11 13.5 8l-3-3M13.5 8H6" strokeLinecap="round" strokeLinejoin="round" />
