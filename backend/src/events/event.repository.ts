@@ -36,6 +36,7 @@ const EVENT_FIELDS = {
   date: true,
   ticketPrice: true,
   seatsAvailable: true,
+  posterUrl: true,
 } as const;
 
 export const EVENT_CODE_TAKEN = 'Event code already exists';

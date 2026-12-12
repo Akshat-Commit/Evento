@@ -4,6 +4,11 @@ import { asFields, isMissing } from '../shared/validation';
 import { CATEGORIES, Category, CreateEventInput, UpdateEventInput } from './event.types';
 
 export const CATEGORY_ERROR = `Category must be one of ${CATEGORIES.join(', ')}`;
+export const POSTER_ERROR = 'Poster must be a /posters/ image or an https:// address';
+export const MAX_POSTER_URL_LENGTH = 300;
+
+/** A file directly inside /posters/ (no sub-folders, no leading dot, so no "../" tricks). */
+const SITE_POSTER = /^\/posters\/[\w-][\w.-]*$/;
 
 type EventField = keyof CreateEventInput;
 
@@ -51,10 +56,28 @@ const FIELD_RULES: { [K in EventField]: (value: unknown) => CreateEventInput[K] 
     }
     return value;
   },
+
+  // The poster ends up as an image address in the page, so only safe kinds are accepted.
+  // null removes it.
+  posterUrl: (value) => {
+    if (value === null) {
+      return null;
+    }
+    if (typeof value === 'string' && value.length > MAX_POSTER_URL_LENGTH) {
+      throw new ValidationError(`Poster address must be at most ${MAX_POSTER_URL_LENGTH} characters`);
+    }
+    if (typeof value !== 'string' || !(SITE_POSTER.test(value) || isHttpsAddress(value))) {
+      throw new ValidationError(POSTER_ERROR);
+    }
+    return value;
+  },
 };
 
 /** Every event field, in the order they are checked. */
 const EVENT_FIELDS = Object.keys(FIELD_RULES) as EventField[];
+
+/** Fields that may be left out when creating an event. */
+const OPTIONAL_FIELDS: EventField[] = ['posterUrl'];
 
 /**
  * Checks a create-event request body: every field is required.
@@ -64,12 +87,13 @@ export function validateCreateEventInput(body: unknown): CreateEventInput {
   const fields = asFields(body);
 
   for (const field of EVENT_FIELDS) {
-    if (isMissing(fields[field])) {
+    if (!OPTIONAL_FIELDS.includes(field) && isMissing(fields[field])) {
       throw new ValidationError(`${field} is required`);
     }
   }
 
-  return applyRules(fields, EVENT_FIELDS) as CreateEventInput;
+  const sentFields = EVENT_FIELDS.filter((field) => !OPTIONAL_FIELDS.includes(field) || fields[field] !== undefined);
+  return applyRules(fields, sentFields) as CreateEventInput;
 }
 
 /**
@@ -94,6 +118,15 @@ function applyRules(fields: Record<string, unknown>, toCheck: EventField[]): Upd
     clean[field] = FIELD_RULES[field](fields[field]);
   }
   return clean as UpdateEventInput;
+}
+
+/** True for a well-formed https:// address. */
+function isHttpsAddress(value: string): boolean {
+  try {
+    return new URL(value).protocol === 'https:';
+  } catch {
+    return false;
+  }
 }
 
 /** Text fields must be non-blank text; returns it trimmed. */

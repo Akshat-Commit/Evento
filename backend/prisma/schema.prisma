@@ -30,6 +30,7 @@ model Event {
   date           DateTime
   ticketPrice    Float
   seatsAvailable Int
+  posterUrl      String?
   createdAt      DateTime  @default(now())
   bookings       Booking[]
 }

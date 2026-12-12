@@ -12,10 +12,12 @@ export interface EventRecord {
   date: Date;
   ticketPrice: number;
   seatsAvailable: number;
+  /** Poster image: a site path under /posters/ or an https:// address; null when the event has none. */
+  posterUrl: string | null;
 }
 
-/** The data needed to create an event (everything except the id). */
-export type CreateEventInput = Omit<EventRecord, 'id'>;
+/** The data needed to create an event (everything except the id); the poster is optional. */
+export type CreateEventInput = Omit<EventRecord, 'id' | 'posterUrl'> & { posterUrl?: string | null };
 
 /** The fields an admin may change; any subset (decision D5: partial update). */
 export type UpdateEventInput = Partial<CreateEventInput>;
