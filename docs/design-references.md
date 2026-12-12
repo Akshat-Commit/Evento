@@ -55,6 +55,7 @@ rebuilt on the DESIGN.md tokens and the `motion` package.
 | Skeletons | [Skeleton, shadcn/ui](https://21st.dev/@shadcn/components/skeleton) | Plain pulse blocks shaped like the content |
 | Scroll reveal | [Stagger Reveal Grid](https://21st.dev/@pulkitxm/components/stagger-reveal-grid) | Fade-up stagger, once only |
 | Page transitions | [Presence Fade](https://21st.dev/@corr/components/presence-fade) | Small fade-and-rise on enter |
+| Login panel grid | [Animated Grid Pattern, Magic UI](https://github.com/magicuidesign/magicui) (MIT, code adapted, licence kept in the file) | Grid cells that softly light up behind the logo |
 
 Looked at but not used: [Split Login (hirael)](https://21st.dev/@mohammadshehadeh/components/login-03); our
 login and register pages already had the split layout it shows.
