@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { createApp } from '../src/app';
-import { seedDemoEvents } from '../src/events/demo.seed';
+import { DEMO_EVENTS, seedDemoEvents } from '../src/events/demo.seed';
 import { registerAndLogin } from './helpers/auth';
 import { resetDatabase, testDb } from './helpers/db';
 
@@ -16,7 +16,7 @@ describe('seedDemoEvents', () => {
     await testDb.$disconnect();
   });
 
-  it('creates the demo events with their posters, listed for users soonest first', async () => {
+  it('creates the four demo events with their posters, listed for users soonest first', async () => {
     await seedDemoEvents(testDb);
     const userToken = await registerAndLogin(app);
 
@@ -45,6 +45,28 @@ describe('seedDemoEvents', () => {
         seatsAvailable: 300,
         posterUrl: '/posters/indie-rock-night.webp',
       },
+      {
+        id: expect.any(Number),
+        code: 'TECH-2027',
+        name: 'Tech Summit',
+        venue: 'Brilliant Convention Center, Indore',
+        category: 'conference',
+        date: '2027-07-10T04:30:00.000Z',
+        ticketPrice: 799,
+        seatsAvailable: 400,
+        posterUrl: '/posters/tech-summit.webp',
+      },
+      {
+        id: expect.any(Number),
+        code: 'SPORTS-2027',
+        name: 'Indore Sports Fest',
+        venue: 'Medicaps Sports Complex, Indore',
+        category: 'sports',
+        date: '2027-08-15T03:30:00.000Z',
+        ticketPrice: 299,
+        seatsAvailable: 800,
+        posterUrl: '/posters/indore-sports-fest.webp',
+      },
     ]);
   });
 
@@ -54,7 +76,7 @@ describe('seedDemoEvents', () => {
 
     await seedDemoEvents(testDb);
 
-    expect(await testDb.event.count()).toBe(2);
+    expect(await testDb.event.count()).toBe(DEMO_EVENTS.length);
     expect(await testDb.event.findUnique({ where: { code: 'FEST-2027' } })).toMatchObject({ seatsAvailable: 480 });
   });
 });
