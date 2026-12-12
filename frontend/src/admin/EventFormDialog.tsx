@@ -27,6 +27,7 @@ type Fields = {
   ticketPrice: string
   seatsAvailable: string
   posterUrl: string
+  description: string
 }
 type FieldErrors = Partial<Record<keyof Fields, string>>
 
@@ -40,7 +41,11 @@ const EMPTY: Fields = {
   ticketPrice: '',
   seatsAvailable: '',
   posterUrl: '',
+  description: '',
 }
+
+/** Same limit as the backend. */
+const MAX_DESCRIPTION = 1000
 
 /**
  * Checks the form the way the server will, so obvious mistakes are pointed out before sending.
@@ -72,10 +77,11 @@ function check(fields: Fields, withSeats: boolean): FieldErrors {
 
   const poster = fields.posterUrl.trim()
   if (poster && !isPosterAddress(poster)) errors.posterUrl = 'Poster must be a /posters/ image or an https:// address'
+  if (fields.description.trim().length > MAX_DESCRIPTION) errors.description = `About must be at most ${MAX_DESCRIPTION} characters`
   return errors
 }
 
-/** The request body: trimmed text, numbers, local date and time as an ISO instant, poster only if given. */
+/** The request body: trimmed text, numbers, local date and time as an ISO instant, poster and About only if given. */
 function toNewEvent(fields: Fields): NewEvent {
   const input: NewEvent = {
     code: fields.code.trim(),
@@ -89,6 +95,8 @@ function toNewEvent(fields: Fields): NewEvent {
   }
   const poster = fields.posterUrl.trim()
   if (poster) input.posterUrl = poster
+  const description = fields.description.trim()
+  if (description) input.description = description
   return input
 }
 
@@ -113,12 +121,13 @@ function fieldsOf(event: EventSummary): Fields {
     ticketPrice: String(event.ticketPrice),
     seatsAvailable: '',
     posterUrl: event.posterUrl ?? '',
+    description: event.description ?? '',
   }
 }
 
-/** Only what differs from the saved event; an emptied poster becomes null, which removes it. */
+/** Only what differs from the saved event; an emptied poster or About becomes null, which removes it. */
 function changesFrom(event: EventSummary, fields: Fields): EventChanges {
-  const { seatsAvailable: _seats, posterUrl, ...edited } = toNewEvent({ ...fields, seatsAvailable: '0' })
+  const { seatsAvailable: _seats, posterUrl, description, ...edited } = toNewEvent({ ...fields, seatsAvailable: '0' })
   const changes: EventChanges = {}
   for (const key of Object.keys(edited) as (keyof typeof edited)[]) {
     const same = key === 'date' ? Date.parse(edited.date) === Date.parse(event.date) : edited[key] === event[key]
@@ -126,6 +135,8 @@ function changesFrom(event: EventSummary, fields: Fields): EventChanges {
   }
   const poster = posterUrl ?? null
   if (poster !== (event.posterUrl ?? null)) changes.posterUrl = poster
+  const about = description ?? null
+  if (about !== (event.description ?? null)) changes.description = about
   return changes
 }
 
@@ -236,6 +247,21 @@ export default function EventFormDialog(props: EventFormDialogProps) {
           {!editing &&
             field('seatsAvailable', 'Seats', text('seatsAvailable', 'number', { min: 0, step: 1, inputMode: 'numeric' }))}
           {field('posterUrl', 'Poster URL (optional)', text('posterUrl', 'text', { placeholder: '/posters/my-event.webp' }), true)}
+          {field(
+            'description',
+            'About (optional)',
+            (props) => (
+              <textarea
+                {...props}
+                rows={4}
+                maxLength={MAX_DESCRIPTION}
+                placeholder="A line or two people see when they book"
+                className={`${inputClass} h-auto py-2.5`}
+                onChange={(e) => set('description')(e.target.value)}
+              />
+            ),
+            true,
+          )}
         </div>
 
         {serverError && (

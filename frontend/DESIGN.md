@@ -380,7 +380,9 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
   rows in muted ink with numbers in the numeric style; price and seats left at the bottom (`seats-low` when 5 or fewer);
   one full-width primary button. Sold out or started events show the disabled button with the word on it.
 - **Book dialog** (`dialog`): a pearl-white panel over a blurred obsidian backdrop (a sheet at the bottom on phones,
-  centred from 640px). Eyebrow date and time, event name as title, venue; a − / count / + stepper from 1 up to the
+  centred from 640px). With a poster it widens to 56rem and shows the poster on the left in a 4:5 frame (a short
+  16:10 banner on top on phones), District-style. Eyebrow date and time, event name as title, venue; an **About**
+  section with the event's description in muted body text when it has one; a − / count / + stepper from 1 up to the
   seats left, with the price per ticket; a live total in the numeric style; then "Cancel" (secondary) and "Confirm
   booking" (primary). The server's reason shows in a danger note if it refuses. On success a success note ("Booked 2
   tickets for … Total paid ₹2,998.") and Done. Escape, Cancel or the backdrop closes it; focus stays inside while
@@ -405,8 +407,8 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
 - **Admin: Manage events** (admins only): eyebrow "ADMIN", the title and a primary **New event** button; then the
   upcoming events in a pearl-white table (code, event and venue, date and time, price, seats left), numbers in the
   numeric style; on phones the table scrolls sideways inside its card. **New event** opens the event form in the same
-  dialog as booking: two columns from 640px (code and category, date and time, price and seats; name, venue and
-  poster full width), each problem under its field, the server's reason in a danger note, then Cancel and Create event.
+  dialog as booking: two columns from 640px (code and category, date and time, price and seats; name, venue,
+  poster and a four-line **About (optional)** text area, up to 1000 characters, full width), each problem under its field, the server's reason in a danger note, then Cancel and Create event.
   Each row ends with secondary **Edit** and **Add seats** buttons (heard as "Edit <event>" and "Add seats to <event>").
   Edit opens the same form filled in, without a seats field, and saves only what changed ("Save changes"). Add seats
   turns the buttons into a small inline form: a seats number, primary **Add** and a quiet Cancel; Escape also cancels.

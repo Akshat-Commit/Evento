@@ -24,7 +24,8 @@ const stepClass =
   'grid size-11 place-items-center rounded-full border border-pearl-soft bg-pearl-white text-title text-primary transition-colors duration-[120ms] ease-out hover:bg-pearl-soft disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-pearl-white'
 
 /**
- * Books tickets for one event (DESIGN.md, Book dialog): a − / count / + stepper up to the seats left,
+ * Books tickets for one event (DESIGN.md, Book dialog): the poster beside the details when there is one,
+ * the event's About text when it has one, a − / count / + stepper up to the seats left,
  * a live total, and Confirm. The server has the final word: its reason is shown if it refuses.
  * Built on Modal, which handles Escape, the backdrop click, the focus trap and the scroll lock.
  */
@@ -64,9 +65,21 @@ export default function BookingDialog({ event, token, onBooked, onClose }: Booki
     }
   }
 
+  // District-style: with a poster the dialog widens and shows it beside the details.
+  const poster = event.posterUrl ? (
+    <img
+      src={event.posterUrl}
+      alt={`Poster for ${event.name}`}
+      width={1024}
+      height={1536}
+      className="aspect-[16/10] w-full rounded-md bg-obsidian-raised object-cover object-top md:aspect-[4/5] md:self-start"
+    />
+  ) : undefined
+
   return (
     <Modal
-      size="sm"
+      size={poster ? 'lg' : 'sm'}
+      aside={poster}
       eyebrow={`${formatEventDate(event.date)} · ${formatEventTime(event.date)}`}
       title={event.name}
       subtitle={event.venue}
@@ -85,6 +98,13 @@ export default function BookingDialog({ event, token, onBooked, onClose }: Booki
         </>
       ) : (
         <>
+          {event.description && (
+            <section className="flex flex-col gap-xs">
+              <h3 className="text-label font-semibold text-primary">About</h3>
+              <p className="whitespace-pre-line text-body text-ink-muted">{event.description}</p>
+            </section>
+          )}
+
           <div className="flex items-center justify-between gap-md border-y border-pearl-soft py-md">
             <div className="flex flex-col">
               <span className="text-label font-medium text-primary">Tickets</span>

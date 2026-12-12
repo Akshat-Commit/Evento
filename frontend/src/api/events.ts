@@ -14,6 +14,8 @@ export interface EventSummary {
   seatsAvailable: number
   /** Poster image: a /posters/ path or an https:// address; null or absent when there is none. */
   posterUrl?: string | null
+  /** A short "About" text shown when booking; null or absent when there is none. */
+  description?: string | null
 }
 
 /** Upcoming events, soonest first (GET /api/events). */
@@ -53,6 +55,7 @@ export interface NewEvent {
   ticketPrice: number
   seatsAvailable: number
   posterUrl?: string
+  description?: string
 }
 
 /** Creates an event (POST /api/events, admin only). The server rejects a taken code with 409. */
@@ -63,9 +66,13 @@ export async function createEvent(token: string, input: NewEvent): Promise<Event
 
 /**
  * The fields an admin may change on an event (backend partial update). Seats are left out on purpose:
- * they change through addSeats, so a typo cannot wipe out tickets already sold. A null poster removes it.
+ * they change through addSeats, so a typo cannot wipe out tickets already sold. A null poster or
+ * description removes it.
  */
-export type EventChanges = Partial<Omit<NewEvent, 'seatsAvailable' | 'posterUrl'>> & { posterUrl?: string | null }
+export type EventChanges = Partial<Omit<NewEvent, 'seatsAvailable' | 'posterUrl' | 'description'>> & {
+  posterUrl?: string | null
+  description?: string | null
+}
 
 /** Changes some fields of an event (PUT /api/events/:id, admin only); returns the saved event. */
 export async function updateEvent(token: string, eventId: number, changes: EventChanges): Promise<EventSummary> {
