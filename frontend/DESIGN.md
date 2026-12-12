@@ -310,7 +310,8 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
 - **Spotlight** (dashboard, replaces the plain hero band): the next 5 events take turns on obsidian with the pixel
   grid. Its background starts lighter (`obsidian-line`) at the top, under the flat header, and settles to `primary` at the bottom,
   so header and spotlight read as two surfaces. Left: a mono eyebrow with date and time, the event name as the one Space Grotesk display line, venue, then
-  price and seats. Right (768px and up): a **ticket stub** drawn in CSS (obsidian-raised card tilted -3deg, lustre
+  price and seats. Right (768px and up): the event's **poster** (2:3, tilted -3deg, rounded, `card` shadow, alt
+  "Poster for <name>"). Without a poster, a **ticket stub** drawn in CSS stands in (obsidian-raised card, lustre
   "Admit one", dashed tear line with notches, event code in Geist Mono); it is decorative and `aria-hidden`.
   Round ghost arrows on each side (hidden on phones) and dots below; it never autoplays.
 - **Category tiles** ("Explore events"): one toggle tile per category, pearl-white with an 8x8 **pixel-art icon**
@@ -336,7 +337,9 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
   own pill (`obsidian-hover` with border, turning pearl with obsidian text on hover). The header search sits between
   the nav and the user. On phones: logo and user on the first row, full-width search on the second, the nav pill
   on the third, and the name hides behind the avatar. The Admin link only appears for admins.
-- **Event card** (`card-event`): pearl-white card; category chip and title on top; date, time and venue as icon
+- **Event card** (`card-event`): pearl-white card with the event's **poster** on top in a 4:5 frame that keeps the
+  poster's top (lazy-loaded, alt "Poster for <name>"); without one, the category's pixel icon in lustre on obsidian,
+  decorative, so the grid never shows a gap or a broken image. Below: category chip and title; date, time and venue as icon
   rows in muted ink with numbers in Geist Mono; price and seats left at the bottom (`seats-low` when 5 or fewer);
   one full-width primary button. Sold out or started events show the disabled button with the word on it.
 - **Book dialog** (`dialog`): event name as title, a − / quantity / + stepper, a live total in Geist Mono, then

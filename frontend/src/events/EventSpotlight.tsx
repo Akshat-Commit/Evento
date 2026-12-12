@@ -9,7 +9,7 @@ const FEATURED_COUNT = 5
 const arrowClass =
   'focus-on-dark grid size-11 shrink-0 place-items-center rounded-full border border-obsidian-line bg-obsidian-raised text-pearl transition-colors duration-[120ms] ease-out hover:bg-obsidian-hover'
 
-/** A ticket stub drawn in CSS: the spotlight's picture, since events carry no images. Decorative. */
+/** A ticket stub drawn in CSS: the spotlight's picture for an event without a poster. Decorative. */
 function TicketStub({ event }: { event: EventSummary }) {
   return (
     <div
@@ -30,6 +30,21 @@ function TicketStub({ event }: { event: EventSummary }) {
         <span>{formatEventTime(event.date)}</span>
       </div>
     </div>
+  )
+}
+
+/** The event's poster, tilted like the ticket stub it replaces; falls back to the stub without one. */
+function SpotlightPicture({ event }: { event: EventSummary }) {
+  if (!event.posterUrl) return <TicketStub event={event} />
+  return (
+    <img
+      src={event.posterUrl}
+      alt={`Poster for ${event.name}`}
+      width={1024}
+      height={1536}
+      decoding="async"
+      className="hidden aspect-[2/3] w-56 shrink-0 -rotate-3 rounded-lg border border-obsidian-line bg-obsidian-raised object-cover shadow-card md:block lg:w-64"
+    />
   )
 }
 
@@ -74,7 +89,7 @@ export default function EventSpotlight({ events }: { events: EventSummary[] }) {
               <span>{formatSeatsLeft(current.seatsAvailable)}</span>
             </p>
           </div>
-          <TicketStub event={current} />
+          <SpotlightPicture event={current} />
         </div>
 
         {many && (

@@ -1,25 +1,8 @@
 import type { Category } from '../api/events'
 import { formatCategory } from './format'
+import PixelIcon from './PixelIcon'
 
-/** 8×8 pixel-art icons, drawn in the same blocky spirit as the logo's letters. "X" is a filled pixel. */
-const ICONS: Record<Category, readonly string[]> = {
-  concert: ['........', '..XXXXXX', '..X....X', '..X....X', '..X....X', 'XXX..XXX', 'XXX..XXX', '........'],
-  conference: ['XXXXXXXX', 'X......X', 'X.XX...X', 'X.XXXX.X', 'X......X', 'XXXXXXXX', '...XX...', '..XXXX..'],
-  sports: ['XXXXXXXX', 'X.XXXX.X', 'X.XXXX.X', '.XXXXXX.', '..XXXX..', '...XX...', '..XXXX..', '.XXXXXX.'],
-  theatre: ['.XXXXXX.', 'XXXXXXXX', 'X..XX..X', 'XXXXXXXX', 'XXXXXXXX', 'X.XXXX.X', 'XX....XX', '.XXXXXX.'],
-}
-
-const CATEGORIES = Object.keys(ICONS) as Category[]
-
-function PixelIcon({ category }: { category: Category }) {
-  return (
-    <svg aria-hidden="true" focusable="false" viewBox="0 0 8 8" shapeRendering="crispEdges" fill="currentColor" className="size-12">
-      {ICONS[category].flatMap((row, y) =>
-        [...row].map((pixel, x) => (pixel === 'X' ? <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} /> : null)),
-      )}
-    </svg>
-  )
-}
+const CATEGORIES: Category[] = ['concert', 'conference', 'sports', 'theatre']
 
 interface CategoryTilesProps {
   selected: Category | null

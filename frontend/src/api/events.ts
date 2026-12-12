@@ -12,6 +12,8 @@ export interface EventSummary {
   date: string
   ticketPrice: number
   seatsAvailable: number
+  /** Poster image: a /posters/ path or an https:// address; null or absent when there is none. */
+  posterUrl?: string | null
 }
 
 /** Upcoming events, soonest first (GET /api/events). */
