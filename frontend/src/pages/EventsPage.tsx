@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
-import { listUpcomingEvents, searchEvents, type Category, type EventSummary } from '../api/events'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
+import { listUpcomingEvents, searchEvents, type Category, type EventFilters, type EventSummary } from '../api/events'
 import { useAuth } from '../auth/useAuth'
 import CategoryTiles from '../events/CategoryTiles'
 import EventCard from '../events/EventCard'
 import EventSpotlight from '../events/EventSpotlight'
+import FiltersCard, { type PanelFilters } from '../events/FiltersCard'
 import { formatCategory } from '../events/format'
-import SearchBar, { type SearchQuery } from '../events/SearchBar'
+import { filtersFromParams, withParams } from '../events/searchParams'
 
 type LoadState =
   | { status: 'loading' }
@@ -17,22 +19,28 @@ const messageOf = (error: unknown, fallback: string) => (error instanceof Error 
 const primaryButtonClass =
   'h-11 rounded-md bg-primary px-5 text-label font-medium text-pearl transition-colors duration-[120ms] ease-out hover:bg-obsidian-hover'
 
+const PANEL_KEYS = ['venue', 'dateFrom', 'dateTo', 'minPrice', 'maxPrice'] as const
+
 /**
- * The events dashboard: an obsidian spotlight, category tiles and the Find events bar, then the
- * events as cards on pearl. With no filters it lists every upcoming event; any filter (a tile
- * or the search bar) switches the list to the server's search results.
+ * The events dashboard: an obsidian spotlight, category tiles and the Filters card, then the events
+ * as cards on pearl. The filters live in the address (header search, tiles and card all write there):
+ * with none it lists every upcoming event, with any it shows the server's search results.
  */
 export default function EventsPage() {
   const { session } = useAuth()
   const token = session?.token ?? ''
+  const [params, setParams] = useSearchParams()
   const [upcoming, setUpcoming] = useState<LoadState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
+  const [results, setResults] = useState<{ key: string; state: LoadState } | null>(null)
 
-  const [query, setQuery] = useState<SearchQuery>({})
-  const [category, setCategory] = useState<Category | null>(null)
-  const [results, setResults] = useState<LoadState | null>(null)
-  const [searchBarKey, setSearchBarKey] = useState(0)
-  const latestSearch = useRef(0)
+  const filters = filtersFromParams(params)
+  /** Same filters, same key: the effect below re-runs only when the search really changes. */
+  const searchKey = JSON.stringify(filters)
+  const filtering = Object.keys(filters).length > 0
+  const category = filters.category ?? null
+  const searchingText = Object.keys(filters).some((key) => key !== 'category')
+  const panel: PanelFilters = Object.fromEntries(PANEL_KEYS.filter((key) => key in filters).map((key) => [key, filters[key]]))
 
   // Fetch upcoming events on arrival and again on each retry; a reply after leaving the page is ignored.
   useEffect(() => {
@@ -46,36 +54,37 @@ export default function EventsPage() {
     }
   }, [token, attempt])
 
+  // Search whenever the address carries filters. Replies are stored with their key, so an older,
+  // slower reply is never shown for a newer search.
+  useEffect(() => {
+    if (searchKey === '{}') return
+    let current = true
+    searchEvents(token, JSON.parse(searchKey) as EventFilters).then(
+      (events) => current && setResults({ key: searchKey, state: { status: 'ready', events } }),
+      (error: unknown) =>
+        current && setResults({ key: searchKey, state: { status: 'error', message: messageOf(error, 'Search failed.') } }),
+    )
+    return () => {
+      current = false
+    }
+  }, [token, searchKey])
+
   const retry = () => {
     setUpcoming({ status: 'loading' })
     setAttempt((n) => n + 1)
   }
 
-  /** Applies new filters. Only the newest search's reply is shown, so a slow older one cannot win. */
-  const applyFilters = (nextQuery: SearchQuery, nextCategory: Category | null) => {
-    setQuery(nextQuery)
-    setCategory(nextCategory)
-    const request = ++latestSearch.current
-    if (Object.keys(nextQuery).length === 0 && !nextCategory) {
-      setResults(null)
-      return
-    }
-    setResults({ status: 'loading' })
-    searchEvents(token, nextCategory ? { ...nextQuery, category: nextCategory } : nextQuery).then(
-      (events) => request === latestSearch.current && setResults({ status: 'ready', events }),
-      (error: unknown) =>
-        request === latestSearch.current && setResults({ status: 'error', message: messageOf(error, 'Search failed.') }),
-    )
-  }
-
-  const clearAll = () => {
-    setSearchBarKey((n) => n + 1) // remounts the search bar with empty fields
-    applyFilters({}, null)
-  }
+  const chooseCategory = (next: Category | null) => setParams(withParams(params, { category: next }))
+  const applyPanel = (next: PanelFilters) =>
+    setParams(withParams(params, Object.fromEntries(PANEL_KEYS.map((key) => [key, next[key]]))))
+  const clearAll = () => setParams(new URLSearchParams())
 
   const events = upcoming.status === 'ready' ? upcoming.events : []
-  const searchingText = Object.keys(query).length > 0
-  const list: LoadState = results ?? upcoming
+  const list: LoadState = !filtering
+    ? upcoming
+    : results?.key === searchKey
+      ? results.state
+      : { status: 'loading' }
   const heading = searchingText ? 'Search results' : category ? `${formatCategory(category)} events` : 'All upcoming events'
 
   return (
@@ -110,8 +119,9 @@ export default function EventsPage() {
 
         {events.length > 0 && (
           <>
-            <CategoryTiles selected={category} onSelect={(next) => applyFilters(query, next)} />
-            <SearchBar key={searchBarKey} onSearch={(next) => applyFilters(next, category)} onClear={clearAll} />
+            <CategoryTiles selected={category} onSelect={chooseCategory} />
+            {/* Remounts with the address's values whenever they change (e.g. after Clear filters). */}
+            <FiltersCard key={JSON.stringify(panel)} applied={panel} onApply={applyPanel} onClear={clearAll} />
 
             <section aria-labelledby="list-heading" className="flex flex-col gap-md">
               <div className="flex items-baseline justify-between gap-sm">

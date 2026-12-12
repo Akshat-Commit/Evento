@@ -316,20 +316,26 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
 - **Category tiles** ("Explore events"): one toggle tile per category, pearl-white with an 8x8 **pixel-art icon**
   drawn in code. The chosen tile turns obsidian with a lustre icon and filters the event grid; pressing it again
   shows everything.
-- **Search bar** ("Find events", `role="search"`): a pearl-white card under the category tiles. A search box with a
-  muted magnifier icon, a ghost **Filters** button (chevron flips when open) and the primary **Search** button; it
-  searches on submit, not on every keystroke. Filters opens a panel of Venue, From/To date and Min/Max price, with
-  Clear filters. Impossible ranges are stopped in the form with a danger message. While any filter is on, the list
-  heading reads "Search results" and an empty result offers Clear filters.
+- **Header search** (`role="search"`, every page): a rounded-full `obsidian-raised` field with a muted magnifier
+  and a small pearl round submit button with an arrow. Enter or the button opens the dashboard with the name in
+  the address, keeping filters already applied.
+- **Filters card** ("Filter events"): a pearl-white card under the category tiles. A ghost **Filters** toggle with a
+  short status ("2 filters on"), opening Venue, From/To date and Min/Max price with Clear filters and the primary
+  Apply filters. It opens pre-filled when the address carries filters. Impossible ranges are stopped in the form
+  with a danger message.
+- **Search state lives in the address** (`/events?name=jazz&category=concert&maxPrice=2000`): header search,
+  tiles and Filters card all write there, so results survive a reload, can be shared, and Back undoes a search.
+  While any filter is on, the list heading reads "Search results" and an empty result offers Clear filters.
 - **Hero band** (dashboard): a textured obsidian band under the header with the pixel grid motif, a mono eyebrow,
   one Space Grotesk display line and a muted one-line subtitle, all centred, with the search bar (F4) below it.
   Calls to action on obsidian come in a pair: `button-on-dark` (pearl, primary) next to `button-ghost-on-dark`
   (obsidian raised with a 1px `obsidian-line` border, secondary).
-- **Header** (`header`): flat obsidian bar with a 1px `obsidian-line` bottom edge. Three columns: pearl logo left;
-  the nav **centred** in a raised pill (`obsidian-raised`, 1px `obsidian-line` border) where the current page is a
+- **Header** (`header`): flat obsidian bar with a 1px `obsidian-line` bottom edge. Pearl logo left, then
+  the nav in a raised pill (`obsidian-raised`, 1px `obsidian-line` border) where the current page is a
   lighter `obsidian-hover` segment; on the right a lustre initials avatar, the user's name, and **Log out** as its
-  own pill (`obsidian-hover` with border, turning pearl with obsidian text on hover). On phones the nav pill drops
-  to a second row and the name hides behind the avatar. The Admin link only appears for admins.
+  own pill (`obsidian-hover` with border, turning pearl with obsidian text on hover). The header search sits between
+  the nav and the user. On phones: logo and user on the first row, full-width search on the second, the nav pill
+  on the third, and the name hides behind the avatar. The Admin link only appears for admins.
 - **Event card** (`card-event`): pearl-white card; category chip and title on top; date, time and venue as icon
   rows in muted ink with numbers in Geist Mono; price and seats left at the bottom (`seats-low` when 5 or fewer);
   one full-width primary button. Sold out or started events show the disabled button with the word on it.

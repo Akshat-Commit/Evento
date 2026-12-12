@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router'
 import logoPearl from '../assets/evento-logo-pearl.webp'
 import { useAuth } from '../auth/useAuth'
+import HeaderSearch from './HeaderSearch'
 
 /** Links sit in a raised pill in the middle of the header; the current page gets a lighter segment. */
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -22,14 +23,14 @@ export default function AppShell() {
   return (
     <div className="min-h-screen bg-pearl">
       <header className="bg-obsidian-texture border-b border-obsidian-line text-pearl">
-        <div className="mx-auto grid min-h-16 max-w-[1200px] grid-cols-[1fr_auto] items-center gap-x-md gap-y-sm px-md py-sm sm:px-lg md:grid-cols-[1fr_auto_1fr]">
-          <NavLink to="/events" className="focus-on-dark justify-self-start rounded-sm">
+        <div className="mx-auto grid min-h-16 max-w-[1200px] grid-cols-[1fr_auto] items-center gap-x-md gap-y-sm px-md py-sm sm:px-lg lg:grid-cols-[auto_auto_1fr_auto]">
+          <NavLink to="/events" className="focus-on-dark order-1 justify-self-start rounded-sm">
             <img src={logoPearl} alt="Evento" width={1439} height={301} className="h-auto w-24" />
           </NavLink>
 
           <nav
             aria-label="Main"
-            className="order-last col-span-2 flex items-center gap-1 justify-self-center rounded-full border border-obsidian-line bg-obsidian-raised p-1 md:order-none md:col-span-1"
+            className="order-4 col-span-2 flex items-center gap-1 justify-self-center rounded-full border border-obsidian-line bg-obsidian-raised p-1 lg:order-2 lg:col-span-1"
           >
             <NavLink to="/events" className={navLinkClass}>
               Events
@@ -44,7 +45,11 @@ export default function AppShell() {
             )}
           </nav>
 
-          <div className="flex items-center gap-sm justify-self-end">
+          <div className="order-3 col-span-2 w-full justify-self-center lg:col-span-1 lg:max-w-[26rem]">
+            <HeaderSearch />
+          </div>
+
+          <div className="order-2 flex items-center gap-sm justify-self-end lg:order-4">
             <span
               aria-hidden="true"
               className="grid size-8 shrink-0 place-items-center rounded-full bg-lustre text-caption font-semibold text-primary"
