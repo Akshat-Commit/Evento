@@ -79,6 +79,7 @@ describe('GET /api/events', () => {
         date: event.date.toISOString(),
         ticketPrice: 1500,
         seatsAvailable: 0,
+        posterUrl: null,
       },
     ]);
   });

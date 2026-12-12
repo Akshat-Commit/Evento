@@ -100,7 +100,7 @@ describe('POST /api/events', () => {
         .send(validEvent);
 
       expect(response.status).toBe(201);
-      expect(response.body.event).toEqual({ id: expect.any(Number), ...validEvent });
+      expect(response.body.event).toEqual({ id: expect.any(Number), ...validEvent, posterUrl: null });
     });
   });
 
