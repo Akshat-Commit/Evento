@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { bookTickets, type Booking } from '../api/bookings'
 import type { EventSummary } from '../api/events'
@@ -15,6 +16,10 @@ interface BookingDialogProps {
 
 const ticketsLabel = (count: number) => `${count} ${count === 1 ? 'ticket' : 'tickets'}`
 
+/** Where the count settles; at a limit it also shakes sideways once (not with reduced motion). */
+const settle = (atLimit: boolean, reduced: boolean | null) =>
+  atLimit && !reduced ? { y: 0, opacity: 1, x: [0, -4, 4, -2, 0] } : { y: 0, opacity: 1, x: 0 }
+
 const stepClass =
   'grid size-11 place-items-center rounded-full border border-pearl-soft bg-pearl-white text-title text-primary transition-colors duration-[120ms] ease-out hover:bg-pearl-soft disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-pearl-white'
 
@@ -29,6 +34,15 @@ export default function BookingDialog({ event, token, onBooked, onClose }: Booki
   const [error, setError] = useState<string | null>(null)
   const [booked, setBooked] = useState<Booking | null>(null)
   const maxTickets = Math.max(1, event.seatsAvailable)
+  // Which way the last step went (-1, 0, +1), so the count rolls in from that side.
+  const [direction, setDirection] = useState(0)
+  const reduced = useReducedMotion()
+  const step = (by: -1 | 1) => {
+    setDirection(by)
+    setTickets((n) => n + by)
+  }
+  // DESIGN.md: the stepper gives a small horizontal shake when it reaches its minimum or maximum.
+  const reachedLimit = (direction < 0 && tickets === 1) || (direction > 0 && tickets === maxTickets)
 
   // After booking, Confirm is gone; move focus to Done so keyboard users stay inside the dialog.
   const done = useRef<HTMLButtonElement>(null)
@@ -81,19 +95,28 @@ export default function BookingDialog({ event, token, onBooked, onClose }: Booki
                 type="button"
                 aria-label="Fewer tickets"
                 disabled={tickets <= 1 || pending}
-                onClick={() => setTickets((n) => n - 1)}
+                onClick={() => step(-1)}
                 className={stepClass}
               >
                 <span aria-hidden="true">−</span>
               </button>
-              <span aria-live="polite" className="font-numeric min-w-[5.5rem] text-center text-numeric text-primary">
-                {ticketsLabel(tickets)}
+              {/* The live region stays put; only the text inside it rolls, so every new count is announced. */}
+              <span aria-live="polite" className="font-numeric min-w-[5.5rem] overflow-hidden text-center text-numeric text-primary">
+                <motion.span
+                  key={tickets}
+                  className="inline-block"
+                  initial={reduced || direction === 0 ? false : { y: direction * 10, opacity: 0 }}
+                  animate={settle(reachedLimit, reduced)}
+                  transition={{ duration: 0.24, ease: [0.2, 0, 0, 1] }}
+                >
+                  {ticketsLabel(tickets)}
+                </motion.span>
               </span>
               <button
                 type="button"
                 aria-label="More tickets"
                 disabled={tickets >= maxTickets || pending}
-                onClick={() => setTickets((n) => n + 1)}
+                onClick={() => step(1)}
                 className={stepClass}
               >
                 <span aria-hidden="true">+</span>
