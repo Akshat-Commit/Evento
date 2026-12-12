@@ -5,6 +5,20 @@ import { cleanup } from '@testing-library/react'
 import { afterEach, beforeEach, vi } from 'vitest'
 
 /**
+ * jsdom has no IntersectionObserver, which motion's scroll reveal (whileInView) needs.
+ * This stand-in never fires, so revealed content simply stays in the DOM as rendered.
+ */
+class IntersectionObserverStub {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return []
+  }
+}
+vi.stubGlobal('IntersectionObserver', IntersectionObserverStub)
+
+/**
  * Every test runs at this moment, so "has this event started?" gets the same answer on any day.
  * Fixture dates are written relative to it: after it means upcoming, before it means started.
  * Only Date is faked; timers stay real, so user-event and findBy* keep working.
