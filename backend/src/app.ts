@@ -16,6 +16,7 @@ import { EventsController } from './events/events.controller';
 import { createEventsRouter } from './events/events.routes';
 import { EventsService } from './events/events.service';
 import { createRequireAuth } from './middleware/auth.middleware';
+import { securityHeaders } from './middleware/security.headers';
 import { systemClock } from './shared/clock';
 
 /**
@@ -25,13 +26,15 @@ import { systemClock } from './shared/clock';
  */
 export function createApp(): Express {
   const app = express();
+  app.disable('x-powered-by');
+  app.use(securityHeaders);
   app.use(express.json());
 
   app.get('/api/health', (_req, res) => {
     res.status(200).json({ status: 'ok' });
   });
 
-  const tokenService = new JwtTokenService(requireEnv('JWT_SECRET'));
+  const tokenService = new JwtTokenService(requireStrongSecret('JWT_SECRET'));
   const authService = new AuthService(
     new PrismaUserRepository(prisma),
     new BcryptPasswordHasher(),
@@ -56,6 +59,17 @@ export function createApp(): Express {
   app.use(errorHandler);
 
   return app;
+}
+
+/** Anyone who guesses the JWT secret can forge an admin token, so short secrets are refused. */
+const MIN_SECRET_LENGTH = 32;
+
+function requireStrongSecret(name: string): string {
+  const value = requireEnv(name);
+  if (value.length < MIN_SECRET_LENGTH) {
+    throw new Error(`${name} must be at least ${MIN_SECRET_LENGTH} characters`);
+  }
+  return value;
 }
 
 /** Reads a required setting from the environment and fails fast at startup if it is missing. */

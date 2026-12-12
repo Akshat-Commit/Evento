@@ -1,4 +1,6 @@
 import { ConflictError, UnauthorizedError } from '../errors/app.errors';
+import { systemClock } from '../shared/clock';
+import { LoginThrottle } from './login.throttle';
 import { PasswordHasher } from './password.hasher';
 import { TokenService } from './token.service';
 import { UserRepository } from './user.repository';
@@ -13,6 +15,7 @@ export class AuthService {
     private readonly users: UserRepository,
     private readonly passwordHasher: PasswordHasher,
     private readonly tokens: TokenService,
+    private readonly loginThrottle = new LoginThrottle(systemClock),
   ) {}
 
   async register(input: RegisterInput): Promise<PublicUser> {
@@ -27,6 +30,8 @@ export class AuthService {
   }
 
   async login(input: LoginInput): Promise<LoginResult> {
+    this.loginThrottle.assertAllowed(input.email);
+
     const user = await this.users.findByEmail(input.email);
     // Always run the password check, even for unknown emails, so the response
     // time does not reveal whether an account exists.
@@ -36,9 +41,11 @@ export class AuthService {
     );
 
     if (!user || !passwordMatches) {
+      this.loginThrottle.recordFailure(input.email);
       throw new UnauthorizedError('Invalid email or password');
     }
 
+    this.loginThrottle.reset(input.email);
     const token = this.tokens.sign({ sub: user.id, role: user.role });
     return { token, user: toPublicUser(user) };
   }

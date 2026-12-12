@@ -46,3 +46,10 @@ export class NotFoundError extends AppError {
     super(message, 404);
   }
 }
+
+/** 429: the caller has tried too often and must wait before trying again. */
+export class TooManyRequestsError extends AppError {
+  constructor(message: string) {
+    super(message, 429);
+  }
+}

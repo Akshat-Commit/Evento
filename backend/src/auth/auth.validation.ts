@@ -5,10 +5,12 @@ import { LoginInput, RegisterInput } from './user.types';
 /** Simple shape check: something@something.something, with no spaces. */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const MIN_PASSWORD_LENGTH = 8;
+export const MIN_PASSWORD_LENGTH = 8;
 
 /** bcrypt only uses the first 72 bytes of a password, so longer ones are rejected. */
-const MAX_PASSWORD_LENGTH = 72;
+export const MAX_PASSWORD_LENGTH = 72;
+
+const MAX_NAME_LENGTH = 100;
 
 /**
  * Checks a register request body and returns only the fields we accept.
@@ -20,6 +22,10 @@ export function validateRegisterInput(body: unknown): RegisterInput {
   const name = requireText(fields.name, 'name').trim();
   const email = normalizeEmail(requireText(fields.email, 'email'));
   const password = requireText(fields.password, 'password');
+
+  if (name.length > MAX_NAME_LENGTH) {
+    throw new ValidationError(`Name must be at most ${MAX_NAME_LENGTH} characters`);
+  }
 
   if (!EMAIL_PATTERN.test(email)) {
     throw new ValidationError('Email is invalid');

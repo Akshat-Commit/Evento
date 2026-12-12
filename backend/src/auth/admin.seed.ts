@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from './auth.validation';
 import { BcryptPasswordHasher } from './password.hasher';
 import { ADMIN_ROLE } from './user.types';
 
@@ -17,6 +18,13 @@ export interface AdminSettings {
  */
 export async function seedAdmin(db: PrismaClient, settings: AdminSettings): Promise<void> {
   const email = settings.email.trim().toLowerCase();
+  const { length } = settings.password;
+  // The admin is the most powerful account, so it gets at least the same rules as everyone else.
+  if (length < MIN_PASSWORD_LENGTH || length > MAX_PASSWORD_LENGTH) {
+    throw new Error(
+      `ADMIN_PASSWORD must be at least ${MIN_PASSWORD_LENGTH} characters and at most ${MAX_PASSWORD_LENGTH}`,
+    );
+  }
 
   const existing = await db.user.findUnique({ where: { email } });
   if (existing) {
