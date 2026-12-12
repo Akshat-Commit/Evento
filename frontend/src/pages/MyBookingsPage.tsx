@@ -85,7 +85,7 @@ function BookingCard({ booking, token, onCancelled }: BookingCardProps) {
   }
 
   return (
-    <article ref={card} tabIndex={-1} aria-labelledby={titleId} className="flex flex-col gap-md rounded-lg bg-pearl-white p-lg shadow-card">
+    <article ref={card} tabIndex={-1} aria-labelledby={titleId} className="flex flex-col gap-md overflow-hidden rounded-lg bg-pearl-white p-lg shadow-card">
       <div className="flex flex-col gap-md sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-xs">
           <p className="font-eyebrow text-eyebrow uppercase tracking-[0.14em] text-ink-muted">
@@ -103,7 +103,10 @@ function BookingCard({ booking, token, onCancelled }: BookingCardProps) {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-sm border-t border-dashed border-pearl-soft pt-md">
+      <div className="relative flex flex-wrap items-center justify-between gap-sm border-t border-dashed border-pearl-soft pt-md">
+        {/* Ticket notches where the tear line meets the card's edges; page-coloured, so they read as cut-outs. */}
+        <span aria-hidden="true" className="absolute -top-3 -left-[2.25rem] size-6 rounded-full bg-pearl" />
+        <span aria-hidden="true" className="absolute -top-3 -right-[2.25rem] size-6 rounded-full bg-pearl" />
         <p className="text-caption text-ink-muted">{`Booked ${formatEventDate(booking.bookedAt)}`}</p>
         {canCancel(booking) && !confirming && (
           <Button ref={cancelButton} variant="secondary" onClick={ask}>
