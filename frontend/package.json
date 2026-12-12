@@ -14,8 +14,6 @@
     "design:sync": "designmd export --format css-tailwind DESIGN.md > src/theme.css"
   },
   "dependencies": {
-    "@fontsource/geist-mono": "^5.3.1",
-    "@fontsource/inter": "^5.3.1",
     "@fontsource/space-grotesk": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

@@ -22,7 +22,7 @@ export default function AppShell() {
 
   return (
     <div className="min-h-screen bg-pearl">
-      <header className="bg-obsidian-texture border-b border-obsidian-line text-pearl">
+      <header className="bg-obsidian-texture sticky top-0 z-40 border-b border-obsidian-line text-pearl">
         <div className="mx-auto grid min-h-16 max-w-[1200px] grid-cols-[1fr_auto] items-center gap-x-md gap-y-sm px-md py-sm sm:px-lg lg:grid-cols-[auto_auto_1fr_auto]">
           <NavLink to="/events" className="focus-on-dark order-1 justify-self-start rounded-sm">
             <img src={logoPearl} alt="Evento" width={1439} height={301} className="h-auto w-24" />

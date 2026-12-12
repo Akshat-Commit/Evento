@@ -29,6 +29,11 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Space Grotesk's figures vary in width; even-width ones keep prices, dates and seats lined up. */
+  .font-numeric {
+    font-variant-numeric: tabular-nums;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;

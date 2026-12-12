@@ -26,40 +26,40 @@ typography:
     lineHeight: 1.1
     letterSpacing: -0.02em
   headline:
-    fontFamily: Inter
+    fontFamily: Space Grotesk
     fontSize: 24px
     fontWeight: 600
     lineHeight: 1.25
     letterSpacing: -0.015em
   title:
-    fontFamily: Inter
+    fontFamily: Space Grotesk
     fontSize: 18px
     fontWeight: 600
     lineHeight: 1.35
   body:
-    fontFamily: Inter
+    fontFamily: Space Grotesk
     fontSize: 16px
     fontWeight: 400
     lineHeight: 1.5
   label:
-    fontFamily: Inter
+    fontFamily: Space Grotesk
     fontSize: 14px
     fontWeight: 500
     lineHeight: 1.4
   caption:
-    fontFamily: Inter
+    fontFamily: Space Grotesk
     fontSize: 12px
     fontWeight: 500
     lineHeight: 1.4
     letterSpacing: 0.04em
   eyebrow:
-    fontFamily: Geist Mono
+    fontFamily: Space Grotesk
     fontSize: 12px
     fontWeight: 500
     lineHeight: 1.4
     letterSpacing: 0.14em
   numeric:
-    fontFamily: Geist Mono
+    fontFamily: Space Grotesk
     fontSize: 14px
     fontWeight: 500
     lineHeight: 1.4
@@ -233,8 +233,8 @@ the login panel and hero areas. **Pearl** is a warm off-white used for pages, ca
 things people read and click always sit on a light, easy surface.
 
 The wordmark mixes chunky pixel letters with one flowing serif italic "e". The interface stays quiet so the
-logo carries that personality: crisp geometric UI (Inter, square-ish 10px corners, mono numbers) and one
-geometric display voice (Space Grotesk) for hero lines such as "Book the moment.". The logo is the only
+logo carries that personality: crisp geometric UI (square-ish 10px corners, even-width numbers) set in one
+geometric typeface, Space Grotesk, with its largest size for hero lines such as "Book the moment.". The logo is the only
 serif element in the product.
 
 The logo lives in `src/assets/`: `evento-logo-pearl.webp` on obsidian, `evento-logo-obsidian.webp` on pearl.
@@ -255,14 +255,14 @@ It appears on the login screen and in the dashboard header, always with the acce
 
 ## Typography
 
-- **Space Grotesk** (display, 36px, regular, -0.02em): one hero line per screen, e.g. "Book the moment." under the
-  logo. Geometric and calm, so it sits next to the pixel-and-serif logo without competing with it.
-- **Inter** for everything else: headline 24/600, title 18/600, body 16/400, label 14/500, caption 12/500 with
-  slight tracking for chips and badges.
-- **Geist Mono eyebrow** (12px, 500, 0.14em tracking, UPPERCASE): short labels above headlines and in hero bands,
-  such as "UPCOMING · 12 EVENTS" or "YOUR TICKETS". Muted pearl on obsidian, muted ink on pearl.
-- **Geist Mono** (numeric) for prices, dates, times, seat counts and booking ids, so numbers line up and feel
-  ticket-like, matching the pixel letters of the logo.
+- **Space Grotesk everywhere**, one typeface for the whole app, so every screen reads in the same voice.
+  Geometric and calm, it sits next to the pixel-and-serif logo without competing with it.
+- **Display** (36px, regular, -0.02em): one hero line per screen, such as an event name in the spotlight.
+- Headline 24/600, title 18/600, body 16/400, label 14/500, caption 12/500 with slight tracking for chips and badges.
+- **Eyebrow** (12px, 500, 0.14em tracking, UPPERCASE): short labels above headlines and in hero bands, such as
+  "UPCOMING · 12 EVENTS" or "YOUR TICKETS". Muted pearl on obsidian, muted ink on pearl.
+- **Numeric** (16px, 500) for prices, dates, times, seat counts and booking ids, with tabular (even-width) figures
+  so numbers line up.
 - Body text never goes below 16px on inputs, so phones do not zoom in when a field is focused.
 
 ## Layout
@@ -332,7 +332,8 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
   one Space Grotesk display line and a muted one-line subtitle, all centred, with the search bar (F4) below it.
   Calls to action on obsidian come in a pair: `button-on-dark` (pearl, primary) next to `button-ghost-on-dark`
   (obsidian raised with a 1px `obsidian-line` border, secondary).
-- **Header** (`header`): flat obsidian bar with a 1px `obsidian-line` bottom edge. Pearl logo left, then
+- **Header** (`header`): flat obsidian bar with a 1px `obsidian-line` bottom edge, **pinned to the top** of the
+  window while the page scrolls under it. Pearl logo left, then
   the nav in a raised pill (`obsidian-raised`, 1px `obsidian-line` border) where the current page is a
   lighter `obsidian-hover` segment; on the right a lustre initials avatar, the user's name, and **Log out** as its
   own pill (`obsidian-hover` with border, turning pearl with obsidian text on hover). The header search sits between
@@ -341,9 +342,9 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
 - **Event card** (`card-event`): pearl-white card with the event's **poster** on top in a 4:5 frame that keeps the
   poster's top (lazy-loaded, alt "Poster for <name>"); without one, the category's pixel icon in lustre on obsidian,
   decorative, so the grid never shows a gap or a broken image. Below: category chip and title; date, time and venue as icon
-  rows in muted ink with numbers in Geist Mono; price and seats left at the bottom (`seats-low` when 5 or fewer);
+  rows in muted ink with numbers in the numeric style; price and seats left at the bottom (`seats-low` when 5 or fewer);
   one full-width primary button. Sold out or started events show the disabled button with the word on it.
-- **Book dialog** (`dialog`): event name as title, a − / quantity / + stepper, a live total in Geist Mono, then
+- **Book dialog** (`dialog`): event name as title, a − / quantity / + stepper, a live total in the numeric style, then
   "Confirm booking" (primary) and "Cancel" (secondary). Escape closes it and focus returns to the Book button.
 - **Forms** (`input`, `field-error`): a visible label above every field, a 2px obsidian focus ring on pearl
   (lustre on obsidian), and the error message under the field in danger red.
@@ -353,7 +354,7 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
 
 - Do keep text and controls on pearl surfaces; use obsidian for framing (shell, hero, login panel).
 - Do meet WCAG AA (4.5:1) for all text, and give every control a visible focus state and a 44px touch target.
-- Do use Geist Mono for every number a user compares (price, seats, dates).
+- Do use the numeric style (tabular figures) for every number a user compares (price, seats, dates).
 - Don't use lustre as text on pearl, and don't add other brand colours.
 - Don't add serif fonts; the logo's italic "e" is the only serif, which keeps it special.
 - Don't use more than one display line per screen.
