@@ -53,12 +53,15 @@ describe('booking seats under simultaneous requests', () => {
       .forEach((r) => expect(r.body).toEqual({ error: 'Not enough seats available' }));
   });
 
-  it('never lets the seats go below zero, even with a bigger rush', async () => {
+  it('never lets the seats go below zero, and answers every booking cleanly, even with a bigger rush', async () => {
     const event = await createEvent({ seatsAvailable: 5 });
     const tokens = await loginUsers(10);
 
-    await rush(tokens, event.id, 2);
+    const responses = await rush(tokens, event.id, 2);
 
+    // Each person is told "booked" or "not enough seats": nobody gets a server error from the rush.
+    const statuses = responses.map((r) => r.status).sort();
+    expect(statuses).toEqual([201, 201, 400, 400, 400, 400, 400, 400, 400, 400]);
     const after = await testDb.event.findUniqueOrThrow({ where: { id: event.id } });
     expect(after.seatsAvailable).toBe(1);
   });
