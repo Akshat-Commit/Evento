@@ -80,6 +80,14 @@ export async function updateEvent(token: string, eventId: number, changes: Event
   return event
 }
 
+/**
+ * Deletes an event (DELETE /api/events/:id, admin only). The server refuses with 409 while the event
+ * has confirmed bookings; its cancelled bookings go with it.
+ */
+export async function deleteEvent(token: string, eventId: number): Promise<void> {
+  await apiRequest<void>(`/events/${eventId}`, { method: 'DELETE', token })
+}
+
 /** Puts more seats on sale (POST /api/events/:id/add-seats, admin only); returns the event with its new count. */
 export async function addSeats(token: string, eventId: number, seats: number): Promise<EventSummary> {
   const { event } = await apiRequest<{ event: EventSummary }>(`/events/${eventId}/add-seats`, {

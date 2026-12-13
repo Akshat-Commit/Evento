@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { createEvent, listUpcomingEvents, updateEvent, type EventChanges, type EventSummary, type NewEvent } from '../api/events'
+import {
+  createEvent,
+  deleteEvent,
+  listUpcomingEvents,
+  updateEvent,
+  type EventChanges,
+  type EventSummary,
+  type NewEvent,
+} from '../api/events'
 import { useAuth } from '../auth/useAuth'
+import DeleteEventDialog from '../admin/DeleteEventDialog'
 import EventFormDialog from '../admin/EventFormDialog'
 import SeatsAdder from '../admin/SeatsAdder'
 import Button from '../components/Button'
@@ -13,14 +22,14 @@ type LoadState =
   | { status: 'error'; message: string }
   | { status: 'ready'; events: EventSummary[] }
 
-/** Which dialog is open: the empty form, or the form for one event. */
-type Dialog = { mode: 'create' } | { mode: 'edit'; event: EventSummary } | null
+/** Which dialog is open: the empty form, the form for one event, or the delete confirmation. */
+type Dialog = { mode: 'create' } | { mode: 'edit'; event: EventSummary } | { mode: 'delete'; event: EventSummary } | null
 
 const messageOf = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback)
 
 
 /**
- * "Manage events" (admins only): the upcoming events in a table, with New event, Edit and Add seats.
+ * "Manage events" (admins only): the upcoming events in a table, with New event, Edit, Add seats and Delete.
  * The API lists upcoming events only, so past events do not appear here.
  */
 export default function AdminEventsPage() {
@@ -35,6 +44,8 @@ export default function AdminEventsPage() {
   const { show } = useToast()
   /** The button that opened the dialog, to give focus back when it closes. */
   const opener = useRef<HTMLElement | null>(null)
+  /** After a delete the row (and its button) is gone, so focus moves to the page heading. */
+  const heading = useRef<HTMLHeadingElement>(null)
   /** Each row's Add seats button, so focus can return to it when the inline form closes. */
   const addSeatsButtons = useRef(new Map<number, HTMLButtonElement>())
   const refocusAddSeats = useRef<number | null>(null)
@@ -97,6 +108,18 @@ export default function AdminEventsPage() {
     show(`Saved ${event.name}.`)
   }
 
+  const remove = (deleted: EventSummary) => async () => {
+    await deleteEvent(token, deleted.id)
+    setDialog(null)
+    setState((current) =>
+      current.status === 'ready'
+        ? { status: 'ready', events: current.events.filter((event) => event.id !== deleted.id) }
+        : current,
+    )
+    heading.current?.focus()
+    show(`Deleted ${deleted.name}.`)
+  }
+
   const seatsAdded = (event: EventSummary, seats: number) => {
     closeSeatsAdder(event.id)
     replace(event)
@@ -108,7 +131,9 @@ export default function AdminEventsPage() {
       <div className="flex flex-wrap items-end justify-between gap-md">
         <div className="flex flex-col gap-xs">
           <p className="font-eyebrow text-eyebrow uppercase tracking-[0.14em] text-ink-muted">Admin</p>
-          <h1 className="text-headline font-semibold text-primary">Manage events</h1>
+          <h1 ref={heading} tabIndex={-1} className="text-headline font-semibold text-primary focus:outline-none">
+            Manage events
+          </h1>
         </div>
         <Button onClick={() => openDialog({ mode: 'create' })}>
           New event
@@ -197,6 +222,14 @@ export default function AdminEventsPage() {
                         >
                           Add seats
                         </Button>
+                        <Button
+                          variant="ghost"
+                          aria-label={`Delete ${event.name}`}
+                          onClick={() => openDialog({ mode: 'delete', event })}
+                          className="text-danger hover:bg-danger-soft"
+                        >
+                          Delete
+                        </Button>
                       </div>
                     )}
                   </td>
@@ -210,6 +243,9 @@ export default function AdminEventsPage() {
       {dialog?.mode === 'create' && <EventFormDialog mode="create" onSubmit={create} onClose={closeDialog} />}
       {dialog?.mode === 'edit' && (
         <EventFormDialog mode="edit" event={dialog.event} onSubmit={update(dialog.event.id)} onClose={closeDialog} />
+      )}
+      {dialog?.mode === 'delete' && (
+        <DeleteEventDialog event={dialog.event} onConfirm={remove(dialog.event)} onClose={closeDialog} />
       )}
     </main>
   )

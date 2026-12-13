@@ -419,7 +419,12 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
   numeric style; on phones the table scrolls sideways inside its card. **New event** opens the event form in the same
   dialog as booking: two columns from 640px (code and category, date and time, price and seats; name, venue,
   poster and a four-line **About (optional)** text area, up to 1000 characters, full width), each problem under its field, the server's reason in a danger note, then Cancel and Create event.
-  Each row ends with secondary **Edit** and **Add seats** buttons (heard as "Edit <event>" and "Add seats to <event>").
+  Each row ends with secondary **Edit** and **Add seats** buttons and a quiet danger-red **Delete** (heard as
+  "Edit <event>", "Add seats to <event>" and "Delete <event>"). Delete asks first in a small dialog ("Delete <event>?",
+  the date and time, what goes with it, and "This cannot be undone." in obsidian) with **Keep event** (secondary,
+  focused first, the safe choice) and **Delete event** (`button-danger`, "Deleting…" while busy). The server refuses
+  while the event has confirmed bookings and its reason shows in a danger note in the dialog. After a delete the row
+  goes, a toast says "Deleted <event>.", and focus moves to the page heading.
   Edit opens the same form filled in, without a seats field, and saves only what changed ("Save changes"). Add seats
   turns the buttons into a small inline form: a seats number, primary **Add** and a quiet Cancel; Escape also cancels.
 
