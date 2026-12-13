@@ -1,6 +1,6 @@
 import { ConflictError, NotFoundError } from '../errors/app.errors';
 import { Clock } from '../shared/clock';
-import { EVENT_NOT_FOUND } from '../shared/domain';
+import { EVENT_NOT_FOUND, LIVE_FOR_MS } from '../shared/domain';
 import { EVENT_CODE_TAKEN, EventRepository } from './event.repository';
 import { CreateEventInput, EventRecord, EventSearchFilters, UpdateEventInput } from './event.types';
 
@@ -46,14 +46,19 @@ export class EventsService {
     return this.events.addSeats(id, seats);
   }
 
-  /** Events that have not started yet, soonest first (sold-out events included). */
+  /** Live and upcoming events, soonest first (sold-out events included); events that are over are left out. */
   listUpcoming(): Promise<EventRecord[]> {
-    return this.events.findUpcoming(this.clock.now());
+    return this.events.findUpcoming(this.liveSince());
   }
 
-  /** Upcoming events matching every given filter, soonest first. */
+  /** Live and upcoming events matching every given filter, soonest first. */
   search(filters: EventSearchFilters): Promise<EventRecord[]> {
-    return this.events.search(filters, this.clock.now());
+    return this.events.search(filters, this.liveSince());
+  }
+
+  /** The earliest start time of a show that is still live; anything earlier is over. */
+  private liveSince(): Date {
+    return new Date(this.clock.now().getTime() - LIVE_FOR_MS);
   }
 
   private async findOrFail(id: number): Promise<EventRecord> {

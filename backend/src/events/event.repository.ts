@@ -20,10 +20,10 @@ export interface EventRepository {
   addSeats(id: number, seats: number): Promise<EventRecord>;
   findById(id: number): Promise<EventRecord | null>;
   findByCode(code: string): Promise<EventRecord | null>;
-  /** Events whose date is after `now`, soonest first. */
-  findUpcoming(now: Date): Promise<EventRecord[]>;
+  /** Events whose date is after `since`, soonest first. */
+  findUpcoming(since: Date): Promise<EventRecord[]>;
   /** Upcoming events matching every given filter, soonest first. */
-  search(filters: EventSearchFilters, now: Date): Promise<EventRecord[]>;
+  search(filters: EventSearchFilters, since: Date): Promise<EventRecord[]>;
 }
 
 /** Only the public event fields (internal columns like createdAt stay inside the database). */
@@ -88,17 +88,17 @@ export class PrismaEventRepository implements EventRepository {
     return this.db.event.findUnique({ where: { code }, select: EVENT_FIELDS });
   }
 
-  findUpcoming(now: Date): Promise<EventRecord[]> {
+  findUpcoming(since: Date): Promise<EventRecord[]> {
     return this.db.event.findMany({
-      where: { date: { gt: now } },
+      where: { date: { gt: since } },
       orderBy: { date: 'asc' },
       select: EVENT_FIELDS,
     });
   }
 
-  search(filters: EventSearchFilters, now: Date): Promise<EventRecord[]> {
+  search(filters: EventSearchFilters, since: Date): Promise<EventRecord[]> {
     return this.db.event.findMany({
-      where: toSearchWhere(filters, now),
+      where: toSearchWhere(filters, since),
       orderBy: { date: 'asc' },
       select: EVENT_FIELDS,
     });
@@ -121,13 +121,13 @@ async function rejectDuplicateCode<T>(save: Promise<T>): Promise<T> {
 }
 
 /**
- * Turns search filters into a database query. Upcoming-only is always applied.
+ * Turns search filters into a database query. Only events after `since` (live or upcoming) are ever found.
  * On SQLite, `contains` uses LIKE, which ignores case for plain letters.
  */
-function toSearchWhere(filters: EventSearchFilters, now: Date): Prisma.EventWhereInput {
+function toSearchWhere(filters: EventSearchFilters, since: Date): Prisma.EventWhereInput {
   return {
     AND: [
-      { date: { gt: now } },
+      { date: { gt: since } },
       filters.name ? { name: { contains: filters.name } } : {},
       filters.venue ? { venue: { contains: filters.venue } } : {},
       filters.category ? { category: filters.category } : {},
