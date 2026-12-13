@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import { WriteQueue } from '../db/write.queue';
 import { ConflictError, ValidationError } from '../errors/app.errors';
 import { BOOKING_CANCELLED, BOOKING_CONFIRMED } from '../shared/domain';
 import { BookingRecord, NewBooking } from './booking.types';
@@ -35,12 +36,17 @@ const BOOKING_FIELDS = {
   event: { select: { id: true, name: true, venue: true, date: true } },
 } as const;
 
-/** BookingRepository backed by the Prisma database client. */
+/**
+ * BookingRepository backed by the Prisma database client. Booking and cancelling change seats,
+ * so their transactions go through one WriteQueue and never compete for SQLite's write lock.
+ */
 export class PrismaBookingRepository implements BookingRepository {
+  private readonly writes = new WriteQueue();
+
   constructor(private readonly db: PrismaClient) {}
 
   createWithSeatDecrement(booking: NewBooking): Promise<BookingRecord> {
-    return this.db.$transaction(async (tx) => {
+    return this.writes.run(() => this.db.$transaction(async (tx) => {
       // Check and subtract in ONE statement: the row only changes if enough seats
       // are left at that moment, so two bookings at once can never oversell.
       const { count } = await tx.event.updateMany({
@@ -52,7 +58,7 @@ export class PrismaBookingRepository implements BookingRepository {
       }
 
       return tx.booking.create({ data: booking, select: BOOKING_FIELDS });
-    });
+    }));
   }
 
   findByUser(userId: number): Promise<BookingRecord[]> {
@@ -69,7 +75,7 @@ export class PrismaBookingRepository implements BookingRepository {
   }
 
   cancelAndReturnSeats(booking: BookingRecord): Promise<BookingRecord> {
-    return this.db.$transaction(async (tx) => {
+    return this.writes.run(() => this.db.$transaction(async (tx) => {
       // Flip the status only if it is still CONFIRMED, in ONE statement: of two cancels
       // at the same moment only one can win, so the seats come back exactly once.
       const { count } = await tx.booking.updateMany({
@@ -85,6 +91,6 @@ export class PrismaBookingRepository implements BookingRepository {
         data: { seatsAvailable: { increment: booking.tickets } },
       });
       return tx.booking.findUniqueOrThrow({ where: { id: booking.id }, select: BOOKING_FIELDS });
-    });
+    }));
   }
 }
