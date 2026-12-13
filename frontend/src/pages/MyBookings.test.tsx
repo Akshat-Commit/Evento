@@ -76,6 +76,34 @@ describe('My Bookings', () => {
     expect(within(await bookingCard('Last Year Live')).queryByRole('button', { name: 'Cancel booking' })).not.toBeInTheDocument()
   })
 
+  it('says the show is live, instead of offering Cancel, once a booked event has started', async () => {
+    // The clock is frozen at 09:00 UTC on 1 Dec 2026; this show began an hour earlier.
+    const liveShow = makeBooking(4, 'Morning Jazz', { eventDate: '2026-12-01T08:00:00.000Z' })
+    await openMyBookings([liveShow])
+
+    const card = await bookingCard('Morning Jazz')
+    expect(within(card).getByText('Live now')).toBeInTheDocument()
+    expect(within(card).getByText("The show has started, so this booking can't be cancelled.")).toBeInTheDocument()
+    expect(within(card).queryByRole('button', { name: 'Cancel booking' })).not.toBeInTheDocument()
+  })
+
+  it('says the event is over, instead of offering Cancel, once it is long past', async () => {
+    await openMyBookings([pastGig])
+
+    const card = await bookingCard('Last Year Live')
+    expect(within(card).getByText('Event over')).toBeInTheDocument()
+    expect(within(card).getByText("This event has ended, so this booking can't be cancelled.")).toBeInTheDocument()
+    expect(within(card).queryByText('Live now')).not.toBeInTheDocument()
+  })
+
+  it('adds no live or ended note to a booking that was already cancelled', async () => {
+    await openMyBookings([makeBooking(5, 'Old Comedy', { status: 'CANCELLED', eventDate: '2026-01-10T18:00:00.000Z' })])
+
+    const card = await bookingCard('Old Comedy')
+    expect(within(card).queryByText('Event over')).not.toBeInTheDocument()
+    expect(within(card).queryByText(/can't be cancelled/)).not.toBeInTheDocument()
+  })
+
   it('asks before cancelling; Keep booking leaves it as it was', async () => {
     const user = await openMyBookings([demoPlay])
     const card = await bookingCard('Demo Play')
