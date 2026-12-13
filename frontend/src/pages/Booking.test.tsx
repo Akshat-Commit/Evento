@@ -143,6 +143,7 @@ describe('Booking tickets', () => {
     await user.keyboard('{Escape}')
 
     expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(within(dialog()).getByRole('button', { name: 'Cancel' })).toBeDisabled()
     answer({ id: 1, eventId: summerFest.id, tickets: 1, totalPrice: 1499, status: 'CONFIRMED' })
     expect(await within(dialog()).findByRole('status')).toHaveTextContent('Booked 1 ticket for Summer Music Fest.')
   })

@@ -154,6 +154,23 @@ describe('Admin: add seats', () => {
     expect(addSeats).not.toHaveBeenCalled()
   })
 
+  it('keeps the Add seats form while the seats are being added: Cancel and Escape wait', async () => {
+    let finish: (event: EventSummary) => void = () => {}
+    vi.mocked(addSeats).mockReturnValue(new Promise((resolve) => (finish = resolve)))
+    const user = await openAdmin()
+    listReturns({ ...demoPlay, seatsAvailable: 24 })
+
+    await user.click(within(row('Demo Play')).getByRole('button', { name: 'Add seats to Demo Play' }))
+    await user.type(screen.getByLabelText('Seats to add to Demo Play'), '10')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+
+    expect(within(row('Demo Play')).getByRole('button', { name: 'Cancel' })).toBeDisabled()
+    await user.type(screen.getByLabelText('Seats to add to Demo Play'), '{Escape}')
+    expect(screen.getByLabelText('Seats to add to Demo Play')).toBeInTheDocument()
+    finish({ ...demoPlay, seatsAvailable: 24 })
+    expect(await screen.findByRole('status')).toHaveTextContent('Added 10 seats to Demo Play.')
+  })
+
   it('gives focus back to the Add seats button after adding, cancelling or pressing Escape', async () => {
     vi.mocked(addSeats).mockResolvedValue({ ...demoPlay, seatsAvailable: 24 })
     const user = await openAdmin()

@@ -160,6 +160,22 @@ describe('Admin: manage events', () => {
     expect(form().getByLabelText('Code')).toHaveValue('FEST-2028')
   })
 
+  it('stays open while saving, so a refusal such as a taken code is still shown', async () => {
+    let refuse: (error: Error) => void = () => {}
+    vi.mocked(createEvent).mockReturnValue(new Promise((_, reject) => (refuse = reject)))
+    const user = await openAdmin([demoPlay])
+
+    await user.click(screen.getByRole('button', { name: 'New event' }))
+    await fillWinterFest(user)
+    await user.click(form().getByRole('button', { name: 'Create event' }))
+
+    expect(form().getByRole('button', { name: 'Cancel' })).toBeDisabled()
+    await user.keyboard('{Escape}')
+    expect(screen.getByRole('dialog', { name: 'New event' })).toBeInTheDocument()
+    refuse(new ApiError('Event code already exists', 409))
+    expect(await form().findByRole('alert')).toHaveTextContent('Event code already exists')
+  })
+
   it('sends the About text with a new event when one is written', async () => {
     vi.mocked(createEvent).mockResolvedValue(winterFest)
     const user = await openAdmin([])
