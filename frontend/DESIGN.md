@@ -322,7 +322,7 @@ replay on scrolling back. The quantity stepper gives a small
 horizontal shake when it hits its minimum or maximum. Only `transform` and `opacity` are animated. With
 `prefers-reduced-motion: reduce`, everything appears instantly and nothing shakes. Nothing loops, with three
 exceptions: loading skeletons pulse their opacity slowly so the wait reads as progress, the small red dot of a
-"Live now" booking pulses, and behind the logo on the
+"Live now" pill (event cards, spotlight, bookings) pulses, and behind the logo on the
 login panel and in the footer a few grid cells (Animated Grid Pattern, Magic UI) slowly light up in lustre at 25% and
 fade, inside a mask so the edges stay still. All hold still under reduced motion (the grids show their lines only).
 
@@ -330,7 +330,8 @@ fade, inside a mask so the edges stay still. All hold still under reduced motion
 
 Short, friendly and exact. Buttons start with a verb in sentence case: "Book tickets", "Cancel booking",
 "Add seats". Numbers are specific: "3 seats left", "Total ₹1,500". Errors say what happened and what to do:
-"Not enough seats available. Try fewer tickets." Statuses are single words: Confirmed, Cancelled, Sold out, Started.
+"Not enough seats available. Try fewer tickets." Statuses are single words: Confirmed, Cancelled, Sold out, Started (plus "Live now" and "Booking closed" for a
+show that is on).
 
 ## Components
 
@@ -390,6 +391,9 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
   the card starts with its details and never shows a dark stand-in or a broken image. Below: category chip and title; date, time and venue as icon
   rows in muted ink with numbers in the numeric style; price and seats left at the bottom (`seats-low` when 5 or fewer);
   one full-width primary button. Sold out or started events show the disabled button with the word on it.
+  A show stays listed for its first 3 hours (events have no end time); while it is on, its seats chip gives way to a
+  danger-soft "Live now" pill with a pulsing red dot, and the disabled button reads "Booking closed". The spotlight
+  shows the same pill above its date line.
 - **Book dialog** (`dialog`): a pearl-white panel over a blurred obsidian backdrop (a sheet at the bottom on phones,
   centred from 640px). With a poster it widens to 56rem and shows the poster on the left in a 4:5 frame (a short
   16:10 banner on top on phones), District-style. Eyebrow date and time, event name as title, venue; an **About**
