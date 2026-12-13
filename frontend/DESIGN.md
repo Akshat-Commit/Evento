@@ -282,7 +282,7 @@ It appears on the login screen and in the dashboard header, always with the acce
 - Headline 24/600, title 18/600, body 16/400, label 14/500, caption 12/500 with slight tracking for chips and badges.
 - **Eyebrow** (12px, 500, 0.14em tracking, UPPERCASE): short labels above headlines and in hero bands, such as
   "UPCOMING · 12 EVENTS" or "YOUR TICKETS". Muted pearl on obsidian, muted ink on pearl.
-- **Numeric** (16px, 500) for prices, dates, times, seat counts and booking ids, with tabular (even-width) figures
+- **Numeric** (14px, 500) for prices, dates, times, seat counts and booking ids, with tabular (even-width) figures
   so numbers line up.
 - Body text never goes below 16px on inputs, so phones do not zoom in when a field is focused.
 
@@ -304,18 +304,21 @@ Dialogs sit on an obsidian scrim at 60% opacity with a light backdrop blur.
 
 ## Shapes
 
-**Pixel grid motif.** Large obsidian areas (the login panel, the dashboard hero band) carry a faint grid of
-64px squares drawn with 1px `obsidian-line` strokes. Only some cells are drawn, in stepped clusters that hug the
-edges and corners, echoing the pixel letters of the logo; the grid fades to transparent towards the centre so
-it never sits behind text or controls. It is decoration only: `aria-hidden`, no motion, and dropped below 640px.
+**Pixel grid motif.** The dashboard hero band and the spotlight carry a faint, still grid of 64px squares drawn
+with 1px `obsidian-line` strokes. Only some cells are drawn, in stepped clusters that hug the edges and corners,
+echoing the pixel letters of the logo; the grid fades to transparent towards the centre so it never sits behind
+text or controls. It is decoration only: `aria-hidden`, no motion, and dropped below 640px. The login panel and the
+footer use the animated version instead: 40px cells with pearl lines at 10%, where a few cells light up in lustre
+(see Motion).
 
 Corners are 6px for small controls, 10px for buttons and inputs, 16px for cards and dialogs, and fully round for
 chips and status badges. Icons are 1.5px-stroke line icons at 16–20px.
 
 ## Motion & Micro-interaction
 
-Motion is short and purposeful. Hover and press feedback uses `state-change` (120ms). Dialogs and toasts enter with
-`surface-enter` and leave with `surface-exit`. A new page fades in and settles 4px upward with `surface-enter`; the
+Motion is short and purposeful. Hover and press feedback uses `state-change` (120ms). Dialogs rise in on the
+`surface-enter` curve over 320ms and close at once; toasts enter with `surface-enter` and leave with
+`surface-exit`. The spotlight's blurred backdrop cross-fades over 600ms when the slide changes. A new page fades in and settles 4px upward with `surface-enter`; the
 old page leaves at once, and the header never moves. Event and booking cards fade and rise 8px the first time they
 scroll into view, one after another along each row of three, using `reveal-stagger` (60ms apart); they never
 replay on scrolling back. The quantity stepper gives a small
@@ -338,7 +341,7 @@ show that is on).
 - **Spotlight** (dashboard, replaces the plain hero band): a tall obsidian panel (about 38-40rem) where the next 5
   events **that have a poster** take turns; events without one appear only as cards. Behind it, the current poster
   blurred and faded, under a wash from `primary` on the left to translucent on the right, so the text stays readable
-  and each slide takes on its poster's colours. Left: a mono eyebrow with date and time, the event name as the one
+  and each slide takes on its poster's colours. Left: an uppercase eyebrow with date and time, the event name as the one
   Space Grotesk display line, venue, price and seats, then a pearl **Book tickets** button (reads "Sold out" and is
   disabled at 0 seats). Right: the poster, upright, 2:3, rounded with the `card` shadow; on phones it sits above the
   text. It **plays by itself** every 6 seconds, pauses while hovered or focused, starts paused for reduced motion, and
@@ -360,8 +363,8 @@ show that is on).
 - **Search state lives in the address** (`/events?name=jazz&category=concert&maxPrice=2000`): header search,
   tiles and Filters card all write there, so results survive a reload, can be shared, and Back undoes a search.
   While any filter is on, the list heading reads "Search results" and an empty result offers Clear filters.
-- **Hero band** (dashboard): a textured obsidian band under the header with the pixel grid motif, a mono eyebrow,
-  one Space Grotesk display line and a muted one-line subtitle, all centred, with the search bar (F4) below it.
+- **Hero band** (dashboard): a textured obsidian band under the header with the pixel grid motif, an uppercase eyebrow,
+  one Space Grotesk display line and a muted one-line subtitle, all centred, with the search bar below it.
   Calls to action on obsidian come in a pair: `button-on-dark` (pearl, primary) next to `button-ghost-on-dark`
   (obsidian raised with a 1px `obsidian-line` border, secondary).
 - **Header** (`header`): flat obsidian bar with a 1px `obsidian-line` bottom edge, **pinned to the top** of the
@@ -381,7 +384,7 @@ show that is on).
   Name, Email and Role (User or Admin) as label and value rows, read-only, with a secondary **Log out** at its foot.
 - **Footer** (`footer`, every logged-in page): textured obsidian with the login panel's animated grid behind it
   (lustre cells at 25%, faded out towards the edges by an elliptical mask), closing the page. Four link columns (Explore, Categories,
-  Account with a Settings link, Booking) each under a `footer-heading` tag: a small pearl block with obsidian mono caps. Links are
+  Account with a Settings link, Booking) each under a `footer-heading` tag: a small pearl block with obsidian uppercase text. Links are
   `pearl-muted`, turning pearl on hover. Then a row between two `obsidian-line` rules with a lustre square and
   "Book the moment." on the left and the city on the right; the pearl wordmark across the full width (decorative,
   empty alt, since the header logo already names the site); and a caption row with the credit and the year. On
@@ -448,4 +451,4 @@ show that is on).
 - Don't use lustre as text on pearl, and don't add other brand colours.
 - Don't add serif fonts; the logo's italic "e" is the only serif, which keeps it special.
 - Don't use more than one display line per screen.
-- Don't animate layout properties or loop animations.
+- Don't animate layout properties, and don't loop animations beyond the exceptions listed under Motion.

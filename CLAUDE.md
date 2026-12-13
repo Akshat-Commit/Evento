@@ -22,10 +22,27 @@ This repository is a take-home assessment for Incubyte. Full spec: `docs/ASSESSM
 ## Business rules (must all be tested)
 - Event code is unique on create **and** update → 409.
 - Tickets must be an integer ≥ 1 and ≤ seats available → 400, and seats stay unchanged.
-- Past events cannot be booked.
+- Past events cannot be booked: once an event has started (at or after its start time) it cannot be booked or cancelled.
+- Live window: events have no end time, so a show stays listed for 3 hours after it starts, shown as "Live now" with
+  booking closed, and disappears after that. `LIVE_FOR_MS` lives in `backend/src/shared/domain.ts` and is mirrored in
+  `frontend/src/events/availability.ts`; `availability.test.ts` fails if the two differ.
 - A booking stores user, event, tickets, totalPrice (price at booking × tickets), bookedAt, and status CONFIRMED/CANCELLED.
 - Cancel: owner only (403), only before the event starts, not twice; returns seats.
 - Admin only: create, update and delete events, and add seats.
+
+## Docs and commands
+- Spec with decisions D1–D9 (cited in code comments): `docs/specs/evento-spec.md`; plan: `docs/plans/evento-plan.md`.
+- Backend (`backend/`): `npm test` (Jest, one file at a time against `prisma/test.db`), `npm run test:coverage`,
+  `npm run dev` (port 4000), `npm run build`, `npx prisma migrate deploy`, `npm run seed` (admin user from `.env`),
+  `npm run seed:demo` (demo events).
+- Frontend (`frontend/`): `npm test` (Vitest, clock frozen at 2026-12-01T09:00Z in `src/test/setup.ts`), `npm run lint`,
+  `npm run build` (type-check + bundle), `npm run design:lint`, `npm run dev` (port 5173, proxies `/api` to 4000).
+- Tests: backend HTTP tests in `backend/tests/<module>.<action>.test.ts`, unit tests in `backend/tests/unit/`;
+  frontend tests are page-level, in `src/pages/<Feature>.test.tsx`, plus a few next to their component.
+- Values mirrored between backend and frontend (change both): `LIVE_FOR_MS`, the category list
+  (`event.types.ts` / `frontend/src/events/categories.ts`), and the event limits (`shared/limits.ts` and
+  `events.validation.ts` / `frontend/src/admin/EventFormDialog.tsx`).
+- A test that already passes when written (a characterisation test) is committed as `test: ... (characterisation)`.
 
 ## Design system (frontend)
 - The look of the app is defined in `frontend/DESIGN.md`, written in Google's open DESIGN.md format
