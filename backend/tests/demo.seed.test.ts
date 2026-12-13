@@ -1,13 +1,22 @@
-import request from 'supertest';
-import { createApp } from '../src/app';
 import { DEMO_EVENTS, seedDemoEvents } from '../src/events/demo.seed';
-import { registerAndLogin } from './helpers/auth';
 import { resetDatabase, testDb } from './helpers/db';
+
+/** The fields the API shows for an event. */
+const PUBLIC_FIELDS = {
+  id: true,
+  code: true,
+  name: true,
+  venue: true,
+  category: true,
+  date: true,
+  ticketPrice: true,
+  seatsAvailable: true,
+  posterUrl: true,
+  description: true,
+} as const;
 
 /** `npm run seed:demo` fills a fresh database with the demo events shown in the README screenshots. */
 describe('seedDemoEvents', () => {
-  const app = createApp();
-
   beforeEach(async () => {
     await resetDatabase();
   });
@@ -16,13 +25,14 @@ describe('seedDemoEvents', () => {
     await testDb.$disconnect();
   });
 
-  it('creates the four demo events with their posters, listed for users soonest first', async () => {
+  // Read straight from the database: the public list drops events once they are over, so checking
+  // through it would start failing on its own as the demo dates pass.
+  it('creates the four demo events with their posters, soonest first', async () => {
     await seedDemoEvents(testDb);
-    const userToken = await registerAndLogin(app);
 
-    const response = await request(app).get('/api/events').set('Authorization', `Bearer ${userToken}`);
+    const saved = await testDb.event.findMany({ orderBy: { date: 'asc' }, select: PUBLIC_FIELDS });
 
-    expect(response.body.events).toEqual([
+    expect(saved.map((event) => ({ ...event, date: event.date.toISOString() }))).toEqual([
       {
         id: expect.any(Number),
         code: 'FEST-2027',
