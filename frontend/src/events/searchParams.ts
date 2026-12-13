@@ -1,8 +1,8 @@
 // The dashboard's filters live in the address (/events?name=jazz&minPrice=100), so a search
 // survives reloads, can be shared as a link, and the Back button returns to the previous one.
-import type { Category, EventFilters } from '../api/events'
+import type { EventFilters } from '../api/events'
+import { CATEGORIES, type Category } from './categories'
 
-const CATEGORIES: readonly Category[] = ['concert', 'conference', 'sports', 'theatre']
 const TEXT_KEYS = ['name', 'venue', 'dateFrom', 'dateTo'] as const
 const PRICE_KEYS = ['minPrice', 'maxPrice'] as const
 

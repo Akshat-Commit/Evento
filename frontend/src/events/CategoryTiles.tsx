@@ -1,8 +1,7 @@
-import type { Category } from '../api/events'
+import { CATEGORIES, type Category } from './categories'
 import { formatCategory } from './format'
 import PixelIcon from './PixelIcon'
 
-const CATEGORIES: Category[] = ['concert', 'conference', 'sports', 'theatre']
 
 interface CategoryTilesProps {
   selected: Category | null

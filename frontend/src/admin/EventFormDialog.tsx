@@ -1,10 +1,10 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react'
-import type { Category, EventChanges, EventSummary, NewEvent } from '../api/events'
+import type { EventChanges, EventSummary, NewEvent } from '../api/events'
+import { CATEGORIES, type Category } from '../events/categories'
 import Button from '../components/Button'
 import Modal from '../components/Modal'
 import { formatCategory } from '../events/format'
 
-const CATEGORIES: Category[] = ['concert', 'conference', 'sports', 'theatre']
 
 /** Same rule as the backend: a file directly inside /posters/, or an https:// address. */
 const SITE_POSTER = /^\/posters\/[\w-][\w.-]*$/

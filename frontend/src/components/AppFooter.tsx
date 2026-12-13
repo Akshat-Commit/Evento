@@ -1,11 +1,10 @@
 import { Link } from 'react-router'
-import type { Category } from '../api/events'
+import { CATEGORIES } from '../events/categories'
 import logoPearl from '../assets/evento-logo-pearl.webp'
 import { useAuth } from '../auth/useAuth'
 import AnimatedGridPattern from './AnimatedGridPattern'
 import { formatCategory } from '../events/format'
 
-const CATEGORIES: readonly Category[] = ['concert', 'conference', 'sports', 'theatre']
 
 const linkClass =
   'focus-on-dark rounded-sm text-label text-pearl-muted transition-colors duration-[120ms] ease-out hover:text-pearl'

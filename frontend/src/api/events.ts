@@ -1,6 +1,8 @@
 import { apiRequest } from './client'
 
-export type Category = 'concert' | 'conference' | 'sports' | 'theatre'
+import type { Category } from '../events/categories'
+
+export type { Category }
 
 /** An event as the API lists it (backend EVENT_FIELDS). `date` is an ISO string. */
 export interface EventSummary {
