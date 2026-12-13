@@ -133,6 +133,38 @@ describe('Booking tickets', () => {
     expect(within(spotlight).getByRole('button', { name: 'Booking closed' })).toBeDisabled()
   })
 
+  it('stays open while the booking is being confirmed, so it cannot vanish half-way', async () => {
+    let answer: (booking: Awaited<ReturnType<typeof bookTickets>>) => void = () => {}
+    vi.mocked(bookTickets).mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    const user = await openDashboard([summerFest])
+
+    await user.click(bookButtonOn('Summer Music Fest'))
+    await user.click(within(dialog()).getByRole('button', { name: 'Confirm booking' }))
+    await user.keyboard('{Escape}')
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    answer({
+      id: 1,
+      userId: userSession.user.id,
+      eventId: summerFest.id,
+      tickets: 1,
+      totalPrice: 1499,
+      bookedAt: '2026-12-01T09:00:00.000Z',
+      status: 'CONFIRMED',
+      event: { id: summerFest.id, name: summerFest.name, venue: summerFest.venue, date: summerFest.date },
+    })
+    expect(await within(dialog()).findByRole('status')).toHaveTextContent('Booked 1 ticket for Summer Music Fest.')
+  })
+
+  it('features bookable events in the spotlight before a show that is already on', async () => {
+    const liveShow = { ...summerFest, id: 21, name: 'Morning Jazz', date: '2026-12-01T08:00:00.000Z' }
+    await openDashboard([liveShow, summerFest])
+
+    const spotlight = screen.getByRole('region', { name: 'Featured events' })
+    expect(within(spotlight).getByRole('heading', { name: 'Summer Music Fest' })).toBeInTheDocument()
+    expect(within(spotlight).getByRole('button', { name: 'Book tickets' })).toBeEnabled()
+  })
+
   it('books from the spotlight too', async () => {
     const user = await openDashboard([summerFest])
     const spotlight = screen.getByRole('region', { name: 'Featured events' })

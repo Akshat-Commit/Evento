@@ -71,6 +71,28 @@ describe('Admin: delete an event', () => {
     expect(deleteButton).toHaveFocus()
   })
 
+  it('stays open while the delete is on its way, then closes when it is done', async () => {
+    let finish: () => void = () => {}
+    vi.mocked(deleteEvent).mockReturnValue(new Promise<void>((resolve) => (finish = resolve)))
+    const user = await openAdmin([demoPlay])
+
+    await user.click(within(table()).getByRole('button', { name: 'Delete Demo Play' }))
+    await user.click(within(confirmDialog('Demo Play')).getByRole('button', { name: 'Delete event' }))
+    await user.keyboard('{Escape}')
+
+    expect(confirmDialog('Demo Play')).toBeInTheDocument()
+    finish()
+    expect(await screen.findByRole('status')).toHaveTextContent('Deleted Demo Play.')
+  })
+
+  it('marks a show that is on right now as Live now in its row', async () => {
+    // The test clock is 1 Dec 2026, 9:00 UTC; this show began at 8:00.
+    await openAdmin([{ ...demoPlay, date: '2026-12-01T08:00:00.000Z' }, bigB])
+
+    expect(within(within(table()).getByRole('row', { name: /Demo Play/ })).getByText('Live now')).toBeInTheDocument()
+    expect(within(within(table()).getByRole('row', { name: /BIG b/ })).queryByText('Live now')).not.toBeInTheDocument()
+  })
+
   it("shows the server's reason when it refuses, and keeps the event listed", async () => {
     vi.mocked(deleteEvent).mockRejectedValue(new ApiError('Event has confirmed bookings', 409))
     const user = await openAdmin([demoPlay])

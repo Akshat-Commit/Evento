@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { listUpcomingEvents, searchEvents, type EventSummary } from '../api/events'
@@ -52,6 +52,21 @@ describe('Live suggestions in the header search', () => {
     expect(options[0]).toHaveTextContent('Sun, 20 Dec')
     expect(searchEvents).toHaveBeenLastCalledWith(userSession.token, { name: 'sun' })
     expect(box).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('searches the new text on Enter once the user types on, instead of opening an old suggestion', async () => {
+    vi.mocked(searchEvents).mockResolvedValue([sunburn, sunday])
+    const { box, user } = await openWithSearch()
+
+    await user.type(box, 'sun')
+    await suggestions()
+    await user.keyboard('{ArrowDown}')
+    await user.type(box, 'day{Enter}')
+
+    await waitFor(() =>
+      expect(within(screen.getByRole('banner')).getByRole('combobox', { name: 'Search events' })).toHaveValue('sunday'),
+    )
+    expect(searchEvents).not.toHaveBeenCalledWith(userSession.token, expect.objectContaining({ name: 'Sunburn Arena' }))
   })
 
   it('waits for two letters before suggesting anything', async () => {

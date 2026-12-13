@@ -70,6 +70,22 @@ describe('Admin: edit an event', () => {
     expect(await within(row('Winter Gala')).findByText('₹200')).toBeInTheDocument()
   })
 
+  it('does not touch the start time when only the name changes, even if it has seconds', async () => {
+    const withSeconds = { ...demoPlay, date: '2027-04-01T18:00:30.000Z' }
+    vi.mocked(listUpcomingEvents).mockResolvedValue([withSeconds])
+    vi.mocked(updateEvent).mockResolvedValue({ ...withSeconds, name: 'Winter Gala' })
+    renderRoute('/admin', { session: adminSession })
+    await screen.findByRole('table', { name: 'Events' })
+    const user = userEvent.setup()
+
+    await user.click(within(row('Demo Play')).getByRole('button', { name: 'Edit Demo Play' }))
+    await user.clear(form().getByLabelText('Name'))
+    await user.type(form().getByLabelText('Name'), 'Winter Gala')
+    await user.click(form().getByRole('button', { name: 'Save changes' }))
+
+    expect(updateEvent).toHaveBeenCalledWith(adminSession.token, demoPlay.id, { name: 'Winter Gala' })
+  })
+
   it('removes the poster when its field is emptied', async () => {
     vi.mocked(updateEvent).mockResolvedValue({ ...demoPlay, posterUrl: null })
     const user = await openAdmin()
