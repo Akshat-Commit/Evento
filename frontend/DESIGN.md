@@ -320,10 +320,11 @@ old page leaves at once, and the header never moves. Event and booking cards fad
 scroll into view, one after another along each row of three, using `reveal-stagger` (60ms apart); they never
 replay on scrolling back. The quantity stepper gives a small
 horizontal shake when it hits its minimum or maximum. Only `transform` and `opacity` are animated. With
-`prefers-reduced-motion: reduce`, everything appears instantly and nothing shakes. Nothing loops, with two
-exceptions: loading skeletons pulse their opacity slowly so the wait reads as progress, and behind the logo on the
+`prefers-reduced-motion: reduce`, everything appears instantly and nothing shakes. Nothing loops, with three
+exceptions: loading skeletons pulse their opacity slowly so the wait reads as progress, the small red dot of a
+"Live now" booking pulses, and behind the logo on the
 login panel and in the footer a few grid cells (Animated Grid Pattern, Magic UI) slowly light up in lustre at 25% and
-fade, inside a mask so the edges stay still. Both hold still under reduced motion (the grids show their lines only).
+fade, inside a mask so the edges stay still. All hold still under reduced motion (the grids show their lines only).
 
 ## Voice & Content Strategy
 
@@ -412,6 +413,10 @@ Short, friendly and exact. Buttons start with a verb in sentence case: "Book tic
 - **My Bookings**: eyebrow "YOUR TICKETS · N BOOKINGS" and the page title, then one ticket-like pearl-white card per
   booking, newest first: eyebrow date and time, event name, venue; status badge, total and ticket count on the right;
   a dashed line, then "Booked <date>" and a secondary **Cancel booking** button only while cancelling is allowed.
+  Once a confirmed booking's event has started, Cancel gives way to a note saying why: for the first 3 hours (events
+  have no end time) a danger-soft "Live now" pill with a pulsing red dot and "The show has started, so this booking
+  can't be cancelled."; after that a quiet pearl "Event over" pill and "This event has ended, so this booking can't
+  be cancelled." Cancelled bookings get no note.
   Cancelling asks inline first ("Cancel 2 tickets for …?", Keep booking / Yes, cancel), then confirms in a toast.
   Empty state: "No bookings yet" with a primary **Browse events** link.
 - **Admin: Manage events** (admins only): eyebrow "ADMIN", the title and a primary **New event** button; then the

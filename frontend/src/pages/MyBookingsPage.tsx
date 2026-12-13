@@ -22,6 +22,42 @@ const ticketsLabel = (count: number) => `${count} ${count === 1 ? 'ticket' : 'ti
 const canCancel = (booking: MyBooking, now = Date.now()) =>
   booking.status === BOOKING_CONFIRMED && new Date(booking.event.date).getTime() > now
 
+/**
+ * Events have a start time but no end time, so a show counts as live for this long after it starts,
+ * and as over after that. Only used to explain why Cancel is gone; the rule itself is "not after the start".
+ */
+const LIVE_FOR_MS = 3 * 60 * 60 * 1000
+
+/** For a confirmed booking whose event has started: is the show on right now, or over? Otherwise null. */
+function startedPhase(booking: MyBooking, now = Date.now()): 'live' | 'over' | null {
+  if (booking.status !== BOOKING_CONFIRMED) return null
+  const startsAt = new Date(booking.event.date).getTime()
+  if (startsAt > now) return null
+  return now - startsAt < LIVE_FOR_MS ? 'live' : 'over'
+}
+
+/** Says why a started booking can no longer be cancelled: a pulsing "Live now", or a quiet "Event over". */
+function StartedNote({ phase }: { phase: 'live' | 'over' }) {
+  const live = phase === 'live'
+  return (
+    <div className="flex flex-wrap items-center gap-sm">
+      <span
+        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-medium ${
+          live ? 'bg-danger-soft text-danger' : 'bg-pearl text-ink-muted'
+        }`}
+      >
+        {live && <span aria-hidden="true" className="size-2 rounded-full bg-danger motion-safe:animate-pulse" />}
+        {live ? 'Live now' : 'Event over'}
+      </span>
+      <p className="text-caption text-ink-muted">
+        {live
+          ? "The show has started, so this booking can't be cancelled."
+          : "This event has ended, so this booking can't be cancelled."}
+      </p>
+    </div>
+  )
+}
+
 function StatusBadge({ status }: { status: string }) {
   const cancelled = status === BOOKING_CANCELLED
   return (
@@ -48,6 +84,7 @@ function BookingCard({ booking, token, onCancelled }: BookingCardProps) {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const { event } = booking
+  const phase = startedPhase(booking)
 
   // The buttons swap in and out as the user answers, so focus is moved on purpose after each step:
   // to Keep booking when asked, back to Cancel booking when kept, to the card once it is cancelled.
@@ -108,6 +145,7 @@ function BookingCard({ booking, token, onCancelled }: BookingCardProps) {
         <span aria-hidden="true" className="absolute -top-3 -left-[2.25rem] size-6 rounded-full bg-pearl" />
         <span aria-hidden="true" className="absolute -top-3 -right-[2.25rem] size-6 rounded-full bg-pearl" />
         <p className="text-caption text-ink-muted">{`Booked ${formatEventDate(booking.bookedAt)}`}</p>
+        {phase && <StartedNote phase={phase} />}
         {canCancel(booking) && !confirming && (
           <Button ref={cancelButton} variant="secondary" onClick={ask}>
             Cancel booking
