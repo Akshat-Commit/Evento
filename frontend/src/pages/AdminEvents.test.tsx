@@ -148,6 +148,24 @@ describe('Admin: manage events', () => {
     expect(createEvent).not.toHaveBeenCalled()
   })
 
+  it("checks the server's upper limits too: price and seats up to 1,000,000, a poster address up to 300 characters", async () => {
+    const user = await openAdmin([])
+
+    await user.click(screen.getByRole('button', { name: 'New event' }))
+    await user.type(form().getByLabelText('Ticket price (₹)'), '1000001')
+    await user.type(form().getByLabelText('Seats'), '1000001')
+    await user.click(form().getByLabelText('Poster URL (optional)'))
+    await user.paste(`https://example.com/${'p'.repeat(290)}.webp`)
+    await user.click(form().getByRole('button', { name: 'Create event' }))
+
+    expect(form().getByLabelText('Ticket price (₹)')).toHaveAccessibleDescription('Ticket price must be at most 1000000')
+    expect(form().getByLabelText('Seats')).toHaveAccessibleDescription('Seats available must be at most 1000000')
+    expect(form().getByLabelText('Poster URL (optional)')).toHaveAccessibleDescription(
+      'Poster address must be at most 300 characters',
+    )
+    expect(createEvent).not.toHaveBeenCalled()
+  })
+
   it("shows the server's reason, such as a taken code, and keeps what was typed", async () => {
     vi.mocked(createEvent).mockRejectedValue(new ApiError('Event code already exists', 409))
     const user = await openAdmin([demoPlay])
