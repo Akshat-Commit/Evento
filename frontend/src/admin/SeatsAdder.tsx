@@ -56,7 +56,7 @@ export default function SeatsAdder({ event, token, onAdded, onCancel }: SeatsAdd
           placeholder="Seats"
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          onKeyDown={(e) => e.key === 'Escape' && onCancel()}
+          onKeyDown={(e) => e.key === 'Escape' && !pending && onCancel()}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-error` : undefined}
           className="font-numeric h-11 w-24 rounded-md border border-pearl-soft bg-pearl-white px-3 text-body text-primary aria-[invalid=true]:border-danger"
@@ -64,7 +64,7 @@ export default function SeatsAdder({ event, token, onAdded, onCancel }: SeatsAdd
         <Button type="submit" busy={pending}>
           {pending ? 'Adding…' : 'Add'}
         </Button>
-        <Button variant="ghost" onClick={onCancel}>
+        <Button variant="ghost" onClick={onCancel} disabled={pending}>
           Cancel
         </Button>
       </div>

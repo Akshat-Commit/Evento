@@ -229,7 +229,7 @@ export default function EventFormDialog(props: EventFormDialogProps) {
   )
 
   return (
-    <Modal title={title} eyebrow="Admin" onClose={onClose}>
+    <Modal title={title} eyebrow="Admin" onClose={onClose} locked={pending}>
       <form noValidate onSubmit={submit} className="flex flex-col gap-lg">
         <div className="grid gap-md sm:grid-cols-2">
           {field('code', 'Code', text('code', 'text', { autoCapitalize: 'characters' }))}
@@ -275,7 +275,7 @@ export default function EventFormDialog(props: EventFormDialogProps) {
         )}
 
         <div className="flex justify-end gap-sm">
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose} disabled={pending}>
             Cancel
           </Button>
           <Button type="submit" busy={pending}>

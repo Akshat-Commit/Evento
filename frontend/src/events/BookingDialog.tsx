@@ -159,7 +159,7 @@ export default function BookingDialog({ event, token, onBooked, onClose }: Booki
           )}
 
           <div className="flex justify-end gap-sm">
-            <Button variant="secondary" onClick={onClose}>
+            <Button variant="secondary" onClick={onClose} disabled={pending}>
               Cancel
             </Button>
             <Button busy={pending} onClick={confirm}>
