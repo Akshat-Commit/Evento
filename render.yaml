@@ -1,0 +1,28 @@
+# Render Blueprint for the Evento API (free plan).
+# The free plan has no lasting disk: the SQLite file is rebuilt on every start, so the start
+# command applies migrations, creates the admin account and adds the demo events each time.
+# Deploys run only after GitHub's CI checks pass on main (continuous delivery).
+services:
+  - type: web
+    name: evento-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildCommand: npm ci --include=dev && npx prisma generate && npm run build
+    startCommand: npx prisma migrate deploy && node dist/scripts/seed.js && node dist/scripts/seed-demo.js && node dist/server.js
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DATABASE_URL
+        value: file:./prod.db
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_NAME
+        value: Evento Admin
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
