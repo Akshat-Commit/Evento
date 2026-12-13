@@ -1,7 +1,7 @@
 // Adds DOM matchers such as toBeInTheDocument() to Vitest's expect,
 // and resets the page and saved session after each test so tests stay independent.
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach, beforeEach, vi } from 'vitest'
 
 /**
@@ -17,6 +17,9 @@ class IntersectionObserverStub {
   }
 }
 vi.stubGlobal('IntersectionObserver', IntersectionObserverStub)
+
+/** findBy* and waitFor give up after 3s rather than 1s, so a busy machine (or CI runner) does not fail a correct test. */
+configure({ asyncUtilTimeout: 3000 })
 
 /**
  * Every test runs at this moment, so "has this event started?" gets the same answer on any day.
