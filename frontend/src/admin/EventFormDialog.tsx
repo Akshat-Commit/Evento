@@ -44,8 +44,11 @@ const EMPTY: Fields = {
   description: '',
 }
 
-/** Same limit as the backend. */
+/** Same limits as the backend (backend/src/shared/limits.ts and events.validation.ts). */
 const MAX_DESCRIPTION = 1000
+const MAX_TICKET_PRICE = 1_000_000
+const MAX_SEATS = 1_000_000
+const MAX_POSTER_ADDRESS = 300
 
 /**
  * Checks the form the way the server will, so obvious mistakes are pointed out before sending.
@@ -68,15 +71,18 @@ function check(fields: Fields, withSeats: boolean): FieldErrors {
   const price = Number(fields.ticketPrice)
   if (fields.ticketPrice.trim() === '') errors.ticketPrice = 'Ticket price is required'
   else if (!Number.isFinite(price) || price < 0) errors.ticketPrice = 'Ticket price must be 0 or more'
+  else if (price > MAX_TICKET_PRICE) errors.ticketPrice = `Ticket price must be at most ${MAX_TICKET_PRICE}`
 
   const seats = Number(fields.seatsAvailable)
   if (!withSeats) {
     // Editing: seats change through Add seats instead.
   } else if (fields.seatsAvailable.trim() === '') errors.seatsAvailable = 'Seats is required'
   else if (!Number.isInteger(seats) || seats < 0) errors.seatsAvailable = 'Seats must be a whole number of 0 or more'
+  else if (seats > MAX_SEATS) errors.seatsAvailable = `Seats available must be at most ${MAX_SEATS}`
 
   const poster = fields.posterUrl.trim()
-  if (poster && !isPosterAddress(poster)) errors.posterUrl = 'Poster must be a /posters/ image or an https:// address'
+  if (poster.length > MAX_POSTER_ADDRESS) errors.posterUrl = `Poster address must be at most ${MAX_POSTER_ADDRESS} characters`
+  else if (poster && !isPosterAddress(poster)) errors.posterUrl = 'Poster must be a /posters/ image or an https:// address'
   if (fields.description.trim().length > MAX_DESCRIPTION) errors.description = `About must be at most ${MAX_DESCRIPTION} characters`
   return errors
 }
