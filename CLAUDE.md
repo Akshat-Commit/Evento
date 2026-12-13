@@ -12,8 +12,9 @@ This repository is a take-home assessment for Incubyte. Full spec: `docs/ASSESSM
    - `test: ...` with a failing test (RED)
    - `feat: ...` with the minimum code to pass (GREEN)
    - `refactor: ...` when there is something to clean up
-2. **AI co-author trailer** on every AI-assisted commit: two blank lines at the end of the message, then
-   `Co-authored-by: Claude <noreply@anthropic.com>`
+2. **AI co-author trailer** on every AI-assisted commit: one blank line after the message, then
+   `Co-authored-by: Claude <noreply@anthropic.com>` (git's own trailer format, e.g.
+   `git commit -m "<message>" --trailer "Co-authored-by: Claude <noreply@anthropic.com>"`)
 3. **Never edit or summarise files in `prompts/`.** They hold raw exported AI chat history.
 4. Clean code and SOLID. Layers: routes → controllers → services (business rules) → repositories (Prisma). Inject dependencies so services can be unit-tested.
 5. Errors are returned as clear JSON: `{ "error": "<message>" }` with the right HTTP status.
