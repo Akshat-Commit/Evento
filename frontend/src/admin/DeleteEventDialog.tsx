@@ -32,7 +32,7 @@ export default function DeleteEventDialog({ event, onConfirm, onClose }: DeleteE
   }
 
   return (
-    <Modal size="sm" eyebrow="Admin" title={`Delete ${event.name}?`} onClose={onClose}>
+    <Modal size="sm" eyebrow="Admin" title={`Delete ${event.name}?`} onClose={onClose} locked={pending}>
       <p className="text-body text-ink-muted">
         {`${event.name} on ${formatEventDate(event.date)} · ${formatEventTime(event.date)} will be removed, along with any cancelled bookings for it. `}
         <strong className="font-medium text-primary">This cannot be undone.</strong>

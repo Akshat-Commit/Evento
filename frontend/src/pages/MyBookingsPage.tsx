@@ -10,6 +10,7 @@ import { buttonClass } from '../components/buttonClass'
 import { isLive } from '../events/availability'
 import { formatEventDate, formatEventTime, formatPrice } from '../events/format'
 import LiveBadge from '../events/LiveBadge'
+import { useNow } from '../events/useNow'
 
 type LoadState =
   | { status: 'loading' }
@@ -79,7 +80,9 @@ function BookingCard({ booking, token, onCancelled }: BookingCardProps) {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const { event } = booking
-  const phase = startedPhase(booking)
+  const now = useNow()
+  const phase = startedPhase(booking, now)
+  const cancellable = canCancel(booking, now)
 
   // The buttons swap in and out as the user answers, so focus is moved on purpose after each step:
   // to Keep booking when asked, back to Cancel booking when kept, to the card once it is cancelled.
@@ -141,14 +144,14 @@ function BookingCard({ booking, token, onCancelled }: BookingCardProps) {
         <span aria-hidden="true" className="absolute -top-3 -right-[2.25rem] size-6 rounded-full bg-pearl" />
         <p className="text-caption text-ink-muted">{`Booked ${formatEventDate(booking.bookedAt)}`}</p>
         {phase && <StartedNote phase={phase} />}
-        {canCancel(booking) && !confirming && (
+        {cancellable && !confirming && (
           <Button ref={cancelButton} variant="secondary" onClick={ask}>
             Cancel booking
           </Button>
         )}
       </div>
 
-      {canCancel(booking) && confirming && (
+      {cancellable && confirming && (
         <div className="flex flex-col gap-sm rounded-md bg-pearl p-md sm:flex-row sm:items-center sm:justify-between">
           <p className="text-label font-medium text-primary">{`Cancel ${ticketsLabel(booking.tickets)} for ${event.name}?`}</p>
           <div className="flex gap-sm">

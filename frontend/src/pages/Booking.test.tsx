@@ -143,16 +143,7 @@ describe('Booking tickets', () => {
     await user.keyboard('{Escape}')
 
     expect(screen.getByRole('dialog')).toBeInTheDocument()
-    answer({
-      id: 1,
-      userId: userSession.user.id,
-      eventId: summerFest.id,
-      tickets: 1,
-      totalPrice: 1499,
-      bookedAt: '2026-12-01T09:00:00.000Z',
-      status: 'CONFIRMED',
-      event: { id: summerFest.id, name: summerFest.name, venue: summerFest.venue, date: summerFest.date },
-    })
+    answer({ id: 1, eventId: summerFest.id, tickets: 1, totalPrice: 1499, status: 'CONFIRMED' })
     expect(await within(dialog()).findByRole('status')).toHaveTextContent('Booked 1 ticket for Summer Music Fest.')
   })
 

@@ -14,16 +14,18 @@ interface ModalProps {
   size?: 'sm' | 'md' | 'lg'
   /** Optional picture beside the content from 768px (above it on phones), e.g. an event poster. */
   aside?: ReactNode
+  /** True while the dialog waits on the server: Escape and the backdrop then do nothing, so it cannot vanish half-way. */
+  locked?: boolean
 }
 
 const WIDTHS = { sm: 'max-w-[28rem]', md: 'max-w-[36rem]', lg: 'max-w-[56rem]' } as const
 
 /**
  * A pearl-white dialog over a blurred obsidian backdrop (DESIGN.md, dialog). Focus moves into it when it
- * opens and stays inside; Escape or a click on the backdrop closes it; the page behind does not scroll.
+ * opens and stays inside; Escape or a click on the backdrop closes it (not while `locked`); the page behind does not scroll.
  * The opener is responsible for putting focus back where it was.
  */
-export default function Modal({ title, onClose, children, eyebrow, subtitle, size = 'md', aside }: ModalProps) {
+export default function Modal({ title, onClose, children, eyebrow, subtitle, size = 'md', aside, locked = false }: ModalProps) {
   const panel = useRef<HTMLDivElement>(null)
   const titleId = useId()
 
@@ -38,11 +40,11 @@ export default function Modal({ title, onClose, children, eyebrow, subtitle, siz
 
   useEffect(() => {
     const closeOnEscape = (keyEvent: globalThis.KeyboardEvent) => {
-      if (keyEvent.key === 'Escape') onClose()
+      if (keyEvent.key === 'Escape' && !locked) onClose()
     }
     document.addEventListener('keydown', closeOnEscape)
     return () => document.removeEventListener('keydown', closeOnEscape)
-  }, [onClose])
+  }, [onClose, locked])
 
   // Tab and Shift+Tab wrap around inside the dialog.
   const trapTab = (keyEvent: KeyboardEvent<HTMLDivElement>) => {
@@ -62,7 +64,7 @@ export default function Modal({ title, onClose, children, eyebrow, subtitle, siz
   return (
     <div
       className="fixed inset-0 z-50 grid place-items-end overflow-y-auto bg-primary/60 p-md backdrop-blur-sm sm:place-items-center"
-      onMouseDown={(mouseEvent) => mouseEvent.target === mouseEvent.currentTarget && onClose()}
+      onMouseDown={(mouseEvent) => !locked && mouseEvent.target === mouseEvent.currentTarget && onClose()}
     >
       <div
         ref={panel}

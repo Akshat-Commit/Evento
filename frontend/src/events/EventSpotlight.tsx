@@ -4,6 +4,7 @@ import Button from '../components/Button'
 import PixelGrid from '../components/PixelGrid'
 import { formatEventDate, formatEventTime, formatPrice, formatSeatsLeft } from './format'
 import { isLive, unavailableReason } from './availability'
+import { useNow } from './useNow'
 import LiveBadge from './LiveBadge'
 
 /** How many of the soonest poster events take turns in the spotlight. */
@@ -28,7 +29,11 @@ interface EventSpotlightProps {
  * starts paused for people who prefer reduced motion. A Pause button stops it for good.
  */
 export default function EventSpotlight({ events, onBook }: EventSpotlightProps) {
-  const featured = events.filter((event) => event.posterUrl).slice(0, FEATURED_COUNT)
+  const now = useNow()
+  // Bookable events lead; a show that is already on is featured only when nothing else has a poster.
+  const withPosters = events.filter((event) => event.posterUrl)
+  const notStarted = withPosters.filter((event) => new Date(event.date).getTime() > now)
+  const featured = (notStarted.length > 0 ? notStarted : withPosters).slice(0, FEATURED_COUNT)
   const [index, setIndex] = useState(0)
   const [playing, setPlaying] = useState(() => !prefersReducedMotion())
   const [held, setHeld] = useState(false)
@@ -46,7 +51,7 @@ export default function EventSpotlight({ events, onBook }: EventSpotlightProps) 
   const shown = Math.min(index, featured.length - 1)
   const current = featured[shown]
   const go = (next: number) => setIndex((next + featured.length) % featured.length)
-  const unavailable = unavailableReason(current)
+  const unavailable = unavailableReason(current, now)
   const releaseOnBlur = (event: FocusEvent<HTMLElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget)) setHeld(false)
   }
@@ -86,7 +91,7 @@ export default function EventSpotlight({ events, onBook }: EventSpotlightProps) 
           className="animate-rise flex flex-1 flex-col-reverse items-center justify-between gap-xl md:flex-row md:gap-2xl md:px-lg"
         >
           <div className="flex max-w-[40rem] flex-col items-center gap-md text-center md:items-start md:text-left">
-            {isLive(current.date) && <LiveBadge />}
+            {isLive(current.date, now) && <LiveBadge />}
             <p className="font-eyebrow text-eyebrow uppercase tracking-[0.14em] text-pearl-muted">
               {`${formatEventDate(current.date)} · ${formatEventTime(current.date)}`}
             </p>

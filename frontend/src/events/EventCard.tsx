@@ -3,6 +3,7 @@ import type { EventSummary } from '../api/events'
 import Button from '../components/Button'
 import { formatCategory, formatEventDate, formatEventTime, formatPrice, formatSeatsLeft } from './format'
 import { isLive, unavailableReason } from './availability'
+import { useNow } from './useNow'
 import LiveBadge from './LiveBadge'
 
 /** At or below this many seats the count turns amber as a gentle "almost gone" cue (DESIGN.md, seats-low). */
@@ -52,7 +53,8 @@ interface EventCardProps {
 /** One event on the dashboard (DESIGN.md, event-card). */
 export default function EventCard({ event, onBook }: EventCardProps) {
   const titleId = useId()
-  const unavailable = unavailableReason(event)
+  const now = useNow()
+  const unavailable = unavailableReason(event, now)
   return (
     <article
       aria-labelledby={titleId}
@@ -64,7 +66,7 @@ export default function EventCard({ event, onBook }: EventCardProps) {
           <span className="rounded-full bg-pearl-soft px-2.5 py-1 text-caption font-medium text-ink-muted">
             {formatCategory(event.category)}
           </span>
-          {isLive(event.date) ? <LiveBadge /> : <SeatsBadge seats={event.seatsAvailable} />}
+          {isLive(event.date, now) ? <LiveBadge /> : <SeatsBadge seats={event.seatsAvailable} />}
         </div>
 
         <div className="flex flex-col gap-xs">

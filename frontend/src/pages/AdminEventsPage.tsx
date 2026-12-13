@@ -15,7 +15,10 @@ import SeatsAdder from '../admin/SeatsAdder'
 import Button from '../components/Button'
 import { LoadingPlaceholder, SkeletonBlock } from '../components/Skeleton'
 import { useToast } from '../components/useToast'
+import { isLive } from '../events/availability'
 import { formatEventDate, formatEventTime, formatPrice } from '../events/format'
+import LiveBadge from '../events/LiveBadge'
+import { useNow } from '../events/useNow'
 
 type LoadState =
   | { status: 'loading' }
@@ -30,7 +33,7 @@ const messageOf = (error: unknown, fallback: string) => (error instanceof Error 
 
 /**
  * "Manage events" (admins only): the upcoming events in a table, with New event, Edit, Add seats and Delete.
- * The API lists upcoming events only, so past events do not appear here.
+ * The API lists live and upcoming events, so events that are over do not appear here; a live show is marked "Live now".
  */
 export default function AdminEventsPage() {
   const { session } = useAuth()
@@ -42,6 +45,7 @@ export default function AdminEventsPage() {
   /** The event whose row shows the Add seats form. */
   const [addingTo, setAddingTo] = useState<number | null>(null)
   const { show } = useToast()
+  const now = useNow()
   /** The button that opened the dialog, to give focus back when it closes. */
   const opener = useRef<HTMLElement | null>(null)
   /** After a delete the row (and its button) is gone, so focus moves to the page heading. */
@@ -195,6 +199,11 @@ export default function AdminEventsPage() {
                   <td className="px-lg py-md">
                     <span className="block text-label font-semibold text-primary">{event.name}</span>
                     <span className="block text-caption text-ink-muted">{event.venue}</span>
+                    {isLive(event.date, now) && (
+                      <span className="mt-xs inline-block">
+                        <LiveBadge />
+                      </span>
+                    )}
                   </td>
                   <td className="px-lg py-md text-label text-primary">{`${formatEventDate(event.date)} · ${formatEventTime(event.date)}`}</td>
                   <td className="font-numeric px-lg py-md text-right text-label text-primary">{formatPrice(event.ticketPrice)}</td>

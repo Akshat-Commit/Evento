@@ -84,6 +84,7 @@ export default function BookingDialog({ event, token, onBooked, onClose }: Booki
       title={event.name}
       subtitle={event.venue}
       onClose={onClose}
+      locked={pending}
     >
       {booked ? (
         <>

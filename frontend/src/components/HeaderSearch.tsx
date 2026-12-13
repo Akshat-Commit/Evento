@@ -81,6 +81,7 @@ function SearchCombobox({ initial, onSearch, onPick }: SearchComboboxProps) {
   const change = (value: string) => {
     setText(value)
     setTyped(value)
+    setActive(-1) // the highlighted suggestion was for the old text; Enter now searches what was typed
     if (value.trim().length < MIN_LETTERS) {
       setResults(null)
       close()

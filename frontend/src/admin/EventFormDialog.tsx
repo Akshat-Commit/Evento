@@ -130,7 +130,8 @@ function changesFrom(event: EventSummary, fields: Fields): EventChanges {
   const { seatsAvailable: _seats, posterUrl, description, ...edited } = toNewEvent({ ...fields, seatsAvailable: '0' })
   const changes: EventChanges = {}
   for (const key of Object.keys(edited) as (keyof typeof edited)[]) {
-    const same = key === 'date' ? Date.parse(edited.date) === Date.parse(event.date) : edited[key] === event[key]
+    // The form shows minutes only, so an untouched date must not drop the saved seconds.
+    const same = key === 'date' ? toMinute(edited.date) === toMinute(event.date) : edited[key] === event[key]
     if (!same) Object.assign(changes, { [key]: edited[key] })
   }
   const poster = posterUrl ?? null
@@ -139,6 +140,9 @@ function changesFrom(event: EventSummary, fields: Fields): EventChanges {
   if (about !== (event.description ?? null)) changes.description = about
   return changes
 }
+
+/** An instant cut down to the minute it falls in. */
+const toMinute = (iso: string) => Math.floor(Date.parse(iso) / 60_000)
 
 const inputClass =
   'h-11 w-full rounded-md border border-pearl-soft bg-pearl-white px-3.5 text-body text-primary transition-colors duration-[120ms] ease-out hover:border-ink-muted/40 aria-[invalid=true]:border-danger'

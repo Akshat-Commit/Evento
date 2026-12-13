@@ -393,7 +393,10 @@ show that is on).
   one full-width primary button. Sold out or started events show the disabled button with the word on it.
   A show stays listed for its first 3 hours (events have no end time); while it is on, its seats chip gives way to a
   danger-soft "Live now" pill with a pulsing red dot, and the disabled button reads "Booking closed". The spotlight
-  shows the same pill above its date line.
+  shows the same pill above its date line, but features bookable events first (a live show leads only when no
+  other event has a poster). Admin rows mark a live show with the same pill. These labels re-check the time every
+  minute, so an open page stops offering Book or Cancel once a show starts. A dialog waiting on the server (booking,
+  deleting) ignores Escape and backdrop clicks until the answer comes back.
 - **Book dialog** (`dialog`): a pearl-white panel over a blurred obsidian backdrop (a sheet at the bottom on phones,
   centred from 640px). With a poster it widens to 56rem and shows the poster on the left in a 4:5 frame (a short
   16:10 banner on top on phones), District-style. Eyebrow date and time, event name as title, venue; an **About**
