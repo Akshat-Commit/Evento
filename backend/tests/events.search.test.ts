@@ -19,7 +19,7 @@ describe('GET /api/events/search', () => {
     await createEvent({ name: 'Jazz Evening', venue: 'Blue Room', category: 'concert', date: daysFromNow(5), ticketPrice: 500 });
     await createEvent({ name: 'Tech Summit', venue: 'Expo Arena', category: 'conference', date: daysFromNow(10), ticketPrice: 100 });
     await createEvent({ name: 'Football Final', venue: 'National Stadium', category: 'sports', date: daysFromNow(20), ticketPrice: 800 });
-    await createEvent({ name: 'Rock Classics', venue: 'Old Arena', category: 'concert', date: hoursAgo(2), ticketPrice: 250 });
+    await createEvent({ name: 'Rock Classics', venue: 'Old Arena', category: 'concert', date: hoursAgo(4), ticketPrice: 250 });
   });
 
   afterAll(async () => {
@@ -72,8 +72,14 @@ describe('GET /api/events/search', () => {
     expect(await namesFound('')).toEqual(['Rock Night', 'Jazz Evening', 'Tech Summit', 'Football Final']);
   });
 
-  it('never returns events that have already started', async () => {
+  it('never returns events that are over (started more than 3 hours ago)', async () => {
     expect(await namesFound('name=classics')).toEqual([]);
+  });
+
+  it('finds a show that is live (started under 3 hours ago)', async () => {
+    await createEvent({ name: 'Rock Matinee', venue: 'Old Arena', category: 'concert', date: hoursAgo(1), ticketPrice: 250 });
+
+    expect(await namesFound('name=rock')).toEqual(['Rock Matinee', 'Rock Night']);
   });
 
   it.each([

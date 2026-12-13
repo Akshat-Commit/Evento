@@ -33,8 +33,17 @@ describe('GET /api/events', () => {
     ]);
   });
 
-  it('does not list events that have already started', async () => {
+  it('keeps listing a show for its first 3 hours, while it is live, ahead of the upcoming ones', async () => {
+    await createEvent({ name: 'Next Week', date: daysFromNow(7) });
     await createEvent({ name: 'Started An Hour Ago', date: hoursAgo(1) });
+
+    const response = await listEvents();
+
+    expect(response.body.events.map((e: { name: string }) => e.name)).toEqual(['Started An Hour Ago', 'Next Week']);
+  });
+
+  it('stops listing a show once it is over (started more than 3 hours ago)', async () => {
+    await createEvent({ name: 'Started 4 Hours Ago', date: hoursAgo(4) });
     await createEvent({ name: 'Next Week', date: daysFromNow(7) });
 
     const response = await listEvents();
