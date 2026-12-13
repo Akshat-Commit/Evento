@@ -120,6 +120,19 @@ describe('Booking tickets', () => {
     expect(within(card('Yesterday Live')).getByRole('button', { name: 'Started' })).toBeDisabled()
   })
 
+  it('marks a show that is on right now as Live now, with booking closed, in its card and the spotlight', async () => {
+    // The test clock is 1 Dec 2026, 9:00 UTC; this show began at 8:00.
+    const liveShow = { ...summerFest, id: 21, name: 'Morning Jazz', date: '2026-12-01T08:00:00.000Z' }
+    await openDashboard([liveShow])
+
+    const liveCard = card('Morning Jazz')
+    expect(within(liveCard).getByText('Live now')).toBeInTheDocument()
+    expect(within(liveCard).getByRole('button', { name: 'Booking closed' })).toBeDisabled()
+    const spotlight = screen.getByRole('region', { name: 'Featured events' })
+    expect(within(spotlight).getByText('Live now')).toBeInTheDocument()
+    expect(within(spotlight).getByRole('button', { name: 'Booking closed' })).toBeDisabled()
+  })
+
   it('books from the spotlight too', async () => {
     const user = await openDashboard([summerFest])
     const spotlight = screen.getByRole('region', { name: 'Featured events' })
