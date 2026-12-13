@@ -3,7 +3,8 @@ import type { EventSummary } from '../api/events'
 import Button from '../components/Button'
 import PixelGrid from '../components/PixelGrid'
 import { formatEventDate, formatEventTime, formatPrice, formatSeatsLeft } from './format'
-import { unavailableReason } from './availability'
+import { isLive, unavailableReason } from './availability'
+import LiveBadge from './LiveBadge'
 
 /** How many of the soonest poster events take turns in the spotlight. */
 const FEATURED_COUNT = 5
@@ -85,6 +86,7 @@ export default function EventSpotlight({ events, onBook }: EventSpotlightProps) 
           className="animate-rise flex flex-1 flex-col-reverse items-center justify-between gap-xl md:flex-row md:gap-2xl md:px-lg"
         >
           <div className="flex max-w-[40rem] flex-col items-center gap-md text-center md:items-start md:text-left">
+            {isLive(current.date) && <LiveBadge />}
             <p className="font-eyebrow text-eyebrow uppercase tracking-[0.14em] text-pearl-muted">
               {`${formatEventDate(current.date)} · ${formatEventTime(current.date)}`}
             </p>
