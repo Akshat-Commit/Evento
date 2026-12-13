@@ -1,0 +1,1 @@
+{"agentType":"bee:review-code-quality","isBuiltIn":false,"launchedOnNamedModel":true,"description":"Code-quality review of auth module","toolUseId":"toolu_01NdqrR2C8N9mPmgpMWYJj6G","spawnDepth":1,"requestShape":"background","requestNonInteractive":true,"model":"sonnet","pickedEffortModel":"claude-opus-5-5","finished":true}

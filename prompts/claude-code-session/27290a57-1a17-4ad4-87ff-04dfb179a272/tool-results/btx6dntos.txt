@@ -1,0 +1,952 @@
+=== src/events/event.repository.ts
+     1	import { Prisma, PrismaClient } from '@prisma/client';
+     2	import { BOOKING_CONFIRMED } from '../bookings/booking.types';
+     3	import { isUniqueConstraintError } from '../db/prisma.errors';
+     4	import { ConflictError } from '../errors/app.errors';
+     5	import { CreateEventInput, EventRecord, EventSearchFilters, UpdateEventInput } from './event.types';
+     6	
+     7	/** Storage operations for events. The service depends on this interface, not on Prisma. */
+     8	export interface EventRepository {
+     9	  /** Saves a new event. Throws ConflictError if the event code is already taken. */
+    10	  create(data: CreateEventInput): Promise<EventRecord>;
+    11	  /** Saves changes to an existing event. Throws ConflictError if the new code is already taken. */
+    12	  update(id: number, data: UpdateEventInput): Promise<EventRecord>;
+    13	  /**
+    14	   * Deletes an event and its cancelled bookings, as one unit.
+    15	   * Throws ConflictError if anyone still holds a confirmed booking for it.
+    16	   */
+    17	  delete(id: number): Promise<void>;
+    18	  /** Adds seats in one database step, so it cannot clash with bookings happening at the same time. */
+    19	  addSeats(id: number, seats: number): Promise<EventRecord>;
+    20	  findById(id: number): Promise<EventRecord | null>;
+    21	  findByCode(code: string): Promise<EventRecord | null>;
+    22	  /** Events whose date is after `now`, soonest first. */
+    23	  findUpcoming(now: Date): Promise<EventRecord[]>;
+    24	  /** Upcoming events matching every given filter, soonest first. */
+    25	  search(filters: EventSearchFilters, now: Date): Promise<EventRecord[]>;
+    26	}
+    27	
+    28	/** Only the public event fields (internal columns like createdAt stay inside the database). */
+    29	const EVENT_FIELDS = {
+    30	  id: true,
+    31	  code: true,
+    32	  name: true,
+    33	  venue: true,
+    34	  category: true,
+    35	  date: true,
+    36	  ticketPrice: true,
+    37	  seatsAvailable: true,
+    38	} as const;
+    39	
+    40	export const EVENT_CODE_TAKEN = 'Event code already exists';
+    41	export const EVENT_HAS_BOOKINGS = 'Event has confirmed bookings';
+    42	
+    43	/** EventRepository backed by the Prisma database client. */
+    44	export class PrismaEventRepository implements EventRepository {
+    45	  constructor(private readonly db: PrismaClient) {}
+    46	
+    47	  create(data: CreateEventInput): Promise<EventRecord> {
+    48	    return rejectDuplicateCode(this.db.event.create({ data, select: EVENT_FIELDS }));
+    49	  }
+    50	
+    51	  update(id: number, data: UpdateEventInput): Promise<EventRecord> {
+    52	    return rejectDuplicateCode(this.db.event.update({ where: { id }, data, select: EVENT_FIELDS }));
+    53	  }
+    54	
+    55	  async delete(id: number): Promise<void> {
+    56	    await this.db.$transaction(async (tx) => {
+    57	      // Checked inside the same transaction as the delete, so a booking made in
+    58	      // between cannot slip through and be deleted with the event.
+    59	      const confirmed = await tx.booking.count({ where: { eventId: id, status: BOOKING_CONFIRMED } });
+    60	      if (confirmed > 0) {
+    61	        throw new ConflictError(EVENT_HAS_BOOKINGS);
+    62	      }
+    63	      await tx.booking.deleteMany({ where: { eventId: id } });
+    64	      await tx.event.delete({ where: { id } });
+    65	    });
+    66	  }
+    67	
+    68	  addSeats(id: number, seats: number): Promise<EventRecord> {
+    69	    return this.db.event.update({
+    70	      where: { id },
+    71	      data: { seatsAvailable: { increment: seats } },
+    72	      select: EVENT_FIELDS,
+    73	    });
+    74	  }
+    75	
+    76	  findById(id: number): Promise<EventRecord | null> {
+    77	    return this.db.event.findUnique({ where: { id }, select: EVENT_FIELDS });
+    78	  }
+    79	
+    80	  findByCode(code: string): Promise<EventRecord | null> {
+    81	    return this.db.event.findUnique({ where: { code }, select: EVENT_FIELDS });
+    82	  }
+    83	
+    84	  findUpcoming(now: Date): Promise<EventRecord[]> {
+    85	    return this.db.event.findMany({
+    86	      where: { date: { gt: now } },
+    87	      orderBy: { date: 'asc' },
+    88	      select: EVENT_FIELDS,
+    89	    });
+    90	  }
+    91	
+    92	  search(filters: EventSearchFilters, now: Date): Promise<EventRecord[]> {
+    93	    return this.db.event.findMany({
+    94	      where: toSearchWhere(filters, now),
+    95	      orderBy: { date: 'asc' },
+    96	      select: EVENT_FIELDS,
+    97	    });
+    98	  }
+    99	}
+   100	
+   101	/**
+   102	 * Two saves with the same code at the same moment can both pass the service's
+   103	 * check; the database's unique rule catches the second one and we report it as 409.
+   104	 */
+   105	async function rejectDuplicateCode<T>(save: Promise<T>): Promise<T> {
+   106	  try {
+   107	    return await save;
+   108	  } catch (error) {
+   109	    if (isUniqueConstraintError(error)) {
+   110	      throw new ConflictError(EVENT_CODE_TAKEN);
+   111	    }
+   112	    throw error;
+   113	  }
+   114	}
+   115	
+   116	/**
+   117	 * Turns search filters into a database query. Upcoming-only is always applied.
+   118	 * On SQLite, `contains` uses LIKE, which ignores case for plain letters.
+   119	 */
+   120	function toSearchWhere(filters: EventSearchFilters, now: Date): Prisma.EventWhereInput {
+   121	  return {
+   122	    AND: [
+   123	      { date: { gt: now } },
+   124	      filters.name ? { name: { contains: filters.name } } : {},
+   125	      filters.venue ? { venue: { contains: filters.venue } } : {},
+   126	      filters.category ? { category: filters.category } : {},
+   127	      filters.dateFrom ? { date: { gte: filters.dateFrom } } : {},
+   128	      filters.dateTo ? { date: { lte: filters.dateTo } } : {},
+   129	      filters.minPrice !== undefined ? { ticketPrice: { gte: filters.minPrice } } : {},
+   130	      filters.maxPrice !== undefined ? { ticketPrice: { lte: filters.maxPrice } } : {},
+   131	    ],
+   132	  };
+   133	}
+=== src/events/event.types.ts
+     1	/** The kinds of event Evento supports. */
+     2	export const CATEGORIES = ['concert', 'conference', 'sports', 'theatre'] as const;
+     3	export type Category = (typeof CATEGORIES)[number];
+     4	
+     5	/** An event as stored and as returned to clients. */
+     6	export interface EventRecord {
+     7	  id: number;
+     8	  code: string;
+     9	  name: string;
+    10	  venue: string;
+    11	  category: string;
+    12	  date: Date;
+    13	  ticketPrice: number;
+    14	  seatsAvailable: number;
+    15	}
+    16	
+    17	/** The data needed to create an event (everything except the id). */
+    18	export type CreateEventInput = Omit<EventRecord, 'id'>;
+    19	
+    20	/** The fields an admin may change; any subset (decision D5: partial update). */
+    21	export type UpdateEventInput = Partial<CreateEventInput>;
+    22	
+    23	/** Optional search filters; every filter that is set must match (AND). Ranges are inclusive. */
+    24	export interface EventSearchFilters {
+    25	  name?: string;
+    26	  venue?: string;
+    27	  category?: Category;
+    28	  dateFrom?: Date;
+    29	  dateTo?: Date;
+    30	  minPrice?: number;
+    31	  maxPrice?: number;
+    32	}
+=== src/events/events.controller.ts
+     1	import { Request, Response } from 'express';
+     2	import { requireIdParam } from '../shared/validation';
+     3	import { EVENT_NOT_FOUND, EventsService } from './events.service';
+     4	import { validateSearchQuery } from './events.search.validation';
+     5	import {
+     6	  validateCreateEventInput,
+     7	  validateSeatsToAdd,
+     8	  validateUpdateEventInput,
+     9	} from './events.validation';
+    10	
+    11	/** Translates HTTP requests into EventsService calls and results into HTTP responses. */
+    12	export class EventsController {
+    13	  constructor(private readonly eventsService: EventsService) {}
+    14	
+    15	  create = async (req: Request, res: Response): Promise<void> => {
+    16	    const input = validateCreateEventInput(req.body);
+    17	    const event = await this.eventsService.create(input);
+    18	    res.status(201).json({ event });
+    19	  };
+    20	
+    21	  listUpcoming = async (_req: Request, res: Response): Promise<void> => {
+    22	    const events = await this.eventsService.listUpcoming();
+    23	    res.status(200).json({ events });
+    24	  };
+    25	
+    26	  search = async (req: Request, res: Response): Promise<void> => {
+    27	    const filters = validateSearchQuery(req.query);
+    28	    const events = await this.eventsService.search(filters);
+    29	    res.status(200).json({ events });
+    30	  };
+    31	
+    32	  update = async (req: Request, res: Response): Promise<void> => {
+    33	    const id = requireIdParam(req.params.id, EVENT_NOT_FOUND);
+    34	    const input = validateUpdateEventInput(req.body);
+    35	    const event = await this.eventsService.update(id, input);
+    36	    res.status(200).json({ event });
+    37	  };
+    38	
+    39	  remove = async (req: Request, res: Response): Promise<void> => {
+    40	    await this.eventsService.remove(requireIdParam(req.params.id, EVENT_NOT_FOUND));
+    41	    res.status(204).end();
+    42	  };
+    43	
+    44	  addSeats = async (req: Request, res: Response): Promise<void> => {
+    45	    const id = requireIdParam(req.params.id, EVENT_NOT_FOUND);
+    46	    const seats = validateSeatsToAdd(req.body);
+    47	    const event = await this.eventsService.addSeats(id, seats);
+    48	    res.status(200).json({ event });
+    49	  };
+    50	}
+=== src/events/events.routes.ts
+     1	import { RequestHandler, Router } from 'express';
+     2	import { requireAdmin } from '../middleware/auth.middleware';
+     3	import { EventsController } from './events.controller';
+     4	
+     5	/** URL map for /api/events/*. Every events route requires a logged-in user; changes require an admin. */
+     6	export function createEventsRouter(controller: EventsController, requireAuth: RequestHandler): Router {
+     7	  const router = Router();
+     8	  router.get('/', requireAuth, controller.listUpcoming);
+     9	  // Must stay above any '/:id' route, or "search" would be read as an event id.
+    10	  router.get('/search', requireAuth, controller.search);
+    11	  router.post('/', requireAuth, requireAdmin, controller.create);
+    12	  router.put('/:id', requireAuth, requireAdmin, controller.update);
+    13	  router.delete('/:id', requireAuth, requireAdmin, controller.remove);
+    14	  router.post('/:id/add-seats', requireAuth, requireAdmin, controller.addSeats);
+    15	  return router;
+    16	}
+=== src/events/events.search.validation.ts
+     1	import { ValidationError } from '../errors/app.errors';
+     2	import { asFields, isMissing } from '../shared/validation';
+     3	import { CATEGORIES, Category, EventSearchFilters } from './event.types';
+     4	import { CATEGORY_ERROR } from './events.validation';
+     5	
+     6	/**
+     7	 * Turns the search URL's query values (always text) into clean filters.
+     8	 * Empty values are ignored; anything invalid throws ValidationError.
+     9	 */
+    10	export function validateSearchQuery(query: unknown): EventSearchFilters {
+    11	  const fields = asFields(query);
+    12	  const filters: EventSearchFilters = {};
+    13	
+    14	  const name = optionalText(fields.name, 'name');
+    15	  if (name !== undefined) filters.name = name;
+    16	
+    17	  const venue = optionalText(fields.venue, 'venue');
+    18	  if (venue !== undefined) filters.venue = venue;
+    19	
+    20	  const category = optionalText(fields.category, 'category');
+    21	  if (category !== undefined) {
+    22	    if (!CATEGORIES.includes(category as Category)) {
+    23	      throw new ValidationError(CATEGORY_ERROR);
+    24	    }
+    25	    filters.category = category as Category;
+    26	  }
+    27	
+    28	  const dateFrom = optionalDate(fields.dateFrom, 'dateFrom', 'startOfDay');
+    29	  if (dateFrom) filters.dateFrom = dateFrom;
+    30	
+    31	  const dateTo = optionalDate(fields.dateTo, 'dateTo', 'endOfDay');
+    32	  if (dateTo) filters.dateTo = dateTo;
+    33	
+    34	  const minPrice = optionalPrice(fields.minPrice, 'minPrice');
+    35	  if (minPrice !== undefined) filters.minPrice = minPrice;
+    36	
+    37	  const maxPrice = optionalPrice(fields.maxPrice, 'maxPrice');
+    38	  if (maxPrice !== undefined) filters.maxPrice = maxPrice;
+    39	
+    40	  if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) {
+    41	    throw new ValidationError('minPrice cannot be more than maxPrice');
+    42	  }
+    43	  if (dateFrom && dateTo && dateFrom > dateTo) {
+    44	    throw new ValidationError('dateFrom cannot be after dateTo');
+    45	  }
+    46	
+    47	  return filters;
+    48	}
+    49	
+    50	const PLAIN_DAY = /^\d{4}-\d{2}-\d{2}$/;
+    51	
+    52	/** Returns trimmed text, or undefined when the value was not given or is empty. */
+    53	function optionalText(value: unknown, field: string): string | undefined {
+    54	  if (isMissing(value)) return undefined;
+    55	  if (typeof value !== 'string') {
+    56	    throw new ValidationError(`${field} must be text`);
+    57	  }
+    58	  return value.trim();
+    59	}
+    60	
+    61	/**
+    62	 * Parses a full ISO date-time or a plain day (YYYY-MM-DD, UTC).
+    63	 * A plain day is widened to its first or last moment, so date ranges include whole days.
+    64	 */
+    65	function optionalDate(value: unknown, field: string, edge: 'startOfDay' | 'endOfDay'): Date | undefined {
+    66	  const text = optionalText(value, field);
+    67	  if (text === undefined) return undefined;
+    68	
+    69	  const isPlainDay = PLAIN_DAY.test(text);
+    70	  const time = edge === 'startOfDay' ? 'T00:00:00.000Z' : 'T23:59:59.999Z';
+    71	  const date = new Date(isPlainDay ? `${text}${time}` : text);
+    72	  if (Number.isNaN(date.getTime())) {
+    73	    throw new ValidationError(`${field} is not a valid date`);
+    74	  }
+    75	  return date;
+    76	}
+    77	
+    78	/** Parses a price of 0 or more, or undefined when not given. */
+    79	function optionalPrice(value: unknown, field: string): number | undefined {
+    80	  const text = optionalText(value, field);
+    81	  if (text === undefined) return undefined;
+    82	
+    83	  const price = Number(text);
+    84	  if (!Number.isFinite(price) || price < 0) {
+    85	    throw new ValidationError(`${field} must be a number of 0 or more`);
+    86	  }
+    87	  return price;
+    88	}
+=== src/events/events.service.ts
+     1	import { ConflictError, NotFoundError } from '../errors/app.errors';
+     2	import { Clock } from '../shared/clock';
+     3	import { EVENT_CODE_TAKEN, EventRepository } from './event.repository';
+     4	import { CreateEventInput, EventRecord, EventSearchFilters, UpdateEventInput } from './event.types';
+     5	
+     6	export const EVENT_NOT_FOUND = 'Event not found';
+     7	
+     8	/** Business rules for events. Knows nothing about HTTP or Prisma. */
+     9	export class EventsService {
+    10	  constructor(
+    11	    private readonly events: EventRepository,
+    12	    private readonly clock: Clock,
+    13	  ) {}
+    14	
+    15	  /** Creates an event. Rule from the brief: no two events may share an event code. */
+    16	  async create(input: CreateEventInput): Promise<EventRecord> {
+    17	    if (await this.events.findByCode(input.code)) {
+    18	      throw new ConflictError(EVENT_CODE_TAKEN);
+    19	    }
+    20	    return this.events.create(input);
+    21	  }
+    22	
+    23	  /**
+    24	   * Changes some fields of an existing event.
+    25	   * Rule from the brief: the new code must not belong to a different event.
+    26	   */
+    27	  async update(id: number, input: UpdateEventInput): Promise<EventRecord> {
+    28	    await this.findOrFail(id);
+    29	    if (input.code !== undefined) {
+    30	      const owner = await this.events.findByCode(input.code);
+    31	      if (owner && owner.id !== id) {
+    32	        throw new ConflictError(EVENT_CODE_TAKEN);
+    33	      }
+    34	    }
+    35	    return this.events.update(id, input);
+    36	  }
+    37	
+    38	  /** Deletes an event. Refused (409) while anyone holds a confirmed booking for it (decision D6). */
+    39	  async remove(id: number): Promise<void> {
+    40	    await this.findOrFail(id);
+    41	    await this.events.delete(id);
+    42	  }
+    43	
+    44	  /** Adds seats to an event, e.g. so a sold-out event can be booked again. */
+    45	  async addSeats(id: number, seats: number): Promise<EventRecord> {
+    46	    await this.findOrFail(id);
+    47	    return this.events.addSeats(id, seats);
+    48	  }
+    49	
+    50	  /** Events that have not started yet, soonest first (sold-out events included). */
+    51	  listUpcoming(): Promise<EventRecord[]> {
+    52	    return this.events.findUpcoming(this.clock.now());
+    53	  }
+    54	
+    55	  /** Upcoming events matching every given filter, soonest first. */
+    56	  search(filters: EventSearchFilters): Promise<EventRecord[]> {
+    57	    return this.events.search(filters, this.clock.now());
+    58	  }
+    59	
+    60	  private async findOrFail(id: number): Promise<EventRecord> {
+    61	    const event = await this.events.findById(id);
+    62	    if (!event) {
+    63	      throw new NotFoundError(EVENT_NOT_FOUND);
+    64	    }
+    65	    return event;
+    66	  }
+    67	}
+=== src/events/events.validation.ts
+     1	import { ValidationError } from '../errors/app.errors';
+     2	import { asFields, isMissing } from '../shared/validation';
+     3	import { CATEGORIES, Category, CreateEventInput, UpdateEventInput } from './event.types';
+     4	
+     5	export const CATEGORY_ERROR = `Category must be one of ${CATEGORIES.join(', ')}`;
+     6	
+     7	/** A sensible ceiling that also keeps the number inside the database's whole-number range. */
+     8	export const MAX_SEATS = 1_000_000;
+     9	
+    10	type EventField = keyof CreateEventInput;
+    11	
+    12	/**
+    13	 * One rule per event field: takes the raw value from the request and returns the
+    14	 * clean value, or throws ValidationError. Create and update both use these rules,
+    15	 * so an event field is always checked the same way.
+    16	 */
+    17	const FIELD_RULES: { [K in EventField]: (value: unknown) => CreateEventInput[K] } = {
+    18	  code: (value) => requireTextField(value, 'code'),
+    19	  name: (value) => requireTextField(value, 'name'),
+    20	  venue: (value) => requireTextField(value, 'venue'),
+    21	
+    22	  category: (value) => {
+    23	    if (!CATEGORIES.includes(value as Category)) {
+    24	      throw new ValidationError(CATEGORY_ERROR);
+    25	    }
+    26	    return value as Category;
+    27	  },
+    28	
+    29	  date: (value) => {
+    30	    const date = new Date(value as string);
+    31	    if (typeof value !== 'string' || Number.isNaN(date.getTime())) {
+    32	      throw new ValidationError('Date is invalid');
+    33	    }
+    34	    return date;
+    35	  },
+    36	
+    37	  ticketPrice: (value) => {
+    38	    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+    39	      throw new ValidationError('Ticket price must be 0 or more');
+    40	    }
+    41	    return value;
+    42	  },
+    43	
+    44	  seatsAvailable: (value) => {
+    45	    if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) {
+    46	      throw new ValidationError('Seats available must be a whole number of 0 or more');
+    47	    }
+    48	    if (value > MAX_SEATS) {
+    49	      throw new ValidationError(`Seats available must be at most ${MAX_SEATS}`);
+    50	    }
+    51	    return value;
+    52	  },
+    53	};
+    54	
+    55	/** Every event field, in the order they are checked. */
+    56	const EVENT_FIELDS = Object.keys(FIELD_RULES) as EventField[];
+    57	
+    58	/**
+    59	 * Checks a create-event request body: every field is required.
+    60	 * Throws ValidationError with a clear message for the first problem found.
+    61	 */
+    62	export function validateCreateEventInput(body: unknown): CreateEventInput {
+    63	  const fields = asFields(body);
+    64	
+    65	  for (const field of EVENT_FIELDS) {
+    66	    if (isMissing(fields[field])) {
+    67	      throw new ValidationError(`${field} is required`);
+    68	    }
+    69	  }
+    70	
+    71	  return applyRules(fields, EVENT_FIELDS) as CreateEventInput;
+    72	}
+    73	
+    74	/**
+    75	 * Checks an update-event request body: only the fields that were sent are checked
+    76	 * (decision D5: partial update). Unknown fields such as id are ignored.
+    77	 */
+    78	export function validateUpdateEventInput(body: unknown): UpdateEventInput {
+    79	  const fields = asFields(body);
+    80	  const sentFields = EVENT_FIELDS.filter((field) => fields[field] !== undefined);
+    81	
+    82	  if (sentFields.length === 0) {
+    83	    throw new ValidationError('Nothing to update');
+    84	  }
+    85	
+    86	  return applyRules(fields, sentFields);
+    87	}
+    88	
+    89	/** Runs each listed field through its rule and collects the clean values. */
+    90	function applyRules(fields: Record<string, unknown>, toCheck: EventField[]): UpdateEventInput {
+    91	  const clean: Record<string, unknown> = {};
+    92	  for (const field of toCheck) {
+    93	    clean[field] = FIELD_RULES[field](fields[field]);
+    94	  }
+    95	  return clean as UpdateEventInput;
+    96	}
+    97	
+    98	/** Text fields must be non-blank text; returns it trimmed. */
+    99	function requireTextField(value: unknown, field: string): string {
+   100	  if (isMissing(value)) {
+   101	    throw new ValidationError(`${field} is required`);
+   102	  }
+   103	  if (typeof value !== 'string') {
+   104	    throw new ValidationError(`${field} must be text`);
+   105	  }
+   106	  return value.trim();
+   107	}
+   108	
+   109	/** Reads the number of seats to add: a whole number from 1 up to MAX_SEATS. */
+   110	export function validateSeatsToAdd(body: unknown): number {
+   111	  const { seats } = asFields(body);
+   112	
+   113	  if (typeof seats !== 'number' || !Number.isInteger(seats) || seats < 1) {
+   114	    throw new ValidationError('Seats must be a whole number of at least 1');
+   115	  }
+   116	  if (seats > MAX_SEATS) {
+   117	    throw new ValidationError(`Seats must be at most ${MAX_SEATS}`);
+   118	  }
+   119	  return seats;
+   120	}
+=== src/bookings/booking.repository.ts
+     1	import { PrismaClient } from '@prisma/client';
+     2	import { ConflictError, ValidationError } from '../errors/app.errors';
+     3	import { BOOKING_CANCELLED, BOOKING_CONFIRMED, BookingRecord, NewBooking } from './booking.types';
+     4	
+     5	export const NOT_ENOUGH_SEATS = 'Not enough seats available';
+     6	export const ALREADY_CANCELLED = 'Booking is already cancelled';
+     7	
+     8	/** Storage operations for bookings. The service depends on this interface, not on Prisma. */
+     9	export interface BookingRepository {
+    10	  /**
+    11	   * Takes the tickets from the event's seats and saves the booking, as one unit:
+    12	   * either both happen or neither does. Throws ValidationError if there are not enough seats.
+    13	   */
+    14	  createWithSeatDecrement(booking: NewBooking): Promise<BookingRecord>;
+    15	  /** All of one user's bookings (any status), newest first. */
+    16	  findByUser(userId: number): Promise<BookingRecord[]>;
+    17	  findById(id: number): Promise<BookingRecord | null>;
+    18	  /**
+    19	   * Marks a confirmed booking CANCELLED and gives its tickets back to the event, as one
+    20	   * unit. Throws ConflictError if it was already cancelled (e.g. by a second click).
+    21	   */
+    22	  cancelAndReturnSeats(booking: BookingRecord): Promise<BookingRecord>;
+    23	}
+    24	
+    25	/** The booking fields we return, plus the event details a client needs to show it. */
+    26	const BOOKING_FIELDS = {
+    27	  id: true,
+    28	  userId: true,
+    29	  eventId: true,
+    30	  tickets: true,
+    31	  totalPrice: true,
+    32	  bookedAt: true,
+    33	  status: true,
+    34	  event: { select: { id: true, name: true, venue: true, date: true } },
+    35	} as const;
+    36	
+    37	/** BookingRepository backed by the Prisma database client. */
+    38	export class PrismaBookingRepository implements BookingRepository {
+    39	  constructor(private readonly db: PrismaClient) {}
+    40	
+    41	  createWithSeatDecrement(booking: NewBooking): Promise<BookingRecord> {
+    42	    return this.db.$transaction(async (tx) => {
+    43	      // Check and subtract in ONE statement: the row only changes if enough seats
+    44	      // are left at that moment, so two bookings at once can never oversell.
+    45	      const { count } = await tx.event.updateMany({
+    46	        where: { id: booking.eventId, seatsAvailable: { gte: booking.tickets } },
+    47	        data: { seatsAvailable: { decrement: booking.tickets } },
+    48	      });
+    49	      if (count === 0) {
+    50	        throw new ValidationError(NOT_ENOUGH_SEATS);
+    51	      }
+    52	
+    53	      return tx.booking.create({ data: booking, select: BOOKING_FIELDS });
+    54	    });
+    55	  }
+    56	
+    57	  findByUser(userId: number): Promise<BookingRecord[]> {
+    58	    return this.db.booking.findMany({
+    59	      where: { userId },
+    60	      orderBy: { bookedAt: 'desc' },
+    61	      select: BOOKING_FIELDS,
+    62	    });
+    63	  }
+    64	
+    65	  findById(id: number): Promise<BookingRecord | null> {
+    66	    return this.db.booking.findUnique({ where: { id }, select: BOOKING_FIELDS });
+    67	  }
+    68	
+    69	  cancelAndReturnSeats(booking: BookingRecord): Promise<BookingRecord> {
+    70	    return this.db.$transaction(async (tx) => {
+    71	      // Flip the status only if it is still CONFIRMED, in ONE statement: of two cancels
+    72	      // at the same moment only one can win, so the seats come back exactly once.
+    73	      const { count } = await tx.booking.updateMany({
+    74	        where: { id: booking.id, status: BOOKING_CONFIRMED },
+    75	        data: { status: BOOKING_CANCELLED },
+    76	      });
+    77	      if (count === 0) {
+    78	        throw new ConflictError(ALREADY_CANCELLED);
+    79	      }
+    80	
+    81	      await tx.event.update({
+    82	        where: { id: booking.eventId },
+    83	        data: { seatsAvailable: { increment: booking.tickets } },
+    84	      });
+    85	      return tx.booking.findUniqueOrThrow({ where: { id: booking.id }, select: BOOKING_FIELDS });
+    86	    });
+    87	  }
+    88	}
+=== src/bookings/booking.types.ts
+     1	export const BOOKING_CONFIRMED = 'CONFIRMED';
+     2	export const BOOKING_CANCELLED = 'CANCELLED';
+     3	
+     4	/** A booking as returned to clients, with the basic details of its event. */
+     5	export interface BookingRecord {
+     6	  id: number;
+     7	  userId: number;
+     8	  eventId: number;
+     9	  tickets: number;
+    10	  totalPrice: number;
+    11	  bookedAt: Date;
+    12	  status: string;
+    13	  event: { id: number; name: string; venue: string; date: Date };
+    14	}
+    15	
+    16	/** What the service asks the repository to save. */
+    17	export interface NewBooking {
+    18	  userId: number;
+    19	  eventId: number;
+    20	  tickets: number;
+    21	  totalPrice: number;
+    22	}
+=== src/bookings/bookings.controller.ts
+     1	import { Request, Response } from 'express';
+     2	import { EVENT_NOT_FOUND } from '../events/events.service';
+     3	import { requireIdParam } from '../shared/validation';
+     4	import { BOOKING_NOT_FOUND, BookingsService } from './bookings.service';
+     5	import { validateTicketCount } from './bookings.validation';
+     6	
+     7	/** Translates HTTP requests into BookingsService calls and results into HTTP responses. */
+     8	export class BookingsController {
+     9	  constructor(private readonly bookingsService: BookingsService) {}
+    10	
+    11	  book = async (req: Request, res: Response): Promise<void> => {
+    12	    const eventId = requireIdParam(req.params.id, EVENT_NOT_FOUND);
+    13	    const tickets = validateTicketCount(req.body);
+    14	    // requireAuth runs first on this route, so req.user is always set here.
+    15	    const booking = await this.bookingsService.book(req.user!.id, eventId, tickets);
+    16	    res.status(201).json({ booking });
+    17	  };
+    18	
+    19	  listMine = async (req: Request, res: Response): Promise<void> => {
+    20	    const bookings = await this.bookingsService.listMine(req.user!.id);
+    21	    res.status(200).json({ bookings });
+    22	  };
+    23	
+    24	  cancel = async (req: Request, res: Response): Promise<void> => {
+    25	    const bookingId = requireIdParam(req.params.id, BOOKING_NOT_FOUND);
+    26	    const booking = await this.bookingsService.cancel(req.user!.id, bookingId);
+    27	    res.status(200).json({ booking });
+    28	  };
+    29	}
+=== src/bookings/bookings.routes.ts
+     1	import { RequestHandler, Router } from 'express';
+     2	import { BookingsController } from './bookings.controller';
+     3	
+     4	/** Booking routes that live under /api/events/:id (booking an event). Login required. */
+     5	export function createEventBookingRouter(controller: BookingsController, requireAuth: RequestHandler): Router {
+     6	  const router = Router();
+     7	  router.post('/:id/book', requireAuth, controller.book);
+     8	  return router;
+     9	}
+    10	
+    11	/** URL map for /api/bookings/*. Login required; users only ever reach their own bookings. */
+    12	export function createBookingsRouter(controller: BookingsController, requireAuth: RequestHandler): Router {
+    13	  const router = Router();
+    14	  router.get('/me', requireAuth, controller.listMine);
+    15	  router.post('/:id/cancel', requireAuth, controller.cancel);
+    16	  return router;
+    17	}
+=== src/bookings/bookings.service.ts
+     1	import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../errors/app.errors';
+     2	import { EventRepository } from '../events/event.repository';
+     3	import { EVENT_NOT_FOUND } from '../events/events.service';
+     4	import { Clock } from '../shared/clock';
+     5	import { ALREADY_CANCELLED, BookingRepository } from './booking.repository';
+     6	import { BOOKING_CANCELLED, BookingRecord } from './booking.types';
+     7	
+     8	export const EVENT_STARTED = 'Event has already started';
+     9	export const BOOKING_NOT_FOUND = 'Booking not found';
+    10	export const NOT_YOUR_BOOKING = 'You can only cancel your own bookings';
+    11	
+    12	/** Business rules for booking tickets. Knows nothing about HTTP or Prisma. */
+    13	export class BookingsService {
+    14	  constructor(
+    15	    private readonly events: EventRepository,
+    16	    private readonly bookings: BookingRepository,
+    17	    private readonly clock: Clock,
+    18	  ) {}
+    19	
+    20	  /**
+    21	   * Rules from the brief: the event must exist and not have started; the total is
+    22	   * the price at booking time x tickets; seats only drop if enough are left.
+    23	   */
+    24	  async book(userId: number, eventId: number, tickets: number): Promise<BookingRecord> {
+    25	    const event = await this.events.findById(eventId);
+    26	    if (!event) {
+    27	      throw new NotFoundError(EVENT_NOT_FOUND);
+    28	    }
+    29	    if (event.date <= this.clock.now()) {
+    30	      throw new ValidationError(EVENT_STARTED);
+    31	    }
+    32	
+    33	    return this.bookings.createWithSeatDecrement({
+    34	      userId,
+    35	      eventId,
+    36	      tickets,
+    37	      totalPrice: toCents(event.ticketPrice * tickets),
+    38	    });
+    39	  }
+    40	
+    41	  /**
+    42	   * Rules from the brief: only the owner may cancel (admins too, decision D8),
+    43	   * only once, and only before the event starts. The seats go back to the event.
+    44	   * Ownership is checked first, so strangers learn nothing about the booking.
+    45	   */
+    46	  async cancel(userId: number, bookingId: number): Promise<BookingRecord> {
+    47	    const booking = await this.bookings.findById(bookingId);
+    48	    if (!booking) {
+    49	      throw new NotFoundError(BOOKING_NOT_FOUND);
+    50	    }
+    51	    if (booking.userId !== userId) {
+    52	      throw new ForbiddenError(NOT_YOUR_BOOKING);
+    53	    }
+    54	    if (booking.status === BOOKING_CANCELLED) {
+    55	      throw new ConflictError(ALREADY_CANCELLED);
+    56	    }
+    57	    if (booking.event.date <= this.clock.now()) {
+    58	      throw new ValidationError(EVENT_STARTED);
+    59	    }
+    60	
+    61	    return this.bookings.cancelAndReturnSeats(booking);
+    62	  }
+    63	
+    64	  /** The user's own bookings, confirmed and cancelled, newest first. */
+    65	  listMine(userId: number): Promise<BookingRecord[]> {
+    66	    return this.bookings.findByUser(userId);
+    67	  }
+    68	}
+    69	
+    70	/** Rounds money to whole cents, so 19.99 x 3 is 59.97 rather than 59.96999999999999. */
+    71	function toCents(amount: number): number {
+    72	  return Math.round(amount * 100) / 100;
+    73	}
+=== src/bookings/bookings.validation.ts
+     1	import { ValidationError } from '../errors/app.errors';
+     2	import { asFields } from '../shared/validation';
+     3	
+     4	/** Reads the ticket count from a booking request: a whole number of at least 1. */
+     5	export function validateTicketCount(body: unknown): number {
+     6	  const { tickets } = asFields(body);
+     7	
+     8	  if (typeof tickets !== 'number' || !Number.isSafeInteger(tickets) || tickets < 1) {
+     9	    throw new ValidationError('Tickets must be a whole number of at least 1');
+    10	  }
+    11	  return tickets;
+    12	}
+=== src/shared/clock.ts
+     1	/**
+     2	 * Where business rules get "now" from. Services depend on this instead of
+     3	 * calling new Date() directly, so tests can pin the time when they need to.
+     4	 */
+     5	export interface Clock {
+     6	  now(): Date;
+     7	}
+     8	
+     9	/** The real clock used by the running app. */
+    10	export const systemClock: Clock = {
+    11	  now: () => new Date(),
+    12	};
+=== src/shared/validation.ts
+     1	import { NotFoundError, ValidationError } from '../errors/app.errors';
+     2	
+     3	/** Treats any request body as a bag of unknown fields (a missing body becomes empty). */
+     4	export function asFields(body: unknown): Record<string, unknown> {
+     5	  return (body ?? {}) as Record<string, unknown>;
+     6	}
+     7	
+     8	/** True for text that has at least one non-space character. */
+     9	export function isNonBlankText(value: unknown): value is string {
+    10	  return typeof value === 'string' && value.trim() !== '';
+    11	}
+    12	
+    13	/** True when a field was not given: absent, null, or blank text. */
+    14	export function isMissing(value: unknown): boolean {
+    15	  return value === undefined || value === null || (typeof value === 'string' && !isNonBlankText(value));
+    16	}
+    17	
+    18	/** Returns the value if it is non-blank text, otherwise throws "<field> is required". */
+    19	export function requireText(value: unknown, field: string): string {
+    20	  if (!isNonBlankText(value)) {
+    21	    throw new ValidationError(`${field} is required`);
+    22	  }
+    23	  return value;
+    24	}
+    25	
+    26	/**
+    27	 * Reads a numeric id from a URL like /api/events/42. Anything else (e.g. "abc")
+    28	 * can never match a record, so it is reported as not found with the given message.
+    29	 */
+    30	export function requireIdParam(value: unknown, notFoundMessage: string): number {
+    31	  const id = typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : NaN;
+    32	  if (!Number.isSafeInteger(id)) {
+    33	    throw new NotFoundError(notFoundMessage);
+    34	  }
+    35	  return id;
+    36	}
+=== src/app.ts
+     1	import express, { Express } from 'express';
+     2	import { prisma } from './db/prisma';
+     3	import { AuthController } from './auth/auth.controller';
+     4	import { createAuthRouter } from './auth/auth.routes';
+     5	import { AuthService } from './auth/auth.service';
+     6	import { BcryptPasswordHasher } from './auth/password.hasher';
+     7	import { JwtTokenService } from './auth/token.service';
+     8	import { PrismaUserRepository } from './auth/user.repository';
+     9	import { PrismaBookingRepository } from './bookings/booking.repository';
+    10	import { BookingsController } from './bookings/bookings.controller';
+    11	import { createBookingsRouter, createEventBookingRouter } from './bookings/bookings.routes';
+    12	import { BookingsService } from './bookings/bookings.service';
+    13	import { errorHandler } from './errors/error.handler';
+    14	import { PrismaEventRepository } from './events/event.repository';
+    15	import { EventsController } from './events/events.controller';
+    16	import { createEventsRouter } from './events/events.routes';
+    17	import { EventsService } from './events/events.service';
+    18	import { createRequireAuth } from './middleware/auth.middleware';
+    19	import { systemClock } from './shared/clock';
+    20	
+    21	/**
+    22	 * Builds the Express application and wires each layer together:
+    23	 * routes → controller → service → repository.
+    24	 * Kept separate from server.ts so tests can use the app without opening a real port.
+    25	 */
+    26	export function createApp(): Express {
+    27	  const app = express();
+    28	  app.use(express.json());
+    29	
+    30	  app.get('/api/health', (_req, res) => {
+    31	    res.status(200).json({ status: 'ok' });
+    32	  });
+    33	
+    34	  const tokenService = new JwtTokenService(requireEnv('JWT_SECRET'));
+    35	  const authService = new AuthService(
+    36	    new PrismaUserRepository(prisma),
+    37	    new BcryptPasswordHasher(),
+    38	    tokenService,
+    39	  );
+    40	  app.use('/api/auth', createAuthRouter(new AuthController(authService)));
+    41	
+    42	  const requireAuth = createRequireAuth(tokenService);
+    43	  const eventRepository = new PrismaEventRepository(prisma);
+    44	  const eventsService = new EventsService(eventRepository, systemClock);
+    45	  app.use('/api/events', createEventsRouter(new EventsController(eventsService), requireAuth));
+    46	
+    47	  const bookingsService = new BookingsService(
+    48	    eventRepository,
+    49	    new PrismaBookingRepository(prisma),
+    50	    systemClock,
+    51	  );
+    52	  const bookingsController = new BookingsController(bookingsService);
+    53	  app.use('/api/events', createEventBookingRouter(bookingsController, requireAuth));
+    54	  app.use('/api/bookings', createBookingsRouter(bookingsController, requireAuth));
+    55	
+    56	  app.use(errorHandler);
+    57	
+    58	  return app;
+    59	}
+    60	
+    61	/** Reads a required setting from the environment and fails fast at startup if it is missing. */
+    62	function requireEnv(name: string): string {
+    63	  const value = process.env[name];
+    64	  if (!value) {
+    65	    throw new Error(`Environment variable ${name} is not set`);
+    66	  }
+    67	  return value;
+    68	}
+=== src/db/prisma.errors.ts
+     1	import { Prisma } from '@prisma/client';
+     2	
+     3	/** Prisma's error code for "a value that must be unique already exists". */
+     4	const UNIQUE_CONSTRAINT_FAILED = 'P2002';
+     5	
+     6	/** True when a database write failed because of a @unique column (e.g. a duplicate email). */
+     7	export function isUniqueConstraintError(error: unknown): boolean {
+     8	  return (
+     9	    error instanceof Prisma.PrismaClientKnownRequestError &&
+    10	    error.code === UNIQUE_CONSTRAINT_FAILED
+    11	  );
+    12	}
+// Database schema for Evento. Tables are added slice by slice, only when a test needs them.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// A person who can log in. role is "USER" or "ADMIN".
+model User {
+  id           Int       @id @default(autoincrement())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         String    @default("USER")
+  createdAt    DateTime  @default(now())
+  bookings     Booking[]
+}
+
+/// Something people can book tickets for. category is one of concert, conference, sports, theatre.
+model Event {
+  id             Int       @id @default(autoincrement())
+  code           String    @unique
+  name           String
+  venue          String
+  category       String
+  date           DateTime
+  ticketPrice    Float
+  seatsAvailable Int
+  createdAt      DateTime  @default(now())
+  bookings       Booking[]
+}
+
+/// Tickets a user booked for an event. totalPrice is fixed at booking time.
+/// status is "CONFIRMED" or "CANCELLED".
+model Booking {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id])
+  eventId    Int
+  event      Event    @relation(fields: [eventId], references: [id])
+  tickets    Int
+  totalPrice Float
+  bookedAt   DateTime @default(now())
+  status     String   @default("CONFIRMED")
+
+  @@index([userId])
+  @@index([eventId])
+}
+20261211191437_create_users
+20261211212146_create_events
+20261211221431_create_bookings
+migration_lock.toml
+warning: in the working copy of 'backend/src/events/event.repository.ts', LF will be replaced by CRLF the next time Git touches it
+ backend/src/events/event.repository.ts | 17 ++++++++++++++++-
+ backend/src/events/events.service.ts   |  2 +-
+ 2 files changed, 17 insertions(+), 2 deletions(-)

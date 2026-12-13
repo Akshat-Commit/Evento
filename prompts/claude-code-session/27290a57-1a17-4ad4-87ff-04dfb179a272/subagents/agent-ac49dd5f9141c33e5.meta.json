@@ -1,0 +1,1 @@
+{"agentType":"bee:review-code-quality","isBuiltIn":false,"launchedOnNamedModel":true,"description":"Code-quality review B3-B5","toolUseId":"toolu_01VDgBh9QrXixAk1gaw9Sjgd","spawnDepth":1,"requestShape":"background","requestNonInteractive":true,"model":"sonnet","pickedEffortModel":"claude-opus-5-5","finished":true}

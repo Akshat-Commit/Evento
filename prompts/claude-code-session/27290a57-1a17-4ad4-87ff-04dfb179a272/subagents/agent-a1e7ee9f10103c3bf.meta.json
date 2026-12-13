@@ -1,0 +1,1 @@
+{"agentType":"bee:context-gatherer","isBuiltIn":false,"launchedOnNamedModel":true,"description":"Gather Evento code context","toolUseId":"toolu_01WXArPZc94i8kpBWaj5i6qj","spawnDepth":1,"requestShape":"background","requestNonInteractive":true,"model":"sonnet","pickedEffortModel":"claude-opus-5-5","finished":true}
